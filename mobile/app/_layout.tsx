@@ -1,9 +1,11 @@
 /* Root layout: fonts, splash, providers and the root stack.
 
-   The splash screen stays up until Sora and Inter have loaded (or failed,
+   The splash screen stays up until Albert Sans has loaded (or failed,
    in which case the system font takes over) and the saved session has been
    restored, so nobody sees a flash of the wrong font or a white frame.
-   Every navigator paints Deep Black behind its screens. */
+   Every navigator paints Stone behind its screens. The status bar is dark
+   by default; a screen with a Black top field turns it light while it is in
+   front (components/TopField). */
 
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -19,7 +21,7 @@ import { AlbertSans_600SemiBold } from '@expo-google-fonts/albert-sans/600SemiBo
 import { AlbertSans_700Bold } from '@expo-google-fonts/albert-sans/700Bold';
 import { AlbertSans_800ExtraBold } from '@expo-google-fonts/albert-sans/800ExtraBold';
 
-import { C } from '../src/design';
+import { C, D } from '../src/design';
 import { getNotifications } from '../src/lib/notify';
 import { AuthProvider, useAuth } from '../src/auth';
 import { PlanProvider } from '../src/planStore';
@@ -122,7 +124,7 @@ export default function RootLayout() {
             </CelebrationProvider>
           </PlanProvider>
         ) : (
-          <View style={{ flex: 1, backgroundColor: C.bg }} />
+          <View style={{ flex: 1, backgroundColor: D.bg }} />
         )}
       </AuthProvider>
     </SafeAreaProvider>

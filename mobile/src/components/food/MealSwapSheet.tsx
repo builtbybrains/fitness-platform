@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { C, T } from '../../design';
+import { T } from '../../design';
 import { useAuth } from '../../auth';
 import { swapMeal } from '../../api/food';
 import { asApiError } from '../../api/errors';
@@ -119,7 +119,7 @@ export function MealSwapSheet({ visible, onClose, meal, original, profile, onPic
       )}
       {meal.swapped && original ? (
         <View style={{ gap: 8, paddingTop: 4 }}>
-          <Text style={[T.small, { color: C.muted }]}>Your plan had {original.label}.</Text>
+          <Text style={T.meta}>Your plan had {original.label}.</Text>
           <Button variant="secondary" label="Go back to the plan's meal" onPress={() => void confirm(null)} disabled={busy} />
         </View>
       ) : null}

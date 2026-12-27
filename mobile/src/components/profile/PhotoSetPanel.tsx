@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, R, T } from '../../design';
 import { Icon } from '../Icon';
 import { bodyPhotoUrl } from '../../api/photos';
 import type { BodyPhotoKind, BodyPhotoSource } from '../../types';
@@ -38,8 +38,8 @@ function Thumb({ photo, label }: { photo: TakenPhoto; label: string }) {
   const uri = photo.uri || signed;
   if (!uri) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="check" size={28} />
+      <View style={{ flex: 1, alignSelf: 'stretch', backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="check" size={32} color={D.green} strokeWidth={3} />
       </View>
     );
   }
@@ -49,7 +49,7 @@ function Thumb({ photo, label }: { photo: TakenPhoto; label: string }) {
 export function PhotoSetPanel({ setId, source }: { setId: string; source: BodyPhotoSource }) {
   const set = usePhotoSet(setId);
   return (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
+    <View style={{ flexDirection: 'row', gap: 6 }}>
       {SLOTS.map((s) => {
         const taken = set[s.kind];
         return (
@@ -65,9 +65,7 @@ export function PhotoSetPanel({ setId, source }: { setId: string; source: BodyPh
                 aspectRatio: 3 / 4,
                 borderRadius: R.tile,
                 overflow: 'hidden',
-                backgroundColor: C.card,
-                borderWidth: 1,
-                borderColor: taken ? C.green : C.lineStrong,
+                backgroundColor: !taken && s.required ? C.green : C.card,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -75,15 +73,11 @@ export function PhotoSetPanel({ setId, source }: { setId: string; source: BodyPh
               {taken ? (
                 <Thumb photo={taken} label={s.label} />
               ) : (
-                <View style={{ alignItems: 'center', gap: 8 }}>
-                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: s.required ? C.green : C.raised, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={s.required ? 'camera' : 'plus'} size={22} color={s.required ? C.onGreen : C.text} />
-                  </View>
-                </View>
+                <Icon name={s.required ? 'camera' : 'plus'} size={30} color={C.text} />
               )}
             </View>
             <View style={{ gap: 0 }}>
-              <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>{s.label}</Text>
+              <Text style={T.h3}>{s.label}</Text>
               <Text style={T.small}>{taken ? 'Tap to retake' : s.required ? 'Required' : 'Optional'}</Text>
             </View>
           </Pressable>

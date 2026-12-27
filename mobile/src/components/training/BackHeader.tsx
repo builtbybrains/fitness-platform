@@ -7,7 +7,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 
-import { T } from '../../design';
+import { C, T } from '../../design';
 import { IconButton } from '../Button';
 
 export function goBack(fallback: Href) {
@@ -34,8 +34,8 @@ export function BackHeader({
   right?: React.ReactNode;
 }) {
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginLeft: -6, minHeight: 48 }}>
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginLeft: -12, minHeight: 48 }}>
         <IconButton icon="chevronLeft" variant="bare" onPress={onBack ?? (() => goBack(fallback ?? '/(tabs)'))} accessibilityLabel={backLabel} />
         {right}
       </View>
@@ -43,7 +43,7 @@ export function BackHeader({
         <Text style={T.h1} accessibilityRole="header">
           {title}
         </Text>
-        {subtitle ? <Text style={T.meta}>{subtitle}</Text> : null}
+        {subtitle ? <Text style={[T.body, { color: C.muted }]}>{subtitle}</Text> : null}
       </View>
     </View>
   );

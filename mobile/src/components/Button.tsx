@@ -124,7 +124,7 @@ export function LinkButton({
         justifyContent: 'center',
         alignItems: align,
         alignSelf: align === 'center' ? 'stretch' : 'flex-start',
-        paddingHorizontal: 4,
+        paddingHorizontal: align === 'center' ? 4 : 0,
         opacity: pressed ? 0.7 : 1,
       })}
     >

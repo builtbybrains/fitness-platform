@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, T } from '../../src/design';
+import { T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { isCloudUser } from '../../src/lib/cloud';
 import { asApiError } from '../../src/api/errors';
@@ -49,8 +49,8 @@ export default function MonthlyCheckin() {
   const [result, setResult] = useState<CheckinResult | null>(null);
 
   const i = stages.indexOf(stage === 'analysis' ? 'photos' : stage);
-  const progress = i >= 0 ? i / stages.length : 1;
-  const label = i >= 0 ? `${i + 1} of ${stages.length}` : undefined;
+  const step = i >= 0 ? i + 1 : undefined;
+  const steps = stages.length;
   const next = () => {
     setErr(null);
     const n = stages[i + 1];
@@ -100,6 +100,7 @@ export default function MonthlyCheckin() {
   if (result) {
     return (
       <QuestionShell
+        tone="black"
         title="Your month"
         primaryLabel={result.plan ? 'See my new plan' : 'Done'}
         onPrimary={() => (result.plan ? router.replace('/(tabs)/plan') : goBack('/(tabs)'))}
@@ -115,7 +116,7 @@ export default function MonthlyCheckin() {
   if (stage === 'submit') {
     if (busy) {
       return (
-        <QuestionShell title="Reviewing your month" primaryLabel="Working" onPrimary={() => {}} noActions>
+        <QuestionShell title="Reviewing your month" tone="black" primaryLabel="Working" onPrimary={() => {}} noActions>
           <AnalysisWaiting lines={REVIEW_LINES} note="Usually under a minute." />
         </QuestionShell>
       );
@@ -139,8 +140,8 @@ export default function MonthlyCheckin() {
       next();
     };
     return (
-      <QuestionShell title="Today's weight" helper="Same scale, same time as your weekly weigh-ins." progress={progress} progressLabel={label} onBack={back} primaryLabel="Continue" onPrimary={go} error={err}>
-        <Field label="Weight (kg)" value={kg} onChangeText={setKg} keyboardType="decimal-pad" placeholder={profile?.weight_kg ? `Last time ${profile.weight_kg}` : 'e.g. 74.5'} />
+      <QuestionShell title="Today's weight" helper="Same scale and same time of day as every week." step={step} steps={steps} onBack={back} primaryLabel="Continue" onPrimary={go} error={err}>
+        <Field big label="Weight (kg)" value={kg} onChangeText={setKg} keyboardType="decimal-pad" placeholder={profile?.weight_kg ? `Last time ${profile.weight_kg}` : 'e.g. 74.5'} />
       </QuestionShell>
     );
   }
@@ -160,8 +161,8 @@ export default function MonthlyCheckin() {
       <QuestionShell
         title="Measurements"
         helper="Optional. A tape measure shows changes the scale misses."
-        progress={progress}
-        progressLabel={label}
+        step={step}
+        steps={steps}
         onBack={back}
         primaryLabel={any ? 'Continue' : 'Skip measurements'}
         onPrimary={go}
@@ -181,8 +182,8 @@ export default function MonthlyCheckin() {
       <QuestionShell
         title="New body photos"
         helper="Same spot, same light as last time. Your face is blurred on your phone before anything is uploaded."
-        progress={progress}
-        progressLabel={label}
+        step={step}
+        steps={steps}
         onBack={back}
         primaryLabel={photos.front ? 'Continue' : 'Skip photos this month'}
         onPrimary={() => {
@@ -201,7 +202,7 @@ export default function MonthlyCheckin() {
     const s = analysis.state;
     if (s.phase === 'running' || s.phase === 'idle') {
       return (
-        <QuestionShell title="Reading your photos" progress={progress} progressLabel={label} primaryLabel="Working" onPrimary={() => {}} noActions>
+        <QuestionShell title="Reading your photos" step={step} steps={steps} tone="black" primaryLabel="Working" onPrimary={() => {}} noActions>
           <AnalysisWaiting />
         </QuestionShell>
       );
@@ -209,8 +210,8 @@ export default function MonthlyCheckin() {
     return (
       <QuestionShell
         title={s.phase === 'done' ? 'From your photos' : 'Photos saved'}
-        progress={progress}
-        progressLabel={label}
+        step={step}
+        steps={steps}
         onBack={back}
         primaryLabel="Continue"
         onPrimary={() => setStage(stages[stages.indexOf('photos') + 1])}
@@ -229,8 +230,8 @@ export default function MonthlyCheckin() {
       <QuestionShell
         title={rating.title}
         helper={rating.helper}
-        progress={progress}
-        progressLabel={label}
+        step={step}
+        steps={steps}
         onBack={back}
         primaryLabel="Continue"
         primaryDisabled={value == null}
@@ -246,8 +247,8 @@ export default function MonthlyCheckin() {
     <QuestionShell
       title="Anything else?"
       helper="Optional. A busy month, a trip, a niggle: your coach takes it into account."
-      progress={progress}
-      progressLabel={label}
+      step={step}
+      steps={steps}
       onBack={back}
       primaryLabel="Send my check-in"
       onPrimary={submit}
@@ -261,7 +262,7 @@ export default function MonthlyCheckin() {
         placeholder="e.g. travelled for a week, knee felt better"
         style={{ minHeight: 110, textAlignVertical: 'top' }}
       />
-      {!cloud ? <Text style={[T.meta, { color: C.carbon }]}>Without an account your check-in stays on this phone and shows your weight trend. Sign up to get your coach's review.</Text> : null}
+      {!cloud ? <Text style={T.body}>Without an account your check-in stays on this phone and shows your weight trend. Sign up to get your coach's review.</Text> : null}
     </QuestionShell>
   );
 }

@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, card as cardStyle, FONT, R, T } from '../../design';
+import { C, FONT, R, T } from '../../design';
 import { Button, LinkButton } from '../Button';
 import { Notice } from '../Bits';
 import { Icon } from '../Icon';
@@ -20,20 +20,20 @@ export function ChangeSummary({ changes, summary, onSeePlan, bare }: { changes?:
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={bare ? { gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.lineStrong } : { gap: 10, padding: 16, borderRadius: R.tile, backgroundColor: C.surface, borderWidth: 1, borderColor: C.lineStrong }}
+      style={bare ? { gap: 10, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.lineStrong } : { gap: 10, padding: 20, borderRadius: R.card, backgroundColor: C.card }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="check" size={18} color={C.text} strokeWidth={2.6} />
         <Text style={T.h3}>Your plan is updated</Text>
       </View>
       <View style={{ gap: 4 }}>
-        <Text style={[T.small, { color: C.carbon }]}>What changed and why</Text>
-        <Text style={[T.body, { color: C.carbon }]}>{changes?.trim() || 'Your week was rebuilt from your latest answers.'}</Text>
+        <Text style={T.meta}>What changed and why</Text>
+        <Text style={T.body}>{changes?.trim() || 'Your week was rebuilt from your latest answers.'}</Text>
       </View>
       {summary?.trim() ? <Text style={T.meta}>{summary.trim()}</Text> : null}
       {onSeePlan ? (
         <LinkButton align="flex-start" onPress={onSeePlan} accessibilityLabel="See my plan">
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>See my plan</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text }}>See my plan</Text>
         </LinkButton>
       ) : null}
     </View>
@@ -42,14 +42,7 @@ export function ChangeSummary({ changes, summary, onSeePlan, bare }: { changes?:
 
 /** Account needed: say so plainly and offer the sign-up. */
 export function NeedsAccount({ message }: { message: string }) {
-  return (
-    <View style={{ gap: 4 }}>
-      <Notice>{message}</Notice>
-      <LinkButton align="flex-start" onPress={() => router.push('/(auth)/register')} accessibilityLabel="Create a free account">
-        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Create a free account</Text>
-      </LinkButton>
-    </View>
-  );
+  return <Notice action={<Button compact label="Create a free account" onPress={() => router.push('/(auth)/register')} style={{ alignSelf: 'flex-start' }} />}>{message}</Notice>;
 }
 
 export function ChangePlanCard({ regenerate, generating }: { regenerate: (instruction: string) => Promise<PlanChangeResult>; generating: boolean }) {
@@ -67,12 +60,12 @@ export function ChangePlanCard({ regenerate, generating }: { regenerate: (instru
   }
 
   return (
-    <View style={[cardStyle, { gap: 14 }]}>
+    <View style={{ gap: 16 }}>
       <View style={{ gap: 4 }}>
-        <Text style={T.h3} accessibilityRole="header">
+        <Text style={T.h2} accessibilityRole="header">
           Change my plan
         </Text>
-        <Text style={T.meta}>Say what changed. Your coach rebuilds the week and tells you what it changed.</Text>
+        <Text style={[T.body, { color: C.muted }]}>Say what came up. Your coach rewrites the week and tells you what it changed.</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {QUICK.map((q) => (
@@ -93,12 +86,12 @@ export function ChangePlanCard({ regenerate, generating }: { regenerate: (instru
           {
             minHeight: 88,
             color: C.text,
-            backgroundColor: C.surface,
-            borderWidth: 1,
-            borderColor: focused ? C.green : C.inputBorder,
+            backgroundColor: C.card,
+            borderWidth: focused ? 2 : 1,
+            borderColor: focused ? C.text : C.inputBorder,
             borderRadius: R.input,
-            paddingHorizontal: 14,
-            paddingVertical: 12,
+            paddingHorizontal: focused ? 13 : 14,
+            paddingVertical: focused ? 11 : 12,
             fontSize: 16,
             lineHeight: 22,
             fontFamily: FONT.body,
@@ -108,8 +101,6 @@ export function ChangePlanCard({ regenerate, generating }: { regenerate: (instru
         ]}
       />
       <Button
-        variant="secondary"
-        icon={generating ? undefined : 'refresh'}
         label={generating ? 'Updating your plan' : 'Update my plan'}
         onPress={() => void submit()}
         busy={generating}

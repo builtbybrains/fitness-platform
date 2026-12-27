@@ -39,20 +39,20 @@ export default function CheckinDetail() {
     void load();
   }, [load]);
 
-  const title = item ? `${item.kind === 'monthly' ? 'Monthly check-in' : 'Weigh-in'}, ${dateText(item.day)}` : 'Check-in';
+  const title = item ? (item.kind === 'monthly' ? 'Monthly check-in' : 'Weigh-in') : 'Check-in';
   const answers = item ? answersSummary(item.answers) : [];
   const measurements = item ? MEASUREMENTS.filter((m) => item.measurements?.[m.key] != null) : [];
 
   return (
-    <SubScreen title={title} onBack={() => goBack('/checkin')}>
+    <SubScreen title={title} subtitle={item ? dateText(item.day) : undefined} onBack={() => goBack('/checkin')}>
       {loading && item === undefined ? (
         <Loading label="Loading your check-in" />
       ) : error && item === undefined ? (
         <ErrorState message={error} onRetry={load} retrying={loading} />
       ) : !item ? (
-        <EmptyState icon="clock" title="Check-in not found" body="It may have been made on another phone before this one synced." />
+        <EmptyState title="Check-in not found" body="It may have been made on another phone before this one synced." />
       ) : (
-        <View style={{ gap: 24 }}>
+        <View style={{ gap: 36 }}>
           <CheckinResultView summary={item.ai_summary} changes={item.plan_changes} weight={item.weight_kg} />
           {answers.length ? (
             <RowGroup title="Your answers">
@@ -62,8 +62,8 @@ export default function CheckinDetail() {
             </RowGroup>
           ) : null}
           {item.answers.notes ? (
-            <View style={{ gap: 6 }}>
-              <Text style={T.h3}>Your notes</Text>
+            <View style={{ gap: 10 }}>
+              <Text style={T.h2}>Your notes</Text>
               <Text style={T.body}>{item.answers.notes}</Text>
             </View>
           ) : null}

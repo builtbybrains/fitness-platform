@@ -6,10 +6,10 @@
 
 import { useEffect, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { C, card as cardStyle, FONT, R, screen, T } from '../../src/design';
+import { C, FONT, R, screen, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { useFoodLogs } from '../../src/foodLogs';
 import { analyzeFood, answerFoodQuestions } from '../../src/api/food';
@@ -19,9 +19,9 @@ import { todayId } from '../../src/lib/dates';
 import { isCloudUser } from '../../src/lib/cloud';
 import { Button, LinkButton } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
-import { DrawCheck } from '../../src/components/DrawCheck';
+import { SavedBlock } from '../../src/components/training/SavedBlock';
 import { Field } from '../../src/components/Field';
-import { Icon } from '../../src/components/Icon';
+import { BottomBar } from '../../src/components/training/BottomBar';
 import { BackHeader, goBack } from '../../src/components/training/BackHeader';
 import { Chip, MacroLine, Segmented, StateBlock } from '../../src/components/training/Controls';
 import { NeedsAccount } from '../../src/components/training/PlanChange';
@@ -55,7 +55,6 @@ export default function LogFoodScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const { userId } = useAuth();
   const food = useFoodLogs(todayId());
-  const inset = useSafeAreaInsets();
 
   const local = !isCloudUser(userId);
   const [mode, setMode] = useState<Mode>(params.mode === 'photo' && !local ? 'photo' : 'text');
@@ -221,7 +220,7 @@ export default function LogFoodScreen() {
   return (
     <SafeAreaView style={screen} edges={['top']}>
       <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 28, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <BackHeader
           title={step === 'review' ? 'Check the numbers' : step === 'questions' ? 'A quick question' : step === 'saved' ? 'Logged' : 'Log what I have'}
           subtitle={
@@ -259,7 +258,7 @@ export default function LogFoodScreen() {
             />
             {mode === 'text' ? (
               <View style={{ gap: 8 }}>
-                <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What did you eat?</Text>
+                <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>What did you eat?</Text>
                 <TextInput
                   value={text}
                   onChangeText={setText}
@@ -276,10 +275,10 @@ export default function LogFoodScreen() {
                       minHeight: 120,
                       color: C.text,
                       backgroundColor: C.card,
-                      borderWidth: 1,
-                      borderColor: focused ? C.green : C.inputBorder,
+                      borderWidth: focused ? 2 : 1,
+                      borderColor: focused ? C.text : C.inputBorder,
                       borderRadius: R.input,
-                      padding: 14,
+                      padding: focused ? 13 : 14,
                       fontSize: 17,
                       lineHeight: 24,
                       fontFamily: FONT.body,
@@ -288,21 +287,18 @@ export default function LogFoodScreen() {
                     Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
                   ]}
                 />
-                <Text style={T.small}>Amounts help: &quot;a bowl&quot;, &quot;2 slices&quot;, &quot;150 g&quot;.</Text>
+                <Text style={T.meta}>Amounts help: &quot;a bowl&quot;, &quot;2 slices&quot;, &quot;150 g&quot;.</Text>
               </View>
             ) : (
-              <View style={{ gap: 12 }}>
+              <View style={{ gap: 28 }}>
                 {photo ? (
-                  <View style={[cardStyle, { padding: 12, gap: 12 }]}>
+                  <View style={{ gap: 12 }}>
                     <PhotoScan uri={photo.uri} scanning={busy} label="Reading your plate" />
                     <Button compact variant="secondary" icon="refresh" label="Choose another" onPress={() => void pick(false)} disabled={picking || busy} />
                   </View>
                 ) : (
-                  <View style={[cardStyle, { alignItems: 'center', gap: 16, paddingVertical: 32 }]}>
-                    <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="camera" size={30} color={C.carbon} />
-                    </View>
-                    <Text style={[T.meta, { textAlign: 'center', maxWidth: 300 }]}>Photograph the plate from above in good light. The photo is only used for this estimate.</Text>
+                  <View style={{ gap: 16 }}>
+                    <Text style={T.body}>Photograph the plate from above in good light. The photo is only used for this estimate.</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'stretch' }}>
                       {Platform.OS !== 'web' ? <Button variant="secondary" icon="camera" label="Camera" onPress={() => void pick(true)} busy={picking} style={{ flex: 1 }} accessibilityLabel="Take a photo of your meal" /> : null}
                       <Button
@@ -325,7 +321,7 @@ export default function LogFoodScreen() {
             {error ? <ErrorBlock error={error} onManual={() => toReview(null, mode === 'photo' ? 'photo' : 'text')} onRetry={() => void analyse()} /> : null}
             {!error ? (
               <LinkButton align="flex-start" onPress={() => toReview(null, mode === 'photo' ? 'photo' : 'text')} accessibilityLabel="Enter the numbers yourself">
-                <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.muted }}>I know the numbers, enter them myself</Text>
+                <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text, textDecorationLine: 'underline' }}>I know the numbers, enter them myself</Text>
               </LinkButton>
             ) : null}
           </>
@@ -334,9 +330,9 @@ export default function LogFoodScreen() {
         {step === 'questions' ? (
           <>
             {draft ? (
-              <View style={[cardStyle, { gap: 4 }]}>
-                <Text style={T.small}>First guess</Text>
-                <Text style={T.bodyStrong}>{draft.label}</Text>
+              <View style={{ gap: 4 }}>
+                <Text style={T.meta}>First guess</Text>
+                <Text style={T.h2}>{draft.label}</Text>
                 <MacroLine m={draft} />
               </View>
             ) : null}
@@ -375,7 +371,7 @@ export default function LogFoodScreen() {
             {busy ? <StateBlock kind="loading" title="Working out the numbers" style={{ paddingVertical: 8 }} /> : null}
             {error ? <ErrorBlock error={error} onManual={() => toReview(draft, source)} onRetry={() => void answer()} /> : null}
             <LinkButton align="flex-start" onPress={() => void answer(true)} accessibilityLabel="Skip the questions and use the first guess">
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.muted }}>Skip, use the first guess</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text, textDecorationLine: 'underline' }}>Skip, use the first guess</Text>
             </LinkButton>
           </>
         ) : null}
@@ -392,36 +388,19 @@ export default function LogFoodScreen() {
         ) : null}
 
         {step === 'saved' && saved ? (
-          <View style={[cardStyle, { alignItems: 'center', gap: 12, paddingVertical: 32 }]} accessibilityLiveRegion="polite">
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
-              <DrawCheck size={30} />
-            </View>
-            <Text style={[T.h2, { textAlign: 'center' }]}>{saved.kcal.toLocaleString()} kcal added to today</Text>
-            <Text style={[T.meta, { textAlign: 'center' }]}>{saved.label}</Text>
-            <LinkButton onPress={reset} accessibilityLabel="Log something else">
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Log something else</Text>
+          <View style={{ gap: 16 }} accessibilityLiveRegion="polite">
+            <SavedBlock title={`${saved.kcal.toLocaleString()} kcal added`} detail={saved.label} />
+            <LinkButton align="flex-start" onPress={reset} accessibilityLabel="Log something else">
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text, textDecorationLine: 'underline' }}>Log something else</Text>
             </LinkButton>
           </View>
         ) : null}
       </ScrollView>
 
       {action ? (
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            paddingHorizontal: 20,
-            paddingTop: 12,
-            paddingBottom: 12 + inset.bottom,
-            backgroundColor: C.bg,
-            borderTopWidth: 1,
-            borderTopColor: C.line,
-          }}
-        >
-          <View style={{ maxWidth: 600, width: '100%', alignSelf: 'center' }}>{action}</View>
-        </View>
+        <BottomBar>
+          <View style={{ flex: 1 }}>{action}</View>
+        </BottomBar>
       ) : null}
     </SafeAreaView>
   );
@@ -442,7 +421,7 @@ function ErrorBlock({ error, onManual, onRetry }: { error: { code: ApiErrorCode;
       <Notice tone="error">{error.message}</Notice>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {retry ? <Button compact variant="secondary" icon="refresh" label="Try again" onPress={onRetry} style={{ flex: 1 }} /> : null}
-        <Button compact variant="secondary" icon="edit" label="Enter it myself" onPress={onManual} style={{ flex: 1 }} />
+        <Button compact variant="secondary" icon="edit" label="Enter it" onPress={onManual} style={{ flex: 1 }} accessibilityLabel="Enter the numbers myself" />
       </View>
     </View>
   );

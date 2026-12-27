@@ -49,7 +49,7 @@ function ActionPill({ icon, label, onPress, accessibilityLabel }: { icon: CoachI
         minHeight: 44,
         paddingHorizontal: 14,
         borderRadius: R.pill,
-        backgroundColor: pressed ? C.pressed : C.raised,
+        backgroundColor: pressed ? C.pressed : C.card,
         transform: [{ scale: pressed && !reduce ? 0.97 : 1 }],
       })}
     >
@@ -79,7 +79,7 @@ function RenameField({ initial, onSave, onCancel }: { initial: string; onSave: (
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={[
-          { minHeight: 48, color: C.text, backgroundColor: C.bg, borderWidth: 1, borderColor: focused ? C.green : C.inputBorder, borderRadius: R.input, paddingHorizontal: 14, fontSize: 16, fontFamily: FONT.body },
+          { minHeight: 48, color: C.text, backgroundColor: C.card, borderWidth: 2, borderColor: focused ? C.text : C.inputBorder, borderRadius: R.input, paddingHorizontal: 14, fontSize: 16, fontFamily: FONT.body },
           Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
         ]}
       />
@@ -129,9 +129,7 @@ function ThreadRow({
     <View
       style={{
         borderRadius: R.tile,
-        borderWidth: 1,
-        borderColor: current ? C.green : 'transparent',
-        backgroundColor: current ? C.green : expanded ? C.surface : 'transparent',
+        backgroundColor: current ? C.green : expanded ? C.bg : 'transparent',
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -153,12 +151,12 @@ function ThreadRow({
             <Text numberOfLines={1} style={[T.bodyStrong, { flexShrink: 1 }]}>
               {title}
             </Text>
-            <Text style={[T.small, { marginLeft: 'auto', color: C.faint }]} numberOfLines={1}>
+            <Text style={[T.small, { marginLeft: 'auto', color: current ? C.text : C.muted }]} numberOfLines={1}>
               {when}
             </Text>
           </View>
           {preview ? (
-            <Text numberOfLines={1} style={T.meta}>
+            <Text numberOfLines={1} style={[T.meta, current ? { color: C.text } : null]}>
               {t.last_role === 'user' ? 'You: ' : ''}
               {preview}
             </Text>
@@ -167,7 +165,7 @@ function ThreadRow({
         <CoachIconButton
           icon="more"
           variant="bare"
-          color={C.muted}
+          color={current ? C.text : C.muted}
           expanded={expanded}
           onPress={() => {
             haptic.select();
@@ -234,9 +232,9 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
             paddingLeft: 14,
             paddingRight: 2,
             borderRadius: R.input,
-            borderWidth: 1,
-            borderColor: searchFocused ? C.green : C.inputBorder,
-            backgroundColor: C.bg,
+            borderWidth: 2,
+            borderColor: searchFocused ? C.text : C.inputBorder,
+            backgroundColor: C.card,
           }}
         >
           <CoachIcon name="search" size={18} color={C.muted} />
@@ -282,7 +280,7 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
       {groups.map((g) => (
         <View key={g.key} style={{ gap: 4 }}>
           {archivedView ? null : (
-            <Text accessibilityRole="header" style={[T.small, { color: C.muted, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 2 }]}>
+            <Text accessibilityRole="header" style={[T.h3, { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 2 }]}>
               {g.title}
             </Text>
           )}
@@ -326,7 +324,6 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
         </View>
       ))}
 
-      {nArchived > 0 || archivedView ? <View style={{ height: 1, backgroundColor: C.line, marginTop: 8 }} /> : null}
       {nArchived > 0 || archivedView ? (
         <Pressable
           onPress={() => {
@@ -345,7 +342,8 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
             minHeight: 52,
             paddingHorizontal: 12,
             borderRadius: R.tile,
-            backgroundColor: pressed ? C.surface : 'transparent',
+            backgroundColor: pressed ? C.pressed : C.bg,
+            marginTop: 12,
           })}
         >
           <CoachIcon name={archivedView ? 'chats' : 'archive'} size={20} color={C.carbon} />

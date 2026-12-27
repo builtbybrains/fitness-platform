@@ -1,26 +1,25 @@
-/* Progress: the last eight weeks from real history. The streak and its
-   training calendar, milestones, workouts per week, activities by kind,
-   this week's calories and macros against target, and the weight trend.
-   Each chart reads differently, and each has its own loading and empty
-   state; trends with no data yet show a faint sample of what's coming.
-   The streak card and milestones ease in on the first open of the day
-   only; the sections below them are simply there. While the history
-   loads, the streak card, milestones and a chart stand in as shapes.
-   Opened from Today (Progress tile, streak) and Profile. */
+/* Progress: the last eight weeks from real history. A Black field holds the
+   workout streak as the largest thing on the screen, with the best streak
+   and this week beside it. Under it each question gets its own full-width
+   band, alternating Stone and White: which days, how many workouts a week,
+   food, weight, activities, milestones. No cards.
+   Each band has its own loading and empty state; a trend with no data yet
+   shows a grey sample of what is coming. The calendar eases in on the
+   first open of the day only. Opened from Today and Profile. */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 
-import { C, card as cardStyle, FONT, R, screen, T } from '../../src/design';
+import { C, D, FONT, screen, T } from '../../src/design';
 import { LineChart } from '../../src/components/LineChart';
 import { BarChart } from '../../src/components/BarChart';
-import { Button, LinkButton } from '../../src/components/Button';
-import { BackHeader } from '../../src/components/training/BackHeader';
+import { Button } from '../../src/components/Button';
+import { goBack } from '../../src/components/training/BackHeader';
 import { Meter, StateBlock } from '../../src/components/training/Controls';
-import { HBars, SampleChart, sampleWeightTrend, TargetColumns, TrainingCalendar } from '../../src/components/training/Charts';
+import { Bars, DayColumns, Sample, sampleWeightTrend, WeeksCalendar } from '../../src/components/progress/Charts';
 import { Milestones } from '../../src/components/progress/Milestones';
+import { Band, Column, TopField } from '../../src/components/TopField';
 import { FadeIn } from '../../src/components/FadeIn';
 import { Bone, Skeleton } from '../../src/components/Skeleton';
 import { DAY_SHORT, plural } from '../../src/components/training/labels';
@@ -46,69 +45,56 @@ function shortLabel(label: string): string {
 }
 
 function shortDate(id: string): string {
-  return parseDay(id).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return parseDay(id).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-function SectionTitle({ title, detail }: { title: string; detail?: string }) {
+function Title({ title, detail }: { title: string; detail?: string }) {
   return (
-    <View style={{ gap: 2 }}>
-      <Text style={T.h3} accessibilityRole="header">
+    <View style={{ gap: 6 }}>
+      <Text style={T.h2} accessibilityRole="header">
         {title}
       </Text>
-      {detail ? <Text style={T.small}>{detail}</Text> : null}
+      {detail ? <Text style={T.meta}>{detail}</Text> : null}
     </View>
   );
 }
 
-/** Progress while the history loads: the streak card, milestones, a chart. */
+const STREAK = { fontFamily: FONT.display, fontSize: 168, lineHeight: 150, letterSpacing: -10, color: D.text, fontVariant: ['tabular-nums' as const] };
+
+/** Two facts beside the streak, as plain text. */
+function Fact({ value, label, spoken }: { value: string; label: string; spoken: string }) {
+  return (
+    <View accessible accessibilityLabel={spoken}>
+      <Text style={[T.h2, { color: D.text }]}>{value}</Text>
+      <Text style={[T.meta, { color: D.muted }]}>{label}</Text>
+    </View>
+  );
+}
+
+const back = () => goBack('/(tabs)');
+
+/** While the history loads: the number, then the calendar and a chart. */
 function ProgressSkeleton() {
   return (
-    <Skeleton label="Loading your training history" style={{ gap: 24 }}>
-      <Bone radius={R.card} style={{ padding: 20, gap: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Bone width={56} height={56} radius={8} tone="raised" />
-            <Bone width="70%" height={16} radius={6} tone="raised" />
-          </View>
-          <View style={{ flex: 1, gap: 14 }}>
-            <Bone width="60%" height={36} radius={6} tone="raised" />
-            <Bone width="60%" height={36} radius={6} tone="raised" />
-          </View>
-        </View>
-        <View style={{ gap: 6 }}>
-          {[0, 1, 2, 3].map((r) => (
-            <View key={r} style={{ flexDirection: 'row', gap: 6 }}>
-              {[0, 1, 2, 3, 4, 5, 6].map((c) => (
-                <Bone key={c} height={14} radius={4} tone="raised" style={{ flex: 1 }} />
-              ))}
-            </View>
+    <Skeleton label="Loading your training history">
+      <Column style={{ paddingVertical: 32, gap: 48 }}>
+        <View style={{ gap: 4 }}>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((r) => (
+            <Bone key={r} height={34} radius={0} />
           ))}
         </View>
-      </Bone>
-      <Bone radius={R.card} style={{ padding: 20, gap: 12 }}>
-        <Bone width="35%" height={18} radius={6} tone="raised" />
-        {[0, 1].map((r) => (
-          <View key={r} style={{ flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8 }}>
-            {[0, 1, 2, 3].map((c) => (
-              <Bone key={c} circle height={56} tone="raised" />
-            ))}
-          </View>
-        ))}
-      </Bone>
-      <Bone radius={R.card} style={{ padding: 20, gap: 16 }}>
-        <Bone width="45%" height={18} radius={6} tone="raised" />
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: 150 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 150 }}>
           {[40, 70, 55, 90, 60, 100, 75, 85].map((h, i) => (
-            <Bone key={i} height={h} radius={6} tone="raised" style={{ flex: 1 }} />
+            <Bone key={i} height={h} radius={0} style={{ flex: 1 }} />
           ))}
         </View>
-      </Bone>
+      </Column>
     </Skeleton>
   );
 }
 
 export default function ProgressTab() {
-  const { history, schedule, historyLoaded, historyOffline, reload, todayId, todayIdx, days, weekStart, activities, activitiesLoaded, sportMinutes, targets } = usePlan();
+  const { history, schedule, historyLoaded, historyOffline, reload, todayId, todayIdx, days, weekStart, activities, activitiesLoaded, sportMinutes, targets, syncState } = usePlan();
   const { userId, profile, session, profileLoaded, profileError } = useAuth();
   const [reloadKey, setReloadKey] = useState(0);
   const [weights, setWeights] = useState<WeightEntry[]>([]);
@@ -197,183 +183,164 @@ export default function ProgressTab() {
   const unreachable = (!!session && profileLoaded && !profile && !!profileError) || (historyLoaded && historyOffline && Object.keys(history).length === 0);
   if (waiting || unreachable) {
     return (
-      <SafeAreaView style={screen} edges={['top']}>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 40, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          <BackHeader title="Progress" subtitle="Your last 8 weeks" fallback="/(tabs)" />
+      <View style={screen}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+          <TopField tone="black" label="Progress" onBack={back} style={{ gap: 20 }}>
+            {unreachable ? null : <Bone tone="black" width={150} height={118} />}
+          </TopField>
           {unreachable ? (
-            <OfflineBlock body="Your streak, workouts and weight trend show here as soon as BUILT answers again. Nothing you logged is lost." onRetry={retry} />
+            <Column style={{ paddingTop: 32 }}>
+              <OfflineBlock body="Your streak, workouts and weight trend show here as soon as BUILT answers again. Nothing you logged is lost." onRetry={retry} />
+            </Column>
           ) : (
             <ProgressSkeleton />
           )}
         </ScrollView>
-      </SafeAreaView>
+      </View>
     );
   }
 
+  const toStart = today?.session.kind === 'workout' && !today.done.workout;
+
   return (
-    <SafeAreaView style={screen} edges={['top']}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 40, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-        <BackHeader title="Progress" subtitle="Your last 8 weeks" fallback="/(tabs)" />
-
-        <OfflineNotice text="Can't reach BUILT. Showing your last saved progress." onRetry={retry} />
-
-        <FadeIn play={play} delay={0}>
-          <View style={[cardStyle, { gap: 20 }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: FONT.displaySemi, fontSize: 56, lineHeight: 62, letterSpacing: -2, color: C.text }} accessibilityLabel={`Workout streak ${currentStreak}`}>
-                  {currentStreak}
-                </Text>
-                <Text style={T.bodyStrong}>workout streak</Text>
-              </View>
-              <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: C.lineStrong }} />
-              <View style={{ flex: 1, gap: 14 }}>
-                <View>
-                  <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.text }}>{bestStreak}</Text>
-                  <Text style={T.small}>best streak, 8 weeks</Text>
-                </View>
-                {/* Counted like Today's week strip: done of every workout in the plan's week. */}
-                <View accessible accessibilityLabel={`${week.done} of ${plural(week.planned, 'workout')} done this week`}>
-                  <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.text }}>
-                    {week.done}
-                    <Text style={{ fontSize: 16, color: C.muted }}>/{week.planned}</Text>
-                  </Text>
-                  <Text style={T.small}>done this week</Text>
-                </View>
-              </View>
+    <View style={screen}>
+      <ScrollView>
+        <TopField tone="black" label="Progress" onBack={back} style={{ gap: 12, paddingBottom: 32 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: 28, rowGap: 20 }}>
+            <View accessible accessibilityLabel={`Workout streak ${currentStreak}`} style={{ gap: 6 }}>
+              <Text style={[STREAK, currentStreak > 99 ? { fontSize: 128, lineHeight: 118 } : null]}>{currentStreak}</Text>
+              <Text style={[T.h3, { color: D.text }]}>{currentStreak === 1 ? 'workout in your streak' : 'workouts in a row'}</Text>
             </View>
-            <TrainingCalendar rows={calendar} />
-            {!anyWorkout ? (
-              <View style={{ gap: 12 }}>
-                <Text style={T.meta}>No workouts yet. Finish one and the calendar starts to fill.</Text>
-                <Button
-                  label={today?.session.kind === 'workout' && !today.done.workout ? "Start today's workout" : 'Open your plan'}
-                  onPress={() => (today?.session.kind === 'workout' && !today.done.workout ? router.push(`/workout/${today.id}`) : router.push('/(tabs)/plan'))}
-                />
-              </View>
-            ) : null}
+            <View style={{ gap: 14 }}>
+              <Fact value={`${bestStreak}`} label="best streak in 8 weeks" spoken={`Best streak in 8 weeks: ${bestStreak}`} />
+              {/* Counted like Today's week strip: done of every workout in the plan's week. */}
+              <Fact value={`${week.done} of ${week.planned}`} label="done this week" spoken={`${week.done} of ${plural(week.planned, 'workout')} done this week`} />
+            </View>
           </View>
-        </FadeIn>
+        </TopField>
 
-        <FadeIn play={play} delay={40}>
-          <Milestones items={badges} userId={userId} ready={historyLoaded && checkinsLoaded} />
-        </FadeIn>
+        {syncState === 'offline' ? (
+          <Column style={{ paddingTop: 20 }}>
+            <OfflineNotice text="Can't reach BUILT. Showing your last saved progress." onRetry={retry} />
+          </Column>
+        ) : null}
 
-        <View>
-          <View style={[cardStyle, { gap: 16 }]}>
-            {anyWorkout ? (
-              <>
-                <SectionTitle title="Workouts per week" detail="This week is the bright bar" />
-                <BarChart
-                  values={weeks.map((w) => w.workoutsDone)}
-                  labels={weeks.map((w) => shortLabel(w.label))}
-                  height={150}
-                  accessibilityLabel={`Workouts per week, oldest first: ${weeks.map((w) => w.workoutsDone).join(', ')}`}
-                />
-              </>
-            ) : (
-              <>
-                <SectionTitle title="Workouts per week" />
-                <SampleChart kind="bars" height={150} caption="Your weeks fill in here after your first workout." />
-              </>
-            )}
-          </View>
-        </View>
+        <Band tone="stone">
+          <Title title="Your last 8 weeks" />
+          <FadeIn play={play}>
+            <WeeksCalendar rows={calendar} />
+          </FadeIn>
+          {!anyWorkout ? (
+            <View style={{ gap: 16 }}>
+              <Text style={T.body}>No workouts yet. Finish one and the calendar starts to fill.</Text>
+              <Button label={toStart ? "Start today's workout" : 'Open your plan'} onPress={() => (toStart ? router.push(`/workout/${today.id}`) : router.push('/(tabs)/plan'))} />
+            </View>
+          ) : null}
+        </Band>
 
-        <View>
-          <View style={[cardStyle, { gap: 16 }]}>
-            <SectionTitle
-              title="Activities"
-              detail={actThisWeek.count ? `This week: ${actThisWeek.minutes} min, about ${actThisWeek.kcal.toLocaleString()} kcal burned` : 'Walking, football, padel and more'}
+        <Band tone="white">
+          <Title title="Workouts per week" detail={anyWorkout ? '1w is last week. This week is green.' : undefined} />
+          {anyWorkout ? (
+            <BarChart
+              values={weeks.map((w) => w.workoutsDone)}
+              labels={weeks.map((w) => shortLabel(w.label))}
+              height={200}
+              accessibilityLabel={`Workouts per week, oldest first: ${weeks.map((w) => w.workoutsDone).join(', ')}`}
             />
-            {!activitiesLoaded ? (
-              <StateBlock kind="loading" title="Loading your activities" />
-            ) : byKind.length === 0 ? (
-              <StateBlock kind="empty" icon="pulse" title="No activities in the last 4 weeks" body="Log a walk or a game and the minutes and calories show up here." action={{ label: 'Log an activity', onPress: () => router.push('/activity/log') }} />
-            ) : (
-              <>
-                <Text style={T.small}>Last 4 weeks, by activity</Text>
-                <HBars unit="min" rows={byKind.map((k) => ({ label: activityDef(k.kind).label, value: k.minutes, detail: `${k.kcal.toLocaleString()} kcal` }))} />
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 4 }} accessible accessibilityLabel={`Activity minutes per week, oldest first: ${actWeeks.map((w) => w.minutes).join(', ')}`}>
-                  {actWeeks.map((w, i) => (
-                    <View key={w.weekStartId} style={{ alignItems: 'center', gap: 4, flex: 1 }}>
-                      <Text style={{ fontFamily: FONT.displaySemi, fontSize: 14, color: i === actWeeks.length - 1 ? C.text : C.muted }}>{w.minutes}</Text>
-                      <Text style={[T.small, { fontSize: 11, color: C.faint }]}>{i === actWeeks.length - 1 ? 'Now' : `${actWeeks.length - 1 - i}w`}</Text>
-                    </View>
-                  ))}
-                </View>
-                <LinkButton align="flex-start" onPress={() => router.push('/activity/log')} accessibilityLabel="Log an activity">
-                  <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Log an activity</Text>
-                </LinkButton>
-              </>
-            )}
-          </View>
-        </View>
+          ) : (
+            <Sample kind="bars" height={150} caption="Your weeks fill in here after your first workout." />
+          )}
+        </Band>
 
-        <View>
-          <View style={[cardStyle, { gap: 16 }]}>
-            <SectionTitle title="Food this week" detail={`Calories each day against ${targets.kcal.toLocaleString()} kcal`} />
-            {!foodLoaded || !historyLoaded ? (
+        <Band tone="stone">
+          {!foodLoaded || !historyLoaded ? (
+            <>
+              <Title title="Food this week" />
               <StateBlock kind="loading" title="Loading this week's food" />
-            ) : macroAvg.days === 0 ? (
-              <StateBlock kind="empty" icon="burger" title="Nothing logged this week" body="Tick meals in Food or log what you eat, and your week shows up here." action={{ label: 'Open Food', onPress: () => router.push('/(tabs)/food') }} />
-            ) : (
-              <>
-                <TargetColumns days={foodDays.map((d, i) => ({ id: d.id, label: DAY_SHORT[i], value: d.totals.kcal }))} target={targets.kcal} todayId={todayId} />
-                <Text style={T.small}>
-                  Daily average over {plural(macroAvg.days, 'logged day')}: {macroAvg.avg.kcal.toLocaleString()} kcal
+            </>
+          ) : macroAvg.days === 0 ? (
+            <>
+              <Title title="Food this week" detail="Nothing logged yet. Tick meals in Food or log what you eat, and your week shows up here." />
+              <Button variant="secondary" label="Open Food" onPress={() => router.push('/(tabs)/food')} style={{ alignSelf: 'flex-start', backgroundColor: C.card }} />
+            </>
+          ) : (
+            <>
+              <Title title="Food this week" />
+              <View>
+                <Text style={T.hero}>{macroAvg.avg.kcal.toLocaleString()}</Text>
+                <Text style={[T.body, { marginTop: 4 }]}>
+                  kcal a day on average, over {plural(macroAvg.days, 'logged day')}. The line is your {targets.kcal.toLocaleString()} target.
                 </Text>
-                <View style={{ flexDirection: 'row', gap: 16 }}>
-                  <Meter label="Protein" value={macroAvg.avg.protein} target={targets.protein} unit="g" />
-                  <Meter label="Carbs" value={macroAvg.avg.carbs} target={targets.carbs} unit="g" />
-                  <Meter label="Fat" value={macroAvg.avg.fat} target={targets.fat} unit="g" />
-                </View>
-              </>
-            )}
-          </View>
-        </View>
+              </View>
+              <DayColumns days={foodDays.map((d, i) => ({ id: d.id, label: DAY_SHORT[i], value: d.totals.kcal }))} target={targets.kcal} todayId={todayId} />
+              <View style={{ flexDirection: 'row', gap: 16, paddingTop: 4 }}>
+                <Meter label="Protein" value={macroAvg.avg.protein} target={targets.protein} unit="g" />
+                <Meter label="Carbs" value={macroAvg.avg.carbs} target={targets.carbs} unit="g" />
+                <Meter label="Fat" value={macroAvg.avg.fat} target={targets.fat} unit="g" />
+              </View>
+            </>
+          )}
+        </Band>
 
-        <View>
-          <View style={[cardStyle, { gap: 16 }]}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <SectionTitle title="Weight" />
-              {delta !== 0 ? (
-                <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>
-                  {delta > 0 ? '+' : ''}
-                  {delta.toFixed(1)} kg
+        <Band tone="white">
+          <Title title="Weight" />
+          {!weightsLoaded ? (
+            <StateBlock kind="loading" title="Loading your weight" />
+          ) : weights.length >= 2 && latest && first ? (
+            <>
+              <View>
+                <Text style={T.hero}>{latest.kg.toFixed(1)} kg</Text>
+                <Text style={[T.body, { marginTop: 4 }]}>
+                  {delta === 0 ? `The same as on ${shortDate(first.date)}.` : `${Math.abs(delta).toFixed(1)} kg ${delta > 0 ? 'up' : 'down'} since ${shortDate(first.date)}.`} Last weighed {shortDate(latest.date)}.
                 </Text>
-              ) : null}
-            </View>
-            {!weightsLoaded ? (
-              <StateBlock kind="loading" title="Loading your weight" />
-            ) : weights.length >= 2 ? (
-              <LineChart values={weights.map((w) => w.kg)} height={140} color={C.carbon} accessibilityLabel={`Weight trend from ${first?.kg} to ${latest?.kg} kilograms`} />
-            ) : (
-              <SampleChart
-                kind="line"
-                trend={sampleWeightTrend(profile)}
-                caption={latest ? `Latest: ${latest.kg.toFixed(1)} kg on ${shortDate(latest.date)}. One more weigh-in and your trend appears here.` : 'Your trend appears here after your first check\u2011in.'}
-                action={{
-                  label: latest ? 'Log your weight' : 'Log your first check\u2060-\u2060in',
-                  onPress: () => router.push('/checkin/weekly'),
-                  // The streak card already holds the green button until the first workout.
-                  variant: anyWorkout ? 'primary' : 'secondary',
-                }}
+              </View>
+              <LineChart values={weights.map((w) => w.kg)} height={150} accessibilityLabel={`Weight trend from ${first.kg} to ${latest.kg} kilograms`} />
+              <Button variant="secondary" label="Log your weight" onPress={() => router.push('/checkin/weekly')} style={{ alignSelf: 'flex-start' }} />
+            </>
+          ) : (
+            <Sample
+              kind="line"
+              trend={sampleWeightTrend(profile)}
+              caption={latest ? `Latest: ${latest.kg.toFixed(1)} kg on ${shortDate(latest.date)}. One more weigh-in and your trend appears here.` : 'Your trend appears here once you weigh in.'}
+              action={{
+                label: latest ? 'Log your weight' : 'Log your first weigh-in',
+                onPress: () => router.push('/checkin/weekly'),
+                // The calendar already holds the leading button until the first workout.
+                variant: anyWorkout ? 'primary' : 'secondary',
+              }}
+            />
+          )}
+        </Band>
+
+        <Band tone="stone">
+          <Title
+            title="Activities"
+            detail={actThisWeek.count ? `This week: ${actThisWeek.minutes} minutes, about ${actThisWeek.kcal.toLocaleString()} kcal burned.` : 'Walking, football, padel and more.'}
+          />
+          {!activitiesLoaded ? (
+            <StateBlock kind="loading" title="Loading your activities" />
+          ) : byKind.length === 0 ? (
+            <Text style={T.body}>None in the last 4 weeks. Log a walk or a game and the minutes and calories show up here.</Text>
+          ) : (
+            <>
+              <Text style={T.bodyStrong}>Last 4 weeks</Text>
+              <Bars unit="min" rows={byKind.map((k) => ({ label: activityDef(k.kind).label, value: k.minutes, detail: `${k.kcal.toLocaleString()} kcal` }))} />
+              <Text style={[T.bodyStrong, { paddingTop: 8 }]}>Minutes per week</Text>
+              <BarChart
+                values={actWeeks.map((w) => w.minutes)}
+                labels={actWeeks.map((_w, i) => (i === actWeeks.length - 1 ? 'Now' : `${actWeeks.length - 1 - i}w`))}
+                height={140}
+                accessibilityLabel={`Activity minutes per week, oldest first: ${actWeeks.map((w) => w.minutes).join(', ')}`}
               />
-            )}
-            {weightsLoaded && weights.length >= 2 && latest ? (
-              <>
-                <Text style={T.small}>
-                  Latest: {latest.kg.toFixed(1)} kg on {shortDate(latest.date)}
-                </Text>
-                <LinkButton align="flex-start" onPress={() => router.push('/checkin/weekly')} accessibilityLabel="Log your weight">
-                  <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Log your weight</Text>
-                </LinkButton>
-              </>
-            ) : null}
-          </View>
-        </View>
+            </>
+          )}
+          <Button variant="secondary" label="Log an activity" onPress={() => router.push('/activity/log')} style={{ alignSelf: 'flex-start', backgroundColor: C.card }} />
+        </Band>
+
+        <Band tone="white" style={{ paddingBottom: 48 }}>
+          <Milestones items={badges} userId={userId} ready={historyLoaded && checkinsLoaded} />
+        </Band>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

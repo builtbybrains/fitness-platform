@@ -16,7 +16,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, FONT, R, T } from '../../design';
 import { BuiltMark } from '../BuiltLogo';
 import { Button } from '../Button';
 import { Notice } from '../Bits';
@@ -53,7 +53,7 @@ const NATIVE = Platform.OS !== 'web';
 
 export function CoachAvatar() {
   return (
-    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }}>
       <BuiltMark size={16} />
     </View>
   );
@@ -61,9 +61,9 @@ export function CoachAvatar() {
 
 export function CoachBubble({ children }: { children: React.ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', maxWidth: '94%' }}>
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', maxWidth: '100%' }}>
       <CoachAvatar />
-      <View style={{ flexShrink: 1, backgroundColor: C.card, borderRadius: R.card, borderTopLeftRadius: 6, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>{children}</View>
+      <View style={{ flexShrink: 1, backgroundColor: C.card, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>{children}</View>
     </View>
   );
 }
@@ -85,7 +85,7 @@ export function BubbleIn({ side, play, children }: { side: 'left' | 'right'; pla
   return (
     <Animated.View
       style={{
-        // The coach's row spans the column (its bubble caps itself at 94%).
+        // The coach's row spans the column .
         alignSelf: side === 'right' ? 'flex-end' : 'stretch',
         maxWidth: side === 'right' ? '84%' : '100%',
         opacity: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }),
@@ -127,10 +127,9 @@ export function TypingDots() {
         <Animated.View
           key={i}
           style={{
-            width: 7,
-            height: 7,
-            borderRadius: 3.5,
-            backgroundColor: C.muted,
+            width: 8,
+            height: 8,
+            backgroundColor: C.text,
             opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
             transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }],
           }}
@@ -222,9 +221,9 @@ export function UserMessage({ msg, onActions }: Pick<Props, 'msg' | 'onActions'>
         accessibilityHint={onActions ? 'Long press for message actions' : undefined}
         accessibilityActions={onActions ? [{ name: 'longpress', label: 'Message actions' }] : undefined}
         onAccessibilityAction={() => onActions?.(msg)}
-        style={({ pressed }) => ({ backgroundColor: pressed && onActions ? C.pressed : C.raised, borderRadius: R.card, borderTopRightRadius: 6, paddingVertical: 12, paddingHorizontal: 16 })}
+        style={({ pressed }) => ({ backgroundColor: pressed && onActions ? D.raised : D.bg, borderRadius: R.card, paddingVertical: 12, paddingHorizontal: 16 })}
       >
-        <Text style={T.body} selectable={false}>
+        <Text style={[T.body, { color: D.text }]} selectable={false}>
           {msg.body}
         </Text>
       </Pressable>
@@ -252,7 +251,7 @@ export function CoachMessage({ msg, onActions, onRevealDone, onUpdatePlan, gener
           onAccessibilityAction={() => onActions?.(msg)}
           style={{ gap: 10 }}
         >
-          {msg.note ? <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, lineHeight: 20, color: C.warn }}>{msg.note}</Text> : null}
+          {msg.note ? <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 21, color: C.warn }}>{msg.note}</Text> : null}
           <RichText text={msg.body} limit={limit} />
         </Pressable>
         {!typing && msg.remembered?.length ? (
@@ -262,7 +261,9 @@ export function CoachMessage({ msg, onActions, onRevealDone, onUpdatePlan, gener
             accessibilityLabel={`Saved to memory: ${msg.remembered.map((f) => f.fact).join('; ')}. See what your coach remembers.`}
             style={{ minHeight: 44, justifyContent: 'center' }}
           >
-            <Text style={T.small}>Remembered: {msg.remembered.map((f) => f.fact).join('; ')}</Text>
+            <Text style={T.meta}>
+              <Text style={{ fontFamily: FONT.bodySemi, color: C.text }}>Remembered:</Text> {msg.remembered.map((f) => f.fact).join('; ')}
+            </Text>
           </Pressable>
         ) : null}
         {!typing && msg.suggest ? (
@@ -278,11 +279,12 @@ export function CoachMessage({ msg, onActions, onRevealDone, onUpdatePlan, gener
               </View>
             )
           ) : (
-            <View style={{ gap: 8, paddingTop: 2 }}>
-              <Text style={T.small}>Suggested change: {msg.suggest}</Text>
+            <View style={{ gap: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+              <Text style={T.body}>
+                <Text style={{ fontFamily: FONT.bodySemi }}>Suggested change:</Text> {msg.suggest}
+              </Text>
               <Button
                 compact
-                variant="secondary"
                 icon={msg.change?.state === 'busy' ? undefined : 'refresh'}
                 label={msg.change?.state === 'busy' ? 'Updating your plan' : 'Update my plan'}
                 busy={msg.change?.state === 'busy'}

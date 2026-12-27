@@ -5,17 +5,16 @@
    on success it records the photo in the photo set store and goes back. */
 
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
-import { C, FONT, R, screen, T } from '../../src/design';
+import { D, R, screen, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { Button, IconButton, LinkButton } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
-import { Icon } from '../../src/components/Icon';
 import { asApiError } from '../../src/api/errors';
 import { bodyPhotoPath, uploadBodyPhoto } from '../../src/api/photos';
 import { detectFaces } from '../../src/api/device/faces';
@@ -24,7 +23,8 @@ import { BlurEditor, newRegion, RegionCount } from '../../src/components/profile
 import { PoseGuide } from '../../src/components/profile/PoseGuide';
 import { markUploaded } from '../../src/components/profile/photoSetStore';
 import { CheckRow } from '../../src/components/onboarding/Controls';
-import { BackHeader } from '../../src/components/training/BackHeader';
+import { ActionBar, SubScreen } from '../../src/components/profile/SubScreen';
+import { Column, FieldTitle, FocusStatusBar, TopField } from '../../src/components/TopField';
 import type { BlurRegion, BlurredPhoto, BodyPhotoKind, BodyPhotoSource } from '../../src/types';
 
 type Stage = 'choose' | 'camera' | 'detect' | 'edit' | 'preview';
@@ -163,26 +163,27 @@ export default function TakePhoto() {
 
   if (!setId) {
     return (
-      <SafeAreaView style={[screen, { padding: 24, justifyContent: 'center', gap: 16 }]}>
-        <Text style={T.h1}>Start from your plan</Text>
-        <Text style={[T.body, { color: C.muted }]}>Open body photos from the questionnaire or a monthly check-in.</Text>
-        <Button label="Go back" onPress={leave} />
-      </SafeAreaView>
+      <SubScreen title="Start from your plan" subtitle="Open body photos from the questionnaire or a monthly check-in." onBack={leave} footer={<Button label="Go back" onPress={leave} />}>
+        {null}
+      </SubScreen>
     );
   }
 
   // ─── camera ───
   if (stage === 'camera') {
     return (
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <View style={{ flex: 1, backgroundColor: D.bg }}>
+        <FocusStatusBar style="light" />
         <CameraView ref={camera} style={{ flex: 1 }} facing={facing} />
         <SafeAreaView edges={['top', 'bottom']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'space-between' }} pointerEvents="box-none">
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 12 }}>
-            <IconButton icon="close" onPress={() => setStage('choose')} accessibilityLabel="Close camera" />
-            <IconButton icon="refresh" onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))} accessibilityLabel="Switch camera" />
+            <IconButton icon="close" onBlack onPress={() => setStage('choose')} accessibilityLabel="Close camera" />
+            <IconButton icon="refresh" onBlack onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))} accessibilityLabel="Switch camera" />
           </View>
           <View style={{ alignItems: 'center', gap: 12, paddingBottom: 24 }}>
-            <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: C.text, textAlign: 'center', paddingHorizontal: 24 }}>{KIND_TIP[kind]}</Text>
+            <View style={{ backgroundColor: D.bg, borderRadius: R.tile, paddingHorizontal: 16, paddingVertical: 10, marginHorizontal: 20 }}>
+              <Text style={[T.bodyStrong, { color: D.text }]}>{KIND_TIP[kind]}</Text>
+            </View>
             <IconButton icon="camera" variant="green" size={72} onPress={shoot} busy={busy === 'shoot'} accessibilityLabel="Take photo" />
           </View>
         </SafeAreaView>
@@ -190,22 +191,27 @@ export default function TakePhoto() {
     );
   }
 
-  const header = (title: string, onBack: () => void) => (
-    <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 }}>
-      <BackHeader title={title} onBack={onBack} />
-    </View>
+  const header = (title: string, onBack: () => void, detail?: string) => (
+    <TopField tone="white" onBack={onBack} style={{ gap: 8, paddingBottom: 20 }}>
+      <FieldTitle tone="white" size={34} detail={detail}>
+        {title}
+      </FieldTitle>
+    </TopField>
   );
 
   // ─── finding the face ───
   if (stage === 'detect') {
     return (
-      <SafeAreaView style={screen} edges={['top', 'bottom']}>
-        {header('Finding your face', () => setStage('choose'))}
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={C.text} size="large" />
-          <Text style={[T.body, { color: C.muted, textAlign: 'center' }]}>Looking for faces on your phone. Nothing has been uploaded.</Text>
-        </View>
-      </SafeAreaView>
+      <View style={{ flex: 1, backgroundColor: D.bg }}>
+        <TopField tone="black" onBack={() => setStage('choose')} style={{ gap: 20 }}>
+          <FieldTitle tone="black" detail="Looking for faces on your phone. Nothing has been uploaded.">
+            Finding your face
+          </FieldTitle>
+          <View style={{ alignItems: 'flex-start', paddingTop: 12 }} accessibilityLiveRegion="polite">
+            <ActivityIndicator color={D.text} size="large" />
+          </View>
+        </TopField>
+      </View>
     );
   }
 
@@ -214,18 +220,14 @@ export default function TakePhoto() {
     const canPreview = regions.length > 0 || (kind === 'back' && noFace);
     const status = detected.detected
       ? 'Face found and covered. Check it, and adjust if you need to.'
-      : 'Drag the blur over your face. Resize it from the corner dot.';
+      : 'Drag the blur over your face. Resize it from the corner block.';
     return (
-      <SafeAreaView style={screen} edges={['top', 'bottom']}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-          {header('Blur your face', () => setStage('choose'))}
-          <Text style={[T.meta, { paddingHorizontal: 20, color: C.carbon }]} accessibilityLiveRegion="polite">
-            {status}
-          </Text>
-          <View style={{ flex: 1, paddingHorizontal: 20, paddingVertical: 16 }}>
+      <View style={screen}>
+        <View accessibilityLiveRegion="polite">{header('Blur your face', () => setStage('choose'), status)}</View>
+          <View style={{ flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 16 }}>
             <BlurEditor uri={picked.uri} width={picked.width} height={picked.height} regions={regions} onChange={setRegions} />
           </View>
-          <View style={{ paddingHorizontal: 20, paddingBottom: 12, gap: 10, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
+          <ActionBar>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <Button compact variant="secondary" icon="plus" label="Add blur area" onPress={() => setRegions((r) => [...r, newRegion(r.length)])} />
               <RegionCount n={regions.length} />
@@ -239,21 +241,16 @@ export default function TakePhoto() {
               disabled={!canPreview}
               accessibilityHint={canPreview ? undefined : 'Add a blur area first.'}
             />
-          </View>
-        </View>
-      </SafeAreaView>
+          </ActionBar>
+      </View>
     );
   }
 
   // ─── the baked result ───
   if (stage === 'preview' && baked) {
     return (
-      <SafeAreaView style={screen} edges={['top', 'bottom']}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-          {header('Check your photo', () => setStage('edit'))}
-          <Text style={[T.meta, { paddingHorizontal: 20, color: C.carbon }]}>
-            This is exactly what will be uploaded. The blur is part of the image now, and the original stays on this phone.
-          </Text>
+      <View style={screen}>
+          {header('Check your photo', () => setStage('edit'), 'This is exactly what will be uploaded. The blur is part of the image now, and the original stays on this phone.')}
           <View style={{ flex: 1, padding: 20, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
               <Image
@@ -264,44 +261,39 @@ export default function TakePhoto() {
               />
             </View>
           </View>
-          <View style={{ paddingHorizontal: 20, paddingBottom: 12, paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>
+          <ActionBar>
             {err ? <Notice tone="error">{err}</Notice> : null}
             <Button label={busy === 'upload' ? 'Uploading' : 'Upload photo'} onPress={upload} busy={busy === 'upload'} />
             <LinkButton onPress={() => setStage('edit')} accessibilityLabel="Adjust the blur">
               Adjust the blur
             </LinkButton>
-          </View>
-        </View>
-      </SafeAreaView>
+          </ActionBar>
+      </View>
     );
   }
 
   // ─── choose: camera or library ───
   return (
-    <SafeAreaView style={screen} edges={['top', 'bottom']}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-        {header(KIND_LABEL[kind], leave)}
-        <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 8, gap: 20 }}>
-          <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', backgroundColor: C.card, borderRadius: R.card, padding: 16 }}>
-            <PoseGuide kind={kind} size={128} />
-            <View style={{ flex: 1, gap: 10 }}>
-              <Text style={T.bodyStrong}>{KIND_TIP[kind]}</Text>
-              <Text style={T.meta}>Stand about two metres away, full body in the frame, in fitted clothes and good light.</Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: 4 }}>
-            <Icon name="check" size={20} />
-            <Text style={[T.meta, { flex: 1, color: C.carbon }]}>
-              Your face is blurred on this phone before the photo is uploaded. The blurred photo is stored privately and only you can see it.
-            </Text>
-          </View>
+    <View style={screen}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, backgroundColor: D.bg }}>
+          <TopField tone="black" onBack={leave} style={{ gap: 24 }}>
+            <FieldTitle tone="black" detail={KIND_TIP[kind]}>
+              {KIND_LABEL[kind]}
+            </FieldTitle>
+            <PoseGuide kind={kind} size={240} />
+          </TopField>
         </View>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 12, paddingTop: 12, gap: 10 }}>
-          {err ? <Notice tone="error">{err}</Notice> : null}
-          <Button label="Take photo" icon="camera" onPress={openCamera} />
-          <Button label={busy === 'pick' ? 'Opening' : 'Choose from library'} icon="image" variant="secondary" onPress={pickFromLibrary} busy={busy === 'pick'} />
-        </View>
-      </View>
-    </SafeAreaView>
+        <Column style={{ paddingVertical: 24, gap: 12 }}>
+          <Text style={T.body}>Stand about two metres away, full body in the frame, in fitted clothes and good light.</Text>
+          <Text style={T.body}>Your face is blurred on this phone before the photo is uploaded. The blurred photo is stored privately and only you can see it.</Text>
+        </Column>
+      </ScrollView>
+      <ActionBar>
+        {err ? <Notice tone="error">{err}</Notice> : null}
+        <Button label="Take photo" icon="camera" onPress={openCamera} />
+        <Button label={busy === 'pick' ? 'Opening' : 'Choose from library'} icon="image" variant="secondary" onPress={pickFromLibrary} busy={busy === 'pick'} />
+      </ActionBar>
+    </View>
   );
 }

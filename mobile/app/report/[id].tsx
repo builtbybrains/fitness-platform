@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { C, FONT, R, T } from '../../src/design';
+import { C, D, R, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { asApiError } from '../../src/api/errors';
 import { getReport, markReportRead, replyToReport, reportScreenshotUrl } from '../../src/api/reports';
@@ -20,25 +20,16 @@ import type { ProblemReportWithThread, ReportMessage } from '../../src/types';
 function Bubble({ author, body, at }: { author: 'user' | 'admin'; body: string; at: string }) {
   const mine = author === 'user';
   return (
-    <View style={{ flexDirection: 'row', gap: 10, justifyContent: mine ? 'flex-end' : 'flex-start', alignItems: 'flex-end' }}>
-      {mine ? null : <BuiltMark size={28} />}
-      <View
-        style={{
-          maxWidth: '82%',
-          gap: 4,
-          paddingVertical: 12,
-          paddingHorizontal: 14,
-          borderRadius: R.card,
-          borderBottomRightRadius: mine ? 6 : R.card,
-          borderBottomLeftRadius: mine ? R.card : 6,
-          backgroundColor: mine ? C.raised : C.card,
-          borderWidth: mine ? 0 : 1,
-          borderColor: C.green,
-        }}
-      >
-        {mine ? null : <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.text }}>BUILT support</Text>}
-        <Text style={T.body}>{body}</Text>
-        <Text style={[T.small, { color: C.muted }]}>{timeOf(at)}</Text>
+    <View style={{ flexDirection: 'row', gap: 10, justifyContent: mine ? 'flex-end' : 'flex-start', alignItems: 'flex-start' }}>
+      {mine ? null : (
+        <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <BuiltMark size={16} />
+        </View>
+      )}
+      <View style={{ maxWidth: '84%', flexShrink: 1, gap: 4, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.card, backgroundColor: mine ? D.bg : C.card }}>
+        {mine ? null : <Text style={T.bodyStrong}>BUILT support</Text>}
+        <Text style={[T.body, mine ? { color: D.text } : null]}>{body}</Text>
+        <Text style={[T.small, mine ? { color: D.muted } : null]}>{timeOf(at)}</Text>
       </View>
     </View>
   );
@@ -97,7 +88,7 @@ export default function ReportThread() {
         <View style={{ flex: 1 }}>
           <Field value={reply} onChangeText={setReply} placeholder="Write a reply" accessibilityLabel="Your reply" multiline style={{ maxHeight: 120 }} />
         </View>
-        <Button compact label={sending ? 'Sending' : 'Send'} onPress={send} busy={sending} disabled={!reply.trim()} style={{ minHeight: 48 }} />
+        <Button label={sending ? 'Sending' : 'Send'} onPress={send} busy={sending} disabled={!reply.trim()}  />
       </View>
     </View>
   ) : null;
@@ -113,7 +104,7 @@ export default function ReportThread() {
         <View style={{ gap: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <StatusPill status={report.status} />
-            <Text style={T.small}>Sent {timeOf(report.created_at)}</Text>
+            <Text style={T.meta}>Sent {timeOf(report.created_at)}</Text>
           </View>
           <Bubble author="user" body={report.message} at={report.created_at} />
           {shotUrl ? (
@@ -125,7 +116,7 @@ export default function ReportThread() {
             <Bubble key={m.id} author={m.author} body={m.body} at={m.created_at} />
           ))}
           {report.messages.every((m) => m.author !== 'admin') ? (
-            <Text style={[T.meta, { textAlign: 'center' }]}>No reply yet. You'll get a notification when support replies.</Text>
+            <Text style={T.body}>No reply yet. You'll get a notification when support replies.</Text>
           ) : null}
         </View>
       ) : null}

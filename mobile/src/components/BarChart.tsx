@@ -1,9 +1,9 @@
-/* Bar chart on react-native-svg. Past weeks in grey, the current week in
-   Built Green; labels below in Inter. On first view the bars grow from the
-   baseline one after another (50ms apart, 420ms each, ease-out quart),
-   once a third of the chart is on screen.
-   `tone="sample"` draws every bar in one faint grey, for an illustrative
-   empty state. */
+/* Bar chart on react-native-svg: flat Black bars standing on the baseline,
+   the current one Green, each with its number on top. On first view the
+   bars grow from the baseline one after another (50ms apart, 420ms each,
+   ease-out quart), once a third of the chart is on screen.
+   `tone="sample"` draws every bar in one grey with no numbers, for an
+   illustrative empty state. */
 
 import React, { useRef, useState } from 'react';
 import Svg, { Rect, Text as SvgText } from 'react-native-svg';
@@ -22,17 +22,20 @@ type Props = {
   tone?: 'live' | 'sample';
 };
 
-export function BarChart({ values, labels, height = 140, maxValue, accessibilityLabel, tone = 'live' }: Props) {
+const GAP = 4;
+
+export function BarChart({ values, labels, height = 180, maxValue, accessibilityLabel, tone = 'live' }: Props) {
   const [width, setWidth] = useState(300);
   const box = useRef<View>(null);
   const elapsed = useElapsed(staggerTotal(values.length), useInView(box));
   if (values.length === 0) return <View style={{ height }} />;
 
+  const live = tone === 'live';
   const max = Math.max(maxValue ?? 0, ...values, 1);
-  const padB = 24;
-  const innerH = height - padB - 6;
-  const slot = width / values.length;
-  const barW = Math.min(24, slot * 0.55);
+  const padB = 28;
+  const padT = live ? 24 : 0;
+  const innerH = height - padB - padT;
+  const barW = (width - GAP * (values.length - 1)) / values.length;
 
   return (
     <View
@@ -45,27 +48,24 @@ export function BarChart({ values, labels, height = 140, maxValue, accessibility
     >
       <Svg width={width} height={height}>
         {values.map((v, i) => {
-          const h = (v / max) * innerH * staggered(elapsed, i);
-          const x = slot * i + (slot - barW) / 2;
-          const y = 6 + innerH - h;
+          const h = Math.max((v / max) * innerH * staggered(elapsed, i), 3);
+          const x = (barW + GAP) * i;
+          const y = padT + innerH - h;
           const isLast = i === values.length - 1;
           return (
-            <Rect key={i} x={x} y={Math.min(y, 6 + innerH - 3)} width={barW} height={Math.max(h, 3)} rx={4} fill={tone === 'sample' ? C.pressed : isLast ? C.green : '#3A3A3A'} />
+            <React.Fragment key={i}>
+              <Rect x={x} y={y} width={barW} height={h} fill={live ? (isLast ? C.green : C.text) : C.pressed} />
+              {live ? (
+                <SvgText x={x + barW / 2} y={y - 7} fontSize={15} fontFamily={FONT.bodyBold} fill={C.text} textAnchor="middle">
+                  {v}
+                </SvgText>
+              ) : null}
+              <SvgText x={x + barW / 2} y={height - 7} fontSize={14} fontFamily={live && isLast ? FONT.bodyBold : FONT.bodyMedium} fill={live && isLast ? C.text : C.muted} textAnchor="middle">
+                {labels[i] ?? ''}
+              </SvgText>
+            </React.Fragment>
           );
         })}
-        {labels.map((l, i) => (
-          <SvgText
-            key={i}
-            x={slot * i + slot / 2}
-            y={height - 6}
-            fontSize={11}
-            fontFamily={FONT.body}
-            fill={C.faint}
-            textAnchor="middle"
-          >
-            {l}
-          </SvgText>
-        ))}
       </Svg>
     </View>
   );

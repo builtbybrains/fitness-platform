@@ -140,7 +140,7 @@ export function Chip({
       })}
     >
       {multi && selected ? <Icon name="check" size={16} color={C.text} strokeWidth={2.6} /> : null}
-      <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: selected ? C.text : C.text }}>{label}</Text>
+      <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: C.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -196,10 +196,10 @@ export function ChoiceRow({
 }
 
 /** One set in the workout: tap to tick it done (or untick it), or swipe it
-    right to tick it. Ticking gives a light tap (a short buzz on Android web)
+    right to tick it. The next one to do is Green, done ones are Black. Ticking gives a light tap (a short buzz on Android web)
     and the check pops in (0.8 to 1, 180ms, ease-out quart); unticking and
     Reduce Motion stay still. */
-export function SetTile({ index, load, on, onToggle }: { index: number; load: string; on: boolean; onToggle: () => void }) {
+export function SetTile({ index, load, on, next, onToggle }: { index: number; load: string; on: boolean; next?: boolean; onToggle: () => void }) {
   const reduce = useReduceMotion();
   const scale = useRef(new Animated.Value(1)).current;
   const was = useRef(on);
@@ -220,17 +220,17 @@ export function SetTile({ index, load, on, onToggle }: { index: number; load: st
   };
 
   return (
-    <SwipeRow label="Done" compact enabled={!on} onCommit={press} style={{ minWidth: 72, flexGrow: 1, flexBasis: 72, maxWidth: 110 }}>
+    <SwipeRow label="Done" compact enabled={!on} onCommit={press} style={{ minWidth: 72, flexGrow: 1, flexBasis: 72 }}>
       <Pressable
         onPress={press}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
         accessibilityLabel={`Set ${index + 1}, ${load}`}
         style={({ pressed }) => ({
-          minHeight: 56,
-          paddingVertical: 8,
+          minHeight: 72,
+          paddingVertical: 10,
           borderRadius: R.tile,
-          backgroundColor: on ? C.text : pressed ? C.pressed : C.bg,
+          backgroundColor: on ? C.text : next ? (pressed ? C.greenPressed : C.green) : pressed ? C.pressed : C.bg,
           alignItems: 'center',
           justifyContent: 'center',
         })}
@@ -238,63 +238,61 @@ export function SetTile({ index, load, on, onToggle }: { index: number; load: st
         {on ? (
           <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, transform: [{ scale }] }}>
             <Icon name="check" size={16} color={D.green} strokeWidth={2.6} />
-            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: D.text }}>Done</Text>
+            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: D.text }}>Done</Text>
           </Animated.View>
         ) : (
-          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>Set {index + 1}</Text>
+          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: C.text }}>Set {index + 1}</Text>
         )}
-        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: on ? D.muted : C.muted, marginTop: 2 }}>{load}</Text>
+        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 20, color: on ? D.muted : next ? C.text : C.muted, marginTop: 2 }}>{load}</Text>
       </Pressable>
     </SwipeRow>
   );
 }
 
-/** Loading, empty and error blocks, designed instead of defaulted. */
+/** Loading, empty and error blocks: plain words at the left edge, and the
+    one thing to do about it. */
 export function StateBlock({
   kind,
   title,
   body,
-  icon,
   action,
   style,
 }: {
   kind: 'loading' | 'empty' | 'error';
   title: string;
   body?: string;
+  /** No longer drawn; kept so callers need no change. */
   icon?: IconName;
   action?: { label: string; onPress: () => void; variant?: 'primary' | 'secondary' };
   style?: ViewStyle;
 }) {
   return (
-    <View
-      accessibilityLiveRegion="polite"
-      style={[{ alignItems: 'center', gap: 12, paddingVertical: 28, paddingHorizontal: 12 }, style]}
-    >
+    <View accessibilityLiveRegion="polite" style={[{ alignItems: 'flex-start', gap: 14, paddingVertical: 20 }, style]}>
       {kind === 'loading' ? (
-        <ActivityIndicator color={C.text} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <ActivityIndicator color={C.text} />
+          <Text style={T.bodyStrong}>{title}</Text>
+        </View>
       ) : (
-        <View style={{ width: 56, height: 56, borderRadius: R.tile, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon ?? (kind === 'error' ? 'refresh' : 'plus')} size={26} color={kind === 'error' ? C.warn : C.carbon} />
+        <View style={{ gap: 4 }}>
+          <Text style={T.h3}>{title}</Text>
+          {body ? <Text style={[T.body, { color: C.muted }]}>{body}</Text> : null}
         </View>
       )}
-      <View style={{ gap: 4, alignItems: 'center' }}>
-        <Text style={[kind === 'loading' ? T.meta : T.h3, { textAlign: 'center' }]}>{title}</Text>
-        {body ? <Text style={[T.meta, { textAlign: 'center', maxWidth: 320 }]}>{body}</Text> : null}
-      </View>
       {action ? <Button compact variant={action.variant ?? 'secondary'} label={action.label} onPress={action.onPress} /> : null}
     </View>
   );
 }
 
-/** "520 kcal · 30 P · 44 C · 22 F" with the units spelled out for screen readers. */
+/** "520 kcal, 30g protein, 44g carbs, 22g fat", also the label spelled out for screen readers. */
 export function macroText(m: { kcal: number; protein: number; carbs?: number; fat?: number }): string {
-  return `${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}g protein · ${Math.round(m.carbs ?? 0)}g carbs · ${Math.round(m.fat ?? 0)}g fat`;
+  return `${Math.round(m.kcal)}\u00A0kcal, ${Math.round(m.protein)}g\u00A0protein, ${Math.round(m.carbs ?? 0)}g\u00A0carbs, ${Math.round(m.fat ?? 0)}g\u00A0fat`;
 }
 
 export function MacroLine({ m, strong }: { m: { kcal: number; protein: number; carbs?: number; fat?: number }; strong?: boolean }) {
   return (
-    <Text style={[T.small, strong ? { color: C.carbon } : null]} accessibilityLabel={macroText(m)}>
-      <Text style={{ fontFamily: FONT.displaySemi, color: strong ? C.text : C.carbon }}>{Math.round(m.kcal)}</Text> kcal · P {Math.round(m.protein)}g · C {Math.round(m.carbs ?? 0)}g · F {Math.round(m.fat ?? 0)}g
+    <Text style={[T.meta, strong ? { color: C.text } : null]} accessibilityLabel={macroText(m)}>
+      <Text style={{ fontFamily: FONT.bodyBold, color: C.text }}>{Math.round(m.kcal)}</Text>{`\u00A0kcal, ${Math.round(m.protein)}g\u00A0protein, ${Math.round(m.carbs ?? 0)}g\u00A0carbs, ${Math.round(m.fat ?? 0)}g\u00A0fat`}
     </Text>
   );
 }

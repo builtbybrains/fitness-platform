@@ -1,16 +1,15 @@
-/* Sign in, create an account, or continue without one. The BUILT dumbbell
-   floats above the lockup (src/components/objects/AuthHero.tsx). */
+/* Sign in, create an account, or continue without one. The first thing
+   anyone sees: the logo on Black, "Build your best." across a Green field,
+   then the form (components/onboarding/AuthFrame). */
 
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, FONT, screen, T } from '../../src/design';
+import { C, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
-import { BuiltLogo } from '../../src/components/BuiltLogo';
-import { AuthHero } from '../../src/components/objects/AuthHero';
-import { Button, LinkButton } from '../../src/components/Button';
+import { AuthFrame } from '../../src/components/onboarding/AuthFrame';
+import { Button } from '../../src/components/Button';
 import { Field } from '../../src/components/Field';
 import { Notice } from '../../src/components/Bits';
 import { readableAuthError } from '../../src/components/copy';
@@ -48,54 +47,43 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView style={screen} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: 'center', gap: 32, maxWidth: 480, width: '100%', alignSelf: 'center' }}
+    <AuthFrame line="Build your best.">
+      <View style={{ gap: 14 }}>
+        <Field
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          placeholder="you@example.com"
+          textContentType="emailAddress"
+        />
+        <Field
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete="password"
+          textContentType="password"
+          onSubmitEditing={submit}
+        />
+        {err ? <Notice tone="error">{err}</Notice> : null}
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <Button label={busy ? 'Signing in' : 'Sign in'} onPress={submit} busy={busy} />
+        <Button label="Create an account" variant="secondary" onPress={() => router.push('/(auth)/register')} style={{ backgroundColor: C.card }} />
+        <Pressable
+          onPress={noAccount}
+          accessibilityRole="button"
+          accessibilityLabel="Continue without an account. Data stays on this device."
+          style={({ pressed }) => ({ minHeight: 56, justifyContent: 'center', paddingTop: 8, opacity: pressed ? 0.7 : 1 })}
         >
-          <View style={{ alignItems: 'center', gap: 12, paddingTop: 16 }}>
-            <AuthHero />
-            <BuiltLogo height={62} tagline />
-          </View>
-
-          <View style={{ gap: 16 }}>
-            <Text style={T.h2} accessibilityRole="header">
-              Sign in
-            </Text>
-            <Field
-              label="Email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              placeholder="you@example.com"
-              textContentType="emailAddress"
-            />
-            <Field
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="password"
-              textContentType="password"
-              onSubmitEditing={submit}
-            />
-            {err ? <Notice tone="error">{err}</Notice> : null}
-          </View>
-
-          <View style={{ gap: 12 }}>
-            <Button label={busy ? 'Signing in' : 'Sign in'} onPress={submit} busy={busy} />
-            <Button label="Create an account" variant="secondary" onPress={() => router.push('/(auth)/register')} />
-            <LinkButton onPress={noAccount} accessibilityLabel="Continue without an account. Data stays on this device.">
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 21, color: C.muted, textAlign: 'center' }}>
-                {leaving ? 'Opening your plan' : 'Continue without an account. Data stays on this device.'}
-              </Text>
-            </LinkButton>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          <Text style={[T.bodyStrong, { textDecorationLine: leaving ? 'none' : 'underline' }]}>{leaving ? 'Opening your plan' : 'Continue without an account'}</Text>
+          {leaving ? null : <Text style={T.meta}>Your data stays on this device.</Text>}
+        </Pressable>
+      </View>
+    </AuthFrame>
   );
 }

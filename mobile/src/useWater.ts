@@ -161,6 +161,10 @@ export function useWater() {
     loaded,
     refresh,
     add: () => addGlasses(1),
+    /** Set the day's count in one write (tapping a block on Today). */
+    set: (n: number) => {
+      if (loadedRef.current) commit(n);
+    },
     sub: () => {
       if (loadedRef.current) commit(countRef.current - 1);
     },

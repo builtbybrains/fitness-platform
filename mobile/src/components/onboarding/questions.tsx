@@ -198,7 +198,7 @@ const ok = (patch: ProfilePatchV2): PatchResult => ({ patch });
 const fix = (error: string): PatchResult => ({ error });
 
 function Optional({ children }: { children: string }) {
-  return <Text style={T.small}>{children}</Text>;
+  return <Text style={T.meta}>{children}</Text>;
 }
 
 export const QUESTIONS: Question[] = [
@@ -208,8 +208,8 @@ export const QUESTIONS: Question[] = [
     title: 'What should we call you?',
     helper: 'Your first name is enough.',
     short: 'Name',
-    render: ({ draft, set }) => (
-      <Field
+    render: ({ draft, set, compact }) => (
+      <Field big={!compact}
         label="First name"
         value={draft.name}
         onChangeText={(name) => set({ name })}
@@ -228,10 +228,10 @@ export const QUESTIONS: Question[] = [
     title: 'Your phone number',
     helper: "Kept on file so BUILT can reach you. It isn't used to sign in.",
     short: 'Phone',
-    render: ({ draft, set }) => (
+    render: ({ draft, set, compact }) => (
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-        <View style={{ width: 96 }}>
-          <Field
+        <View style={{ width: compact ? 96 : 116 }}>
+          <Field big={!compact}
             label="Code"
             value={draft.phoneCode}
             onChangeText={(phoneCode) => set({ phoneCode })}
@@ -241,7 +241,7 @@ export const QUESTIONS: Question[] = [
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Field
+          <Field big={!compact}
             label="Number"
             value={draft.phoneLocal}
             onChangeText={(phoneLocal) => set({ phoneLocal })}
@@ -267,16 +267,16 @@ export const QUESTIONS: Question[] = [
     title: 'When were you born?',
     helper: 'Your age sets safe limits for your training and calories.',
     short: 'Date of birth',
-    render: ({ draft, set }) => (
+    render: ({ draft, set, compact }) => (
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Field label="Day" value={draft.dobDay} onChangeText={(dobDay) => set({ dobDay: dobDay.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="DD" accessibilityLabel="Day of birth" />
+          <Field big={!compact} label="Day" value={draft.dobDay} onChangeText={(dobDay) => set({ dobDay: dobDay.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="DD" accessibilityLabel="Day of birth" />
         </View>
         <View style={{ flex: 1 }}>
-          <Field label="Month" value={draft.dobMonth} onChangeText={(dobMonth) => set({ dobMonth: dobMonth.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="MM" accessibilityLabel="Month of birth" />
+          <Field big={!compact} label="Month" value={draft.dobMonth} onChangeText={(dobMonth) => set({ dobMonth: dobMonth.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="MM" accessibilityLabel="Month of birth" />
         </View>
         <View style={{ flex: 1.4 }}>
-          <Field label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
+          <Field big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
         </View>
       </View>
     ),
@@ -300,13 +300,13 @@ export const QUESTIONS: Question[] = [
     title: 'Height and weight',
     helper: 'Your starting point. You can update your weight any time.',
     short: 'Height and weight',
-    render: ({ draft, set }) => (
+    render: ({ draft, set, compact }) => (
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Field label="Height (cm)" value={draft.height} onChangeText={(height) => set({ height })} keyboardType="decimal-pad" placeholder="e.g. 175" />
+          <Field big={!compact} label="Height (cm)" value={draft.height} onChangeText={(height) => set({ height })} keyboardType="decimal-pad" placeholder="e.g. 175" />
         </View>
         <View style={{ flex: 1 }}>
-          <Field label="Weight (kg)" value={draft.weight} onChangeText={(weight) => set({ weight })} keyboardType="decimal-pad" placeholder="e.g. 74.5" />
+          <Field big={!compact} label="Weight (kg)" value={draft.weight} onChangeText={(weight) => set({ weight })} keyboardType="decimal-pad" placeholder="e.g. 74.5" />
         </View>
       </View>
     ),
@@ -435,7 +435,7 @@ export const QUESTIONS: Question[] = [
     render: ({ draft, set }) => (
       <View style={{ gap: 20 }}>
         <DayPicker value={draft.training_days} onChange={(training_days) => set({ training_days })} />
-        <Text style={T.meta}>
+        <Text style={T.body}>
           {draft.training_days.length} training day{draft.training_days.length === 1 ? '' : 's'}, {7 - draft.training_days.length} rest day
           {7 - draft.training_days.length === 1 ? '' : 's'} a week.
         </Text>
@@ -462,7 +462,7 @@ export const QUESTIONS: Question[] = [
               maxLength={5}
             />
           ) : (
-            <Text style={T.small}>{draft.time_mode === 'morning' ? 'Reminders around 7:00.' : draft.time_mode === 'midday' ? 'Reminders around 12:30.' : 'Reminders around 18:00.'}</Text>
+            <Text style={T.meta}>{draft.time_mode === 'morning' ? 'Reminders around 7:00.' : draft.time_mode === 'midday' ? 'Reminders around 12:30.' : 'Reminders around 18:00.'}</Text>
           )}
         </View>
       </View>
@@ -608,7 +608,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
                 variant="secondary"
                 label={`Use ${pace.suggestedMonths} months`}
                 onPress={() => set({ timeline_months: pace.suggestedMonths! })}
-                style={{ alignSelf: 'flex-start' }}
+                style={{ alignSelf: 'flex-start', backgroundColor: C.card }}
               />
             ) : undefined
           }
@@ -616,7 +616,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
           {pace.message}
         </Caution>
       ) : pace && pace.direction !== 'maintain' ? (
-        <Text style={[T.meta, { color: C.carbon }]}>
+        <Text style={T.body}>
           About {pace.weeklyKg} kg a week. That is a safe, steady pace.
         </Text>
       ) : null}

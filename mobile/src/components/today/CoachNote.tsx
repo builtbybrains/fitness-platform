@@ -1,16 +1,16 @@
-/* Today's coach note, under the greeting: the B mark, "Coach", and one or
+/* Today's coach note, a full-bleed Black block: the B mark and one or
    two sentences written for this person today (api/coach dailyNote). The
    note is asked for once a day, once the plan and history are known, and
    kept on this device per person and day. Until it arrives, and whenever
    it can't (no account, offline, no AI), the day's built-in tip shows
-   instead; this card never shows an error. Tapping opens Coach with the
+   instead; this block never shows an error. Tapping opens Coach with the
    note as its first message. */
 
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, card as cardStyle, T } from '../../design';
+import { D, FONT } from '../../design';
 import { useAuth } from '../../auth';
 import { dailyNote, type DailyNoteSummary } from '../../api/coach';
 import { isCloudUser } from '../../lib/cloud';
@@ -19,6 +19,7 @@ import { tipFor } from '../../lib/coachTips';
 import { BuiltMark } from '../BuiltLogo';
 import { FadeIn } from '../FadeIn';
 import { Icon } from '../Icon';
+import { Column } from '../TopField';
 
 type Cached = { day: string; note: string };
 
@@ -72,21 +73,18 @@ export function CoachNote({ today, summary, ready }: { today: string; summary: D
       accessibilityRole="button"
       accessibilityLabel={`Coach: ${text}`}
       accessibilityHint="Opens Coach to talk about it"
-      style={({ pressed }) => [cardStyle, { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 16, backgroundColor: pressed ? C.raised : C.card }]}
+      style={({ pressed }) => ({ backgroundColor: pressed ? D.card : D.bg, paddingVertical: 28 })}
     >
-      {/* The Coach tab's avatar, on raised Carbon so it reads on the card. */}
-      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-        <BuiltMark size={16} />
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={T.small}>Coach</Text>
+      <Column style={{ gap: 16 }}>
+        <BuiltMark size={24} />
         <FadeIn key={text} play={fresh}>
-          <Text style={[T.body, { color: C.carbon }]}>{text}</Text>
+          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: D.text }}>{text}</Text>
         </FadeIn>
-      </View>
-      <View style={{ alignSelf: 'center' }}>
-        <Icon name="chevronRight" size={20} color={C.muted} />
-      </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: D.green }}>Talk to your coach</Text>
+          <Icon name="arrowRight" size={18} color={D.green} />
+        </View>
+      </Column>
     </Pressable>
   );
 }

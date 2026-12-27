@@ -10,7 +10,7 @@ const SCREENS = [
     name: "Today",
     src: today,
     fact: "Your session, what is left to eat and your water. One button to start.",
-    alt: "The Today screen: today's session on a green field, the week as seven blocks, and food left",
+    alt: "The Today screen: today’s session on green, the week as seven blocks, and the calories left",
   },
   {
     name: "Plan",
@@ -28,7 +28,7 @@ const SCREENS = [
     name: "Coach",
     src: coach,
     fact: "Ask anything. It knows your plan, your injuries and what you ate.",
-    alt: "The Coach screen: a conversation with the AI coach",
+    alt: "The Coach screen: the coach swaps squats after a sore knee and offers to update the plan",
   },
 ] as const;
 
@@ -82,6 +82,7 @@ export function Screens() {
         role="tabpanel"
         aria-labelledby={`screen-tab-${at}`}
         data-shutter
+        data-screen={SCREENS[at]!.name}
       >
         {SCREENS.map((s, i) => (
           <img
@@ -91,7 +92,7 @@ export function Screens() {
             aria-hidden={i !== at}
             data-on={i === at || undefined}
             width={780}
-            height={1560}
+            height={1688}
             loading={i ? "lazy" : "eager"}
             decoding="async"
           />

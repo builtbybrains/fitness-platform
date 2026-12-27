@@ -249,9 +249,9 @@ function Index() {
             <div className="train-shot" data-in>
               <img
                 src={workout}
-                alt="The workout screen: a progress bar of sets, the muscles being trained, and the current exercise with its video"
+                alt="The workout screen: a bench press with two sets done, its video, and the exercises still to come"
                 width={780}
-                height={1560}
+                height={1688}
                 loading="lazy"
                 decoding="async"
               />

@@ -5,13 +5,15 @@
    applies to the device profile. */
 
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useState } from 'react';
 
-import { C, T } from '../src/design';
+import { D } from '../src/design';
 import { useAuth } from '../src/auth';
 import { BuiltMark } from '../src/components/BuiltLogo';
 import { Button } from '../src/components/Button';
+import { ActionBar } from '../src/components/profile/SubScreen';
+import { Column, FieldTitle, FocusStatusBar, TopField } from '../src/components/TopField';
 
 export default function Gate() {
   const { ready, profileLoaded, profileError, session, profile, localMode, refreshProfile, signOut } = useAuth();
@@ -20,11 +22,12 @@ export default function Gate() {
   if (!ready || (session && !profileLoaded) || (localMode && !profile)) {
     return (
       <View
-        style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 24 }}
+        style={{ flex: 1, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center', gap: 32 }}
         accessibilityLabel="Loading BUILT"
       >
-        <BuiltMark size={64} />
-        <ActivityIndicator color={C.text} />
+        <FocusStatusBar style="light" />
+        <BuiltMark size={72} />
+        <ActivityIndicator color={D.text} />
       </View>
     );
   }
@@ -39,15 +42,16 @@ export default function Gate() {
   // this device: say so, and retry.
   if (session && !profile && profileError) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center', padding: 24, gap: 24 }}>
-        <BuiltMark size={48} />
-        <View style={{ gap: 8 }}>
-          <Text style={T.h1} accessibilityRole="header">
-            Can&apos;t reach BUILT
-          </Text>
-          <Text style={[T.body, { color: C.muted }]}>{profileError}</Text>
-        </View>
-        <View style={{ gap: 12 }}>
+      <View style={{ flex: 1, backgroundColor: D.bg }}>
+        <TopField tone="black" style={{ paddingTop: 24 }}>
+          <BuiltMark size={28} />
+        </TopField>
+        <Column style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 32 }}>
+          <FieldTitle tone="black" size={56} detail={profileError}>
+            {"Can't reach BUILT"}
+          </FieldTitle>
+        </Column>
+        <ActionBar>
           <Button
             label={retrying ? 'Trying again' : 'Try again'}
             busy={retrying}
@@ -58,7 +62,7 @@ export default function Gate() {
             }}
           />
           <Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
-        </View>
+        </ActionBar>
       </View>
     );
   }

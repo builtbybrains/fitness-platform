@@ -5,10 +5,10 @@
 
 import { useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 
-import { C, card as cardStyle, FONT, R, screen, T } from '../../src/design';
+import { C, FONT, R, screen, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { usePlan } from '../../src/planStore';
 import { useFoodLogs } from '../../src/foodLogs';
@@ -17,6 +17,7 @@ import { asApiError } from '../../src/api/errors';
 import { isCloudUser } from '../../src/lib/cloud';
 import { Button, LinkButton } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
+import { BottomBar } from '../../src/components/training/BottomBar';
 import { BackHeader, goBack } from '../../src/components/training/BackHeader';
 import { Chip, MacroLine, StateBlock } from '../../src/components/training/Controls';
 import { NeedsAccount } from '../../src/components/training/PlanChange';
@@ -30,7 +31,6 @@ export default function FromHomeScreen() {
   const { userId } = useAuth();
   const { days, todayIdx, todayId, swapMeal } = usePlan();
   const food = useFoodLogs(todayId);
-  const inset = useSafeAreaInsets();
   const [have, setHave] = useState('');
   const [focused, setFocused] = useState(false);
   const [slot, setSlot] = useState<MealSlot>(slotForNow());
@@ -92,7 +92,7 @@ export default function FromHomeScreen() {
   return (
     <SafeAreaView style={screen} edges={['top']}>
       <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 28, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <BackHeader title="Make me a meal" subtitle="From what you have at home, sized for your day." fallback="/(tabs)/food" />
 
         {local ? (
@@ -102,7 +102,7 @@ export default function FromHomeScreen() {
         {!local ? (
         <>
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What do you have?</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>What do you have?</Text>
           <TextInput
             value={have}
             onChangeText={setHave}
@@ -118,10 +118,10 @@ export default function FromHomeScreen() {
                 minHeight: 104,
                 color: C.text,
                 backgroundColor: C.card,
-                borderWidth: 1,
-                borderColor: focused ? C.green : C.inputBorder,
+                borderWidth: focused ? 2 : 1,
+                borderColor: focused ? C.text : C.inputBorder,
                 borderRadius: R.input,
-                padding: 14,
+                padding: focused ? 13 : 14,
                 fontSize: 17,
                 lineHeight: 24,
                 fontFamily: FONT.body,
@@ -133,13 +133,13 @@ export default function FromHomeScreen() {
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>For which meal</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>For which meal</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="For which meal">
             {SLOTS.map((s) => (
               <Chip key={s} label={s} selected={slot === s} onPress={() => setSlot(s)} />
             ))}
           </View>
-          {planned ? <Text style={T.small}>Aiming for about {planned.kcal} kcal, like today&apos;s planned {slot.toLowerCase()}.</Text> : null}
+          {planned ? <Text style={T.meta}>Aiming for about {planned.kcal} kcal, like today&apos;s planned {slot.toLowerCase()}.</Text> : null}
         </View>
         </>
         ) : null}
@@ -160,16 +160,16 @@ export default function FromHomeScreen() {
         ) : null}
 
         {meal && !busy ? (
-          <View style={[cardStyle, { gap: 16 }]}>
+          <View style={{ gap: 20, padding: 20, borderRadius: R.card, backgroundColor: C.card }}>
             <MealImage label={meal.label} items={meal.items} size="card" />
             <View style={{ gap: 6 }}>
-              <Text style={T.small}>{slot}</Text>
+              <Text style={T.meta}>{slot}</Text>
               <Text style={T.h2}>{meal.label}</Text>
               <MacroLine m={meal} strong />
             </View>
             {meal.items?.length ? (
               <View style={{ gap: 6 }}>
-                <Text style={[T.small, { color: C.carbon }]}>You&apos;ll use</Text>
+                <Text style={T.h3}>You&apos;ll use</Text>
                 {meal.items.map((it, i) => (
                   <Text key={`${it}-${i}`} style={T.body}>
                     {it}
@@ -179,10 +179,10 @@ export default function FromHomeScreen() {
             ) : null}
             {meal.steps?.length ? (
               <View style={{ gap: 8 }}>
-                <Text style={[T.small, { color: C.carbon }]}>How to make it</Text>
+                <Text style={T.h3}>How to make it</Text>
                 {meal.steps.map((s, i) => (
                   <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
-                    <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.muted, width: 20 }}>{i + 1}</Text>
+                    <Text style={{ fontFamily: FONT.display, fontSize: 18, lineHeight: 24, color: C.text, width: 20 }}>{i + 1}</Text>
                     <Text style={[T.body, { flex: 1 }]}>{s}</Text>
                   </View>
                 ))}
@@ -194,36 +194,21 @@ export default function FromHomeScreen() {
               <Button variant="secondary" icon="calendar" label={`Make it today's ${slot.toLowerCase()}`} onPress={() => void planIt()} disabled={saving} />
             )}
             <LinkButton align="flex-start" onPress={() => void make()} accessibilityLabel="Make another meal">
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.muted }}>Make another</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text, textDecorationLine: 'underline' }}>Make another</Text>
             </LinkButton>
           </View>
         ) : null}
       </ScrollView>
 
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          paddingHorizontal: 20,
-          paddingTop: 12,
-          paddingBottom: 12 + inset.bottom,
-          backgroundColor: C.bg,
-          borderTopWidth: 1,
-          borderTopColor: C.line,
-        }}
-      >
-        <View style={{ maxWidth: 600, width: '100%', alignSelf: 'center' }}>
+      <BottomBar>
           {done || local ? (
-            <Button variant={local ? 'secondary' : 'primary'} label="Back to Food" onPress={() => goBack('/(tabs)/food')} />
+            <Button variant={local ? 'secondary' : 'primary'} label="Back to Food" style={{ flex: 1 }} onPress={() => goBack('/(tabs)/food')} />
           ) : meal && !busy ? (
-            <Button icon="check" label="I ate this, log it" onPress={() => void logIt()} busy={saving} />
+            <Button icon="check" label="I ate this, log it" onPress={() => void logIt()} busy={saving} style={{ flex: 1 }} />
           ) : (
-            <Button label={busy ? 'Making your meal' : 'Make me a meal'} onPress={() => void make()} busy={busy} disabled={!have.trim()} />
+            <Button label={busy ? 'Making your meal' : 'Make me a meal'} onPress={() => void make()} busy={busy} disabled={!have.trim()} style={{ flex: 1 }} />
           )}
-        </View>
-      </View>
+      </BottomBar>
     </SafeAreaView>
   );
 }

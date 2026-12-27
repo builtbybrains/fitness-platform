@@ -1065,8 +1065,14 @@
 .stages li[data-in].waiting {
   transform: translateX(-32px);
 }
+/* The Today screen opens in green, so its stage turns black. */
+.screens-stage[data-screen="Today"] {
+  background: var(--black);
+}
 [data-shutter] {
-  transition: clip-path 0.9s var(--ease-out);
+  transition:
+    clip-path 0.9s var(--ease-out),
+    background-color 0.3s;
 }
 [data-shutter].waiting {
   clip-path: polygon(var(--cut) 100%, 100% 100%, 100% 100%, 0 100%, 0 100%);

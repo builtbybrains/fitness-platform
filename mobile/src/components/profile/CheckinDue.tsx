@@ -11,8 +11,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, R, T } from '../../design';
 import { Icon } from '../Icon';
+import { Column } from '../TopField';
 import { useAuth } from '../../auth';
 import { fetchWeights } from '../../data';
 import { checkinsDue, lastMonthlyCheckinDay } from '../../api/checkins';
@@ -74,35 +75,32 @@ export function useCheckinsDue(): CheckinDueState {
   return { loading, due, next: due.monthly ? 'monthly' : due.weekly ? 'weekly' : null, refresh };
 }
 
-/** A tappable card that opens the due check-in. Nothing when none is due. */
-export function CheckinDueCard() {
+/** The due check-in, in Green because it is the thing to do now. Nothing
+    when none is due. `bleed` spans the window as a band; without it the
+    block fills the column it is in. */
+export function CheckinDueCard({ bleed }: { bleed?: boolean } = {}) {
   const { next, loading } = useCheckinsDue();
   if (loading || !next) return null;
   const monthly = next === 'monthly';
+  const inner = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 20 }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={T.h2}>{monthly ? 'Monthly check-in due' : 'Weekly weigh-in due'}</Text>
+        <Text style={[T.body, { lineHeight: 22 }]}>{monthly ? 'Ten minutes. Your coach reviews the month and updates your plan.' : "Log this week's weight. It takes a few seconds."}</Text>
+      </View>
+      <View style={{ width: 48, height: 48, borderRadius: R.input, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="arrowRight" size={22} color={D.text} strokeWidth={2.4} />
+      </View>
+    </View>
+  );
   return (
     <Pressable
       onPress={() => router.push(monthly ? '/checkin/monthly' : '/checkin/weekly')}
       accessibilityRole="button"
       accessibilityLabel={monthly ? 'Monthly check-in due. Start it.' : 'Weekly weigh-in due. Log your weight.'}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        padding: 16,
-        borderRadius: R.card,
-        backgroundColor: pressed ? C.raised : C.card,
-        borderWidth: 1,
-        borderColor: C.green,
-      })}
+      style={({ pressed }) => ({ backgroundColor: pressed ? C.greenPressed : C.green, borderRadius: bleed ? 0 : R.card, paddingHorizontal: bleed ? 0 : 18 })}
     >
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={monthly ? 'bars' : 'scale'} size={22} />
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontFamily: FONT.displaySemi, fontSize: 16, color: C.text }}>{monthly ? 'Monthly check-in due' : 'Weekly weigh-in due'}</Text>
-        <Text style={T.meta}>{monthly ? 'Ten minutes. Your coach reviews the month and updates your plan.' : "Log this week's weight. It takes a few seconds."}</Text>
-      </View>
-      <Icon name="chevronRight" size={20} color={C.muted} />
+      {bleed ? <Column>{inner}</Column> : inner}
     </Pressable>
   );
 }

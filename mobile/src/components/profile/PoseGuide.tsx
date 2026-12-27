@@ -1,20 +1,20 @@
 /* A drawn framing guide for body photos (no stock imagery): a figure
-   outline in the frame, facing front, side or back. */
+   outline in a Green frame on a Black field, facing front, side or back. */
 
 import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { C } from '../../design';
+import { D } from '../../design';
 import type { BodyPhotoKind } from '../../types';
 
 export function PoseGuide({ kind, size = 160 }: { kind: BodyPhotoKind; size?: number }) {
-  const s = { stroke: C.text, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
-  const faint = { ...s, stroke: C.faint, strokeDasharray: '4 6' };
+  const s = { stroke: D.text, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const faint = { ...s, stroke: D.green };
   const w = size * 0.75;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`Framing guide, ${kind} view`}>
       <Svg width={w} height={size} viewBox="0 0 120 160">
-        <Rect x={4} y={4} width={112} height={152} rx={14} {...faint} />
+        <Rect x={4} y={4} width={112} height={152} {...faint} />
         {kind === 'side' ? (
           <>
             <Circle cx={60} cy={30} r={11} {...s} />

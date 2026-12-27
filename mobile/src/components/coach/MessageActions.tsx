@@ -10,7 +10,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, FONT, R, T } from '../../design';
 import { haptic } from '../../lib/haptics';
 import { previewOf } from '../../lib/coachThreads';
 import { parseRichText, plainText } from '../../lib/richText';
@@ -75,11 +75,9 @@ export function MessageActionsSheet({ msg, actions, onClose, onAction }: { msg: 
             accessibilityRole="menuitem"
             accessibilityLabel={ROWS[a].label}
             accessibilityHint={ROWS[a].hint}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 12, borderRadius: R.tile, backgroundColor: pressed ? C.raised : 'transparent' })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 16, borderRadius: R.tile, backgroundColor: pressed ? C.pressed : C.bg })}
           >
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-              <CoachIcon name={ROWS[a].icon} size={20} color={C.text} />
-            </View>
+            <CoachIcon name={ROWS[a].icon} size={22} color={C.text} />
             <Text style={T.bodyStrong}>{ROWS[a].label}</Text>
           </Pressable>
         ))}
@@ -127,15 +125,14 @@ export function Toast({ text, onDone }: { text: string | null; onDone: () => voi
           alignItems: 'center',
           gap: 8,
           paddingHorizontal: 16,
-          height: 40,
+          height: 44,
           borderRadius: R.pill,
-          backgroundColor: C.raised,
+          backgroundColor: D.bg,
           opacity: t,
           transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }],
         }}
       >
-        <CoachIcon name="copy" size={16} color={C.carbon} />
-        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, color: C.text }}>{text}</Text>
+        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: D.text }}>{text}</Text>
       </Animated.View>
     </View>
   );

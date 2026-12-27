@@ -1,15 +1,13 @@
 /* Muscle map: a flat, geometric body, front and back side by side, with the
-   muscles a session works lit up. Main muscles are solid Built Green; the
-   ones it also works get the green tint and its border; everything else is
-   a mid grey that still reads on Carbon. Rounded segments with even gaps,
+   muscles a session works filled in, for White and Stone. Main muscles are
+   Deep Black; the ones it also works are Built Green with a black edge (so
+   they never depend on green alone); everything else is a light grey. Rounded segments with even gaps,
    no outlines on unworked parts, so it reads as a diagram, not a drawing.
    The shoulders are caps over the upper arm whose inner edge runs along
    the chest's cut corner (front) or beside the upper back (back).
 
    Each figure is drawn on a 67 x 183 grid (x 16.5..83.5). Paired segments
-   are drawn once on the figure's left and mirrored. At the small size the tint
-   is too faint to read and a 1px border would swallow the thin segments,
-   so "also" muscles fill with the border colour instead. The whole map is
+   are drawn once on the figure's left and mirrored. The whole map is
    one image for screen readers ("Works chest and triceps, with shoulders"). */
 
 import React from 'react';
@@ -21,10 +19,10 @@ import type { Muscle } from '../../data/exercises';
 import { muscleMapLabel, toneFor, type MuscleTone } from '../../lib/muscles';
 
 const VIEW = { x: 16.5, y: 1, w: 67, h: 183 } as const;
-const HEIGHT = { small: 64, large: 160 } as const;
+const HEIGHT = { small: 64, large: 176 } as const;
 const GAP = { small: 6, large: 20 } as const;
-/** Unworked segments: light enough to read on Carbon at both sizes. */
-const UNWORKED = '#4A4A4A';
+/** Unworked segments: there, but well behind the black and the green. */
+const UNWORKED = '#C6C6C6';
 
 type Size = 'small' | 'large';
 type Shape =
@@ -84,11 +82,9 @@ const BACK: Segment[] = [
   { muscle: null, pair: true, shape: { kind: 'rect', x: 37.5, y: 176, w: 10.5, h: 6, r: 3 } },
 ];
 
-function paint(tone: MuscleTone, size: Size, unit: number) {
-  if (tone === 'main') return { fill: C.green };
-  if (tone === 'also') {
-    return size === 'small' ? { fill: C.green } : { fill: C.green, stroke: C.green, strokeWidth: unit };
-  }
+function paint(tone: MuscleTone, unit: number) {
+  if (tone === 'main') return { fill: C.text };
+  if (tone === 'also') return { fill: C.green, stroke: C.text, strokeWidth: unit };
   return { fill: UNWORKED };
 }
 
@@ -101,12 +97,12 @@ function Draw({ shape, p }: { shape: Shape; p: ReturnType<typeof paint> }) {
 function Figure({ segments, primary, secondary, size }: { segments: Segment[]; primary: Muscle[]; secondary: Muscle[]; size: Size }) {
   const height = HEIGHT[size];
   const width = (height * VIEW.w) / VIEW.h;
-  // One screen pixel in grid units, so the "also" border is a true 1px.
+  // One screen pixel in grid units, so the "also" edge is 1px.
   const unit = VIEW.h / height;
   return (
     <Svg width={width} height={height} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} pointerEvents="none">
       {segments.map((s, i) => {
-        const p = paint(s.muscle ? toneFor(s.muscle, primary, secondary) : 'none', size, unit);
+        const p = paint(s.muscle ? toneFor(s.muscle, primary, secondary) : 'none', unit);
         return (
           <G key={i}>
             <Draw shape={s.shape} p={p} />
@@ -129,52 +125,31 @@ export function MuscleMap({ primary, secondary, size }: { primary: Muscle[]; sec
       {[FRONT, BACK].map((segments, i) => (
         <View key={i} style={{ alignItems: 'center', gap: 6 }}>
           <Figure segments={segments} primary={primary} secondary={secondary} size={size} />
-          {large ? <Text style={[T.small, { fontSize: 11, lineHeight: 14, color: C.faint }]}>{i === 0 ? 'Front' : 'Back'}</Text> : null}
+          {large ? <Text style={T.small}>{i === 0 ? 'Front' : 'Back'}</Text> : null}
         </View>
       ))}
     </View>
   );
 }
 
-const MAIN_SWATCH = { backgroundColor: C.green };
-const ALSO_SWATCH = { backgroundColor: C.green, borderWidth: 1, borderColor: C.green };
-
-/** The key for the map: "Main" (solid green) and "Also" (the tint).
-    `compact`: one line each, for short phones. */
-export function MuscleLegend({ primary, secondary, compact = false }: { primary: string; secondary: string; compact?: boolean }) {
-  if (compact) {
-    return (
-      <View style={{ gap: 8 }}>
-        <CompactRow swatch={MAIN_SWATCH} text={primary} label={`Main: ${primary}`} />
-        {secondary ? <CompactRow swatch={ALSO_SWATCH} text={`Also: ${secondary}`} label={`Also: ${secondary}`} /> : null}
-      </View>
-    );
-  }
+/** The key for the map: what it works (black) and what else (green). */
+export function MuscleLegend({ primary, secondary }: { primary: string; secondary: string }) {
   return (
-    <View style={{ gap: 12 }}>
-      <LegendRow swatch={MAIN_SWATCH} label="Main" value={primary} />
-      {secondary ? <LegendRow swatch={ALSO_SWATCH} label="Also" value={secondary} /> : null}
+    <View style={{ gap: 16 }}>
+      <LegendRow color={C.text} label="Main" value={primary} />
+      {secondary ? <LegendRow color={C.green} label="Also" value={secondary} /> : null}
     </View>
   );
 }
 
-function LegendRow({ swatch, label, value }: { swatch: object; label: string; value: string }) {
+function LegendRow({ color, label, value }: { color: string; label: string; value: string }) {
   return (
     <View style={{ gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={[{ width: 10, height: 10, borderRadius: 3 }, swatch]} />
-        <Text style={T.small}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: color, borderWidth: 1, borderColor: C.text }} />
+        <Text style={T.meta}>{label}</Text>
       </View>
-      <Text style={[T.small, { color: C.text, fontSize: 14, lineHeight: 20 }]}>{value}</Text>
-    </View>
-  );
-}
-
-function CompactRow({ swatch, text, label }: { swatch: object; text: string; label: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessible accessibilityLabel={label}>
-      <View style={[{ width: 10, height: 10, borderRadius: 3 }, swatch]} />
-      <Text style={[T.small, { flex: 1, color: C.text, fontSize: 14, lineHeight: 20 }]}>{text}</Text>
+      <Text style={T.bodyStrong}>{value}</Text>
     </View>
   );
 }
