@@ -616,7 +616,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
           {pace.message}
         </Caution>
       ) : pace && pace.direction !== 'maintain' ? (
-        <Text style={[T.meta, { color: C.stone }]}>
+        <Text style={[T.meta, { color: C.carbon }]}>
           About {pace.weeklyKg} kg a week. That is a safe, steady pace.
         </Text>
       ) : null}

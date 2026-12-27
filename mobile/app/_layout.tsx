@@ -13,15 +13,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useFonts } from 'expo-font';
-import { Sora_300Light } from '@expo-google-fonts/sora/300Light';
-import { Sora_400Regular } from '@expo-google-fonts/sora/400Regular';
-import { Sora_500Medium } from '@expo-google-fonts/sora/500Medium';
-import { Sora_600SemiBold } from '@expo-google-fonts/sora/600SemiBold';
-import { Sora_700Bold } from '@expo-google-fonts/sora/700Bold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { AlbertSans_400Regular } from '@expo-google-fonts/albert-sans/400Regular';
+import { AlbertSans_500Medium } from '@expo-google-fonts/albert-sans/500Medium';
+import { AlbertSans_600SemiBold } from '@expo-google-fonts/albert-sans/600SemiBold';
+import { AlbertSans_700Bold } from '@expo-google-fonts/albert-sans/700Bold';
+import { AlbertSans_800ExtraBold } from '@expo-google-fonts/albert-sans/800ExtraBold';
 
 import { C } from '../src/design';
 import { getNotifications } from '../src/lib/notify';
@@ -84,15 +80,11 @@ function Reminders() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Sora_300Light,
-    Sora_400Regular,
-    Sora_500Medium,
-    Sora_600SemiBold,
-    Sora_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    AlbertSans_400Regular,
+    AlbertSans_500Medium,
+    AlbertSans_600SemiBold,
+    AlbertSans_700Bold,
+    AlbertSans_800ExtraBold,
   });
   // Never hold the app hostage to a slow font: after 6s, go with the system font.
   const [gaveUp, setGaveUp] = useState(false);
@@ -104,7 +96,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider style={{ backgroundColor: C.bg }}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <AuthProvider>
         <SplashGate fontsSettled={fontsSettled} />
         {fontsSettled ? (

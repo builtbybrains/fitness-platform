@@ -6,8 +6,8 @@
     "scheme": "vital",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#080808",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#E9E9E9",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ai.builtbybrains.built",
@@ -42,7 +42,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "backgroundColor": "#080808"
+      "backgroundColor": "#E9E9E9",
+      "themeColor": "#E9E9E9"
     },
     "plugins": [
       [

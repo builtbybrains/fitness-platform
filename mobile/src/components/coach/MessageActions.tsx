@@ -134,7 +134,7 @@ export function Toast({ text, onDone }: { text: string | null; onDone: () => voi
           transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }],
         }}
       >
-        <CoachIcon name="copy" size={16} color={C.stone} />
+        <CoachIcon name="copy" size={16} color={C.carbon} />
         <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, color: C.text }}>{text}</Text>
       </Animated.View>
     </View>

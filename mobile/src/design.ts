@@ -1,31 +1,44 @@
-/* BUILT design tokens, read off the client's brand deck (see DESIGN.md).
-   Flat ink: Deep Black ground, Carbon cards, one electric green used
-   sparingly. Sora for display, Inter for body. Custom font families are
-   loaded in app/_layout.tsx before the splash screen hides; on web the
-   family carries a system fallback stack in case a font fails to load. */
+/* BUILT design tokens (see DESIGN.md, "The week, in colour").
+   Flat blocks of brand colour, and the colour is the information:
+   black is done, green is now, white is ahead, on a Stone ground.
+   One typeface, Albert Sans, loaded in app/_layout.tsx before the splash
+   screen hides; on web each family carries a system fallback stack.
+   `C` is for Stone and White grounds (and for ink on Green). `D` is for
+   anything drawn on a Black block. */
 
 import { Platform, TextStyle, ViewStyle } from 'react-native';
 
 export const C = {
-  bg: '#080808', // Deep Black
-  surface: '#121212', // between black and carbon
-  card: '#1F1F1F', // Carbon: cards, inputs, tab bar
-  raised: '#2A2A2A', // controls on Carbon, ring tracks
-  pressed: '#363636',
-  line: 'rgba(255,255,255,0.08)',
-  lineStrong: 'rgba(255,255,255,0.14)',
-  inputBorder: '#737373', // 3.5:1 on Carbon, 4.2:1 on Deep Black
-  text: '#FFFFFF',
-  stone: '#E9E9E9',
-  muted: '#A3A3A3',
-  faint: '#8C8C8C', // the floor: never dimmer for text
-  green: '#A3FF3D',
+  bg: '#E9E9E9', // Stone: the ground of every screen
+  surface: '#DCDCDC', // one step into the ground: tracks, wells, skeletons
+  card: '#FFFFFF', // White: ahead, still to do
+  raised: '#DCDCDC', // quiet controls on White or Stone
+  pressed: '#CBCBCB',
+  line: '#DCDCDC', // between rows of one list only
+  lineStrong: '#B4B4B4',
+  inputBorder: '#767676', // 3:1 or better on White and on Stone
+  text: '#080808', // Deep Black ink
+  carbon: '#1F1F1F',
+  muted: '#525252',
+  faint: '#626262', // the floor for text on Stone and White
+  green: '#A3FF3D', // a fill only: never text or thin strokes on a light ground
   greenPressed: '#8FE62E',
-  greenTint: 'rgba(163,255,61,0.12)',
-  greenBorder: 'rgba(163,255,61,0.35)',
   onGreen: '#080808',
-  danger: '#FF5A4E',
-  warn: '#FFC53D',
+  danger: '#B3261E',
+  dangerFill: '#FFDAD6',
+  warn: '#6B4700',
+  warnFill: '#FFE3A3',
+} as const;
+
+/** On a Black block. */
+export const D = {
+  bg: '#080808',
+  card: '#1F1F1F', // Carbon
+  raised: '#333333',
+  pressed: '#454545',
+  text: '#FFFFFF',
+  muted: '#B0B0B0',
+  green: '#A3FF3D',
 } as const;
 
 function family(name: string, fallback: string): string {
@@ -35,37 +48,35 @@ function family(name: string, fallback: string): string {
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
 export const FONT = {
-  displayLight: family('Sora_300Light', SANS),
-  display: family('Sora_400Regular', SANS),
-  displayMedium: family('Sora_500Medium', SANS),
-  displaySemi: family('Sora_600SemiBold', SANS),
-  displayBold: family('Sora_700Bold', SANS),
-  body: family('Inter_400Regular', SANS),
-  bodyMedium: family('Inter_500Medium', SANS),
-  bodySemi: family('Inter_600SemiBold', SANS),
-  bodyBold: family('Inter_700Bold', SANS),
+  display: family('AlbertSans_800ExtraBold', SANS),
+  displaySemi: family('AlbertSans_700Bold', SANS),
+  body: family('AlbertSans_400Regular', SANS),
+  bodyMedium: family('AlbertSans_500Medium', SANS),
+  bodySemi: family('AlbertSans_600SemiBold', SANS),
+  bodyBold: family('AlbertSans_700Bold', SANS),
 } as const;
 
-/** Radius by role, never one radius everywhere. */
+/** Blocks are cut, not rounded: one small corner everywhere. Full-bleed
+    blocks have none. */
 export const R = {
-  card: 20,
-  input: 14,
-  tile: 14,
-  pill: 999,
+  card: 8,
+  input: 6,
+  tile: 6,
+  pill: 6,
 } as const;
 
-/** Type scale, ratio about 1.25 around a 16px body. */
+/** Few sizes, far apart: one very large thing per screen, then text. */
 export const T = {
-  hero: { fontFamily: FONT.displaySemi, fontSize: 31, lineHeight: 38, letterSpacing: -0.6, color: C.text },
-  h1: { fontFamily: FONT.displaySemi, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: C.text },
-  h2: { fontFamily: FONT.displaySemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.3, color: C.text },
-  h3: { fontFamily: FONT.displaySemi, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: C.text },
+  hero: { fontFamily: FONT.display, fontSize: 46, lineHeight: 46, letterSpacing: -1.8, color: C.text },
+  h1: { fontFamily: FONT.display, fontSize: 34, lineHeight: 36, letterSpacing: -1.2, color: C.text },
+  h2: { fontFamily: FONT.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.7, color: C.text },
+  h3: { fontFamily: FONT.displaySemi, fontSize: 18, lineHeight: 24, letterSpacing: -0.3, color: C.text },
   body: { fontFamily: FONT.body, fontSize: 16, lineHeight: 24, color: C.text },
   bodyStrong: { fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text },
-  meta: { fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: C.muted },
-  small: { fontFamily: FONT.bodyMedium, fontSize: 13, lineHeight: 18, color: C.muted },
-  number: { fontFamily: FONT.displaySemi, fontSize: 40, lineHeight: 46, letterSpacing: -1, color: C.text },
-  button: { fontFamily: FONT.displaySemi, fontSize: 16, lineHeight: 20 },
+  meta: { fontFamily: FONT.body, fontSize: 15, lineHeight: 21, color: C.muted },
+  small: { fontFamily: FONT.bodyMedium, fontSize: 14, lineHeight: 18, color: C.muted },
+  number: { fontFamily: FONT.display, fontSize: 72, lineHeight: 70, letterSpacing: -3.2, color: C.text, fontVariant: ['tabular-nums'] },
+  button: { fontFamily: FONT.displaySemi, fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
 } satisfies Record<string, TextStyle>;
 
 export const screen: ViewStyle = {

@@ -23,12 +23,12 @@ export function ChangeSummary({ changes, summary, onSeePlan, bare }: { changes?:
       style={bare ? { gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.lineStrong } : { gap: 10, padding: 16, borderRadius: R.tile, backgroundColor: C.surface, borderWidth: 1, borderColor: C.lineStrong }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icon name="check" size={18} color={C.green} strokeWidth={2.6} />
+        <Icon name="check" size={18} color={C.text} strokeWidth={2.6} />
         <Text style={T.h3}>Your plan is updated</Text>
       </View>
       <View style={{ gap: 4 }}>
-        <Text style={[T.small, { color: C.stone }]}>What changed and why</Text>
-        <Text style={[T.body, { color: C.stone }]}>{changes?.trim() || 'Your week was rebuilt from your latest answers.'}</Text>
+        <Text style={[T.small, { color: C.carbon }]}>What changed and why</Text>
+        <Text style={[T.body, { color: C.carbon }]}>{changes?.trim() || 'Your week was rebuilt from your latest answers.'}</Text>
       </View>
       {summary?.trim() ? <Text style={T.meta}>{summary.trim()}</Text> : null}
       {onSeePlan ? (

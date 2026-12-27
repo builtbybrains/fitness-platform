@@ -146,7 +146,7 @@ function RegionBox({
   const top = r.y * box.h;
   const w = r.width * box.w;
   const h = r.height * box.h;
-  const stroke = selected ? C.green : C.stone;
+  const stroke = selected ? C.green : C.carbon;
 
   if (layer === 'handles') {
     return (
@@ -157,7 +157,7 @@ function RegionBox({
           accessibilityLabel={`Resize blur area ${index + 1}`}
           style={{ position: 'absolute', right: -22 + handleShift, bottom: -22 + handleShift, width: HANDLE, height: HANDLE, alignItems: 'center', justifyContent: 'center', cursor: 'nwse-resize' } as object}
         >
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: selected ? C.green : C.stone, borderWidth: 3, borderColor: C.bg }} />
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: selected ? C.green : C.carbon, borderWidth: 3, borderColor: C.bg }} />
         </View>
 
         {selected ? (

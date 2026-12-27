@@ -89,9 +89,9 @@ function DayChip({
         justifyContent: 'center',
         gap: 4,
         borderRadius: R.tile,
-        backgroundColor: layered ? 'transparent' : selected ? C.stone : pressed ? C.raised : rest ? C.surface : C.card,
+        backgroundColor: layered ? 'transparent' : selected ? C.carbon : pressed ? C.raised : rest ? C.surface : C.card,
         borderWidth: 1.5,
-        borderColor: layered ? 'transparent' : selected ? C.stone : today ? C.greenBorder : 'transparent',
+        borderColor: layered ? 'transparent' : selected ? C.carbon : today ? C.green : 'transparent',
       })}
     >
       <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 12, color: dark ? C.bg : C.muted }}>{DAY_SHORT[day.index]}</Text>
@@ -165,7 +165,7 @@ function DayStrip({ days, todayIdx, selectedId, onSelect }: { days: WeekDay[]; t
                   borderRadius: R.tile,
                   backgroundColor: pressedIdx === i ? C.raised : d.session.kind === 'rest' ? C.surface : C.card,
                   borderWidth: 1.5,
-                  borderColor: i === todayIdx ? C.greenBorder : 'transparent',
+                  borderColor: i === todayIdx ? C.green : 'transparent',
                 }}
               />
             );
@@ -181,7 +181,7 @@ function DayStrip({ days, todayIdx, selectedId, onSelect }: { days: WeekDay[]; t
             left: 0,
             width: seg.w,
             borderRadius: R.tile,
-            backgroundColor: C.stone,
+            backgroundColor: C.carbon,
             transform: [{ translateX: x }],
           }}
         />
@@ -438,7 +438,7 @@ export default function PlanTab() {
     button. */
 function WeekRing({ done, planned }: { done: number; planned: number }) {
   return (
-    <Ring size={48} stroke={4} progress={planned ? done / planned : 0} color={C.stone} accessibilityLabel={weekCountLabel(done, planned)}>
+    <Ring size={48} stroke={4} progress={planned ? done / planned : 0} color={C.carbon} accessibilityLabel={weekCountLabel(done, planned)}>
       <Text style={{ fontFamily: FONT.displaySemi, fontSize: 13, lineHeight: 16, letterSpacing: -0.2, color: C.text }}>
         {done}/{planned}
       </Text>
@@ -477,7 +477,7 @@ function WorkoutCard({
         </View>
         <IconButton icon="play" variant="green" size={56} onPress={onOpen} accessibilityLabel={sets.done > 0 ? `Continue ${w.focus}` : `Start ${w.focus}`} />
       </View>
-      <ProgressBar value={sets.total ? sets.done / sets.total : 0} color={C.stone} />
+      <ProgressBar value={sets.total ? sets.done / sets.total : 0} color={C.carbon} />
 
       <View>
         {w.exercises.map((ex, i) => {
@@ -555,8 +555,8 @@ function SportSection({ day, isToday, list, onRemove }: { day: WeekDay; isToday:
       </View>
       {counts && !day.done.workout ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }} accessible accessibilityLabel={`${countsTitle} ${countsDetail}`} accessibilityLiveRegion="polite">
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={16} color={C.green} strokeWidth={2.6} />
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="check" size={16} color={C.text} strokeWidth={2.6} />
           </View>
           <View style={{ flex: 1, gap: 2, paddingTop: 3 }}>
             <Text style={T.bodyStrong}>{countsTitle}</Text>

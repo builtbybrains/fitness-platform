@@ -70,7 +70,7 @@ export function PhotoScan({ uri, scanning, label }: { uri: string; scanning: boo
       </View>
       {scanning ? (
         <Animated.View style={{ opacity: pulse }} accessibilityLiveRegion="polite">
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, lineHeight: 20, color: C.stone, textAlign: 'center' }}>{label}</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, lineHeight: 20, color: C.carbon, textAlign: 'center' }}>{label}</Text>
         </Animated.View>
       ) : null}
     </View>

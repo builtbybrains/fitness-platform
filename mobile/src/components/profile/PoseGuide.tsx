@@ -8,7 +8,7 @@ import { C } from '../../design';
 import type { BodyPhotoKind } from '../../types';
 
 export function PoseGuide({ kind, size = 160 }: { kind: BodyPhotoKind; size?: number }) {
-  const s = { stroke: C.green, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const s = { stroke: C.text, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   const faint = { ...s, stroke: C.faint, strokeDasharray: '4 6' };
   const w = size * 0.75;
   return (

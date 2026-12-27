@@ -1,17 +1,16 @@
-/* Buttons. Primary: Built Green pill, Deep Black Sora label, 48px tall.
-   Secondary: Carbon pill, white label. Round icon buttons for play and
-   send. Every target is at least 44x44 and scales to 0.97 on press
-   (unless Reduce Motion is on). Pill buttons settle back on release with
-   a touch spring: about 250ms, a hair past full size, then still. */
+/* Buttons: flat blocks. Primary is Black with a White label, on every light
+   or green ground. Green (`green`) is the primary on a Black block. Quiet
+   (`secondary`) is a grey step, or Carbon with `onBlack`. Every target is
+   at least 44x44 and gives to 0.97 on press (still with Reduce Motion). */
 
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 
-import { C, FONT, R, T } from '../design';
+import { C, D, FONT, R, T } from '../design';
 import { Icon, IconName } from './Icon';
 import { useReduceMotion } from './motion';
 
-type Variant = 'primary' | 'secondary' | 'danger';
+type Variant = 'primary' | 'green' | 'secondary' | 'danger';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const NATIVE = Platform.OS !== 'web';
@@ -28,6 +27,8 @@ type ButtonProps = {
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
+  /** The button sits on a Black block (secondary only). */
+  onBlack?: boolean;
 };
 
 export function Button({
@@ -41,10 +42,16 @@ export function Button({
   accessibilityHint,
   style,
   compact,
+  onBlack,
 }: ButtonProps) {
   const reduce = useReduceMotion();
-  const primary = variant === 'primary';
-  const fg = primary ? C.onGreen : variant === 'danger' ? C.danger : C.text;
+  const look = {
+    primary: { bg: C.text, down: C.carbon, fg: D.text },
+    green: { bg: C.green, down: C.greenPressed, fg: C.onGreen },
+    secondary: onBlack ? { bg: D.raised, down: D.pressed, fg: D.text } : { bg: C.raised, down: C.pressed, fg: C.text },
+    danger: { bg: C.dangerFill, down: C.pressed, fg: C.danger },
+  }[variant];
+  const fg = look.fg;
   const off = disabled || busy;
   const [pressed, setPressed] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
@@ -69,16 +76,14 @@ export function Button({
       accessibilityState={{ disabled: !!off, busy: !!busy }}
       style={[
         {
-          minHeight: compact ? 44 : 52,
+          minHeight: compact ? 44 : 56,
           paddingHorizontal: compact ? 18 : 24,
-          borderRadius: R.pill,
+          borderRadius: R.input,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          backgroundColor: primary ? (pressed ? C.greenPressed : C.green) : variant === 'danger' ? (pressed ? C.surface : 'transparent') : pressed ? C.pressed : C.raised,
-          borderWidth: variant === 'danger' ? 1 : 0,
-          borderColor: variant === 'danger' ? 'rgba(255,90,78,0.5)' : 'transparent',
+          backgroundColor: pressed ? look.down : look.bg,
           opacity: disabled && !busy ? 0.45 : 1,
           transform: [{ scale }],
         },
@@ -132,7 +137,7 @@ export function LinkButton({
   );
 }
 
-/** Round icon-only button. Always pass an accessibilityLabel. */
+/** Square icon-only button. Always pass an accessibilityLabel. */
 export function IconButton({
   icon,
   onPress,
@@ -141,18 +146,26 @@ export function IconButton({
   size = 44,
   disabled,
   busy,
+  onBlack,
 }: {
   icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  variant?: 'green' | 'carbon' | 'bare';
+  variant?: 'green' | 'black' | 'carbon' | 'bare';
   size?: number;
   disabled?: boolean;
   busy?: boolean;
+  onBlack?: boolean;
 }) {
   const reduce = useReduceMotion();
-  const green = variant === 'green';
-  const fg = green ? C.onGreen : C.text;
+  const quiet = onBlack ? { bg: D.raised, down: D.pressed, fg: D.text } : { bg: C.raised, down: C.pressed, fg: C.text };
+  const look = {
+    green: { bg: C.green, down: C.greenPressed, fg: C.onGreen },
+    black: { bg: C.text, down: C.carbon, fg: D.text },
+    carbon: quiet,
+    bare: { ...quiet, bg: 'transparent' },
+  }[variant];
+  const fg = look.fg;
   return (
     <Pressable
       onPress={onPress}
@@ -174,18 +187,17 @@ export function IconButton({
           style={{
             width: size,
             height: size,
-            borderRadius: size / 2,
+            borderRadius: R.input,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor:
-              variant === 'bare' ? (pressed ? C.raised : 'transparent') : green ? (pressed ? C.greenPressed : C.green) : pressed ? C.pressed : C.raised,
+            backgroundColor: pressed ? look.down : look.bg,
             opacity: disabled ? 0.4 : 1,
           }}
         >
           {busy ? (
             <ActivityIndicator size="small" color={fg} />
           ) : (
-            <Icon name={icon} size={Math.round(size * 0.46)} color={fg} strokeWidth={green ? 2.4 : 2} />
+            <Icon name={icon} size={Math.round(size * 0.46)} color={fg} strokeWidth={2.2} />
           )}
         </View>
       )}

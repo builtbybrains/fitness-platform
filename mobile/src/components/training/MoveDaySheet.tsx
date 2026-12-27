@@ -62,7 +62,7 @@ export function MoveDaySheet({ visible, onClose, days, from, movable, today, onM
               style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.tile, borderWidth: 1, borderColor: C.line }}
             >
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[T.bodyStrong, { color: C.stone }]}>{dayTitle(d.index, d.id)}</Text>
+                <Text style={[T.bodyStrong, { color: C.carbon }]}>{dayTitle(d.index, d.id)}</Text>
                 <Text style={T.meta}>Where it is now</Text>
               </View>
               <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.muted }}>Now</Text>

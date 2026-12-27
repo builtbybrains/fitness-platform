@@ -100,8 +100,8 @@ function Overlay({ opts, onPress }: { opts: CelebrationOpts; onPress: () => void
         <Animated.View style={{ transform: [{ scale }], alignItems: 'center', gap: 12 }}>
           <CelebrationObject kind={milestone ? 'medal' : 'dumbbell'} icon={opts.variant === 'milestone' ? opts.icon : undefined} />
           <Text style={[T.hero, { textAlign: 'center' }]}>{heading}</Text>
-          <Text style={{ fontFamily: FONT.displayMedium, fontSize: 16, color: C.green, textAlign: 'center' }}>{line}</Text>
-          {opts.variant === 'milestone' ? <Text style={[T.body, { color: C.stone, textAlign: 'center', maxWidth: 320 }]}>{opts.detail}</Text> : null}
+          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 16, color: C.text, textAlign: 'center' }}>{line}</Text>
+          {opts.variant === 'milestone' ? <Text style={[T.body, { color: C.carbon, textAlign: 'center', maxWidth: 320 }]}>{opts.detail}</Text> : null}
           <Text style={[T.meta, { textAlign: 'center' }]}>{opts.caption ?? 'Tap to continue'}</Text>
         </Animated.View>
       </Animated.View>

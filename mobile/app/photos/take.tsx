@@ -202,7 +202,7 @@ export default function TakePhoto() {
       <SafeAreaView style={screen} edges={['top', 'bottom']}>
         {header('Finding your face', () => setStage('choose'))}
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={C.green} size="large" />
+          <ActivityIndicator color={C.text} size="large" />
           <Text style={[T.body, { color: C.muted, textAlign: 'center' }]}>Looking for faces on your phone. Nothing has been uploaded.</Text>
         </View>
       </SafeAreaView>
@@ -219,7 +219,7 @@ export default function TakePhoto() {
       <SafeAreaView style={screen} edges={['top', 'bottom']}>
         <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
           {header('Blur your face', () => setStage('choose'))}
-          <Text style={[T.meta, { paddingHorizontal: 20, color: C.stone }]} accessibilityLiveRegion="polite">
+          <Text style={[T.meta, { paddingHorizontal: 20, color: C.carbon }]} accessibilityLiveRegion="polite">
             {status}
           </Text>
           <View style={{ flex: 1, paddingHorizontal: 20, paddingVertical: 16 }}>
@@ -251,7 +251,7 @@ export default function TakePhoto() {
       <SafeAreaView style={screen} edges={['top', 'bottom']}>
         <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
           {header('Check your photo', () => setStage('edit'))}
-          <Text style={[T.meta, { paddingHorizontal: 20, color: C.stone }]}>
+          <Text style={[T.meta, { paddingHorizontal: 20, color: C.carbon }]}>
             This is exactly what will be uploaded. The blur is part of the image now, and the original stays on this phone.
           </Text>
           <View style={{ flex: 1, padding: 20, alignItems: 'center', justifyContent: 'center' }}>
@@ -291,7 +291,7 @@ export default function TakePhoto() {
           </View>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: 4 }}>
             <Icon name="check" size={20} />
-            <Text style={[T.meta, { flex: 1, color: C.stone }]}>
+            <Text style={[T.meta, { flex: 1, color: C.carbon }]}>
               Your face is blurred on this phone before the photo is uploaded. The blurred photo is stored privately and only you can see it.
             </Text>
           </View>

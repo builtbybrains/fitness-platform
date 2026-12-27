@@ -38,8 +38,8 @@ export function ContextStrip({ chips, onOpen }: { chips: readonly HeaderStat[]; 
           </Text>
           {chips.map((s) => (
             <View key={`${s.icon}-${s.text}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: R.pill, backgroundColor: C.card }}>
-              <Icon name={s.icon} size={15} color={C.stone} />
-              <Text numberOfLines={1} style={[T.small, { color: C.stone }]}>
+              <Icon name={s.icon} size={15} color={C.carbon} />
+              <Text numberOfLines={1} style={[T.small, { color: C.carbon }]}>
                 {s.text}
               </Text>
             </View>
@@ -68,7 +68,7 @@ export function ContextSheet({ visible, onClose }: { visible: boolean; onClose: 
         {SOURCES.map((s) => (
           <View key={s.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 10 }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={s.icon} size={20} color={C.stone} />
+              <Icon name={s.icon} size={20} color={C.carbon} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={T.bodyStrong}>{s.title}</Text>

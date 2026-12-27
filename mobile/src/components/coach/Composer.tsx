@@ -197,7 +197,7 @@ export function Composer({ value, onChange, onSend, onPhoto, busy, remaining }: 
                 icon="mic"
                 variant="bare"
                 size={40}
-                color={listening ? C.green : C.text}
+                color={listening ? C.text : C.text}
                 selected={listening}
                 onPress={listening ? stopDictation : startDictation}
                 accessibilityLabel={listening ? 'Stop dictation' : 'Dictate a message'}

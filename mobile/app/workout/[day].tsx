@@ -156,11 +156,11 @@ export default function WorkoutScreen() {
         </View>
 
         {timer.running ? (
-          <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderWidth: 1, borderColor: C.greenBorder }]}>
+          <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderWidth: 1, borderColor: C.green }]}>
             <View style={{ flex: 1 }}>
               <Text style={T.small}>Rest</Text>
               <Text
-                style={{ fontFamily: FONT.displaySemi, fontSize: 36, lineHeight: 42, color: C.green, fontVariant: ['tabular-nums'] }}
+                style={{ fontFamily: FONT.displaySemi, fontSize: 36, lineHeight: 42, color: C.text, fontVariant: ['tabular-nums'] }}
                 accessibilityLabel={`Rest, ${timer.remaining ?? 0} seconds left`}
               >
                 {mmss(timer.remaining ?? 0)}
@@ -200,7 +200,7 @@ export default function WorkoutScreen() {
                       width: 36,
                       height: 36,
                       borderRadius: 18,
-                      backgroundColor: all ? C.greenTint : C.raised,
+                      backgroundColor: all ? C.green : C.raised,
                       borderWidth: all ? 2 : 0,
                       borderColor: C.green,
                       alignItems: 'center',
@@ -208,7 +208,7 @@ export default function WorkoutScreen() {
                     }}
                   >
                     {all ? (
-                      <Icon name="check" size={20} color={C.green} strokeWidth={2.6} />
+                      <Icon name="check" size={20} color={C.text} strokeWidth={2.6} />
                     ) : (
                       <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>{i + 1}</Text>
                     )}
@@ -229,7 +229,7 @@ export default function WorkoutScreen() {
                     accessibilityElementsHidden
                     style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 24 }}
                   >
-                    <Text style={[T.small, { color: all ? C.green : C.muted }]}>
+                    <Text style={[T.small, { color: all ? C.text : C.muted }]}>
                       {setDone.length}/{ex.sets}
                     </Text>
                     <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
@@ -239,7 +239,7 @@ export default function WorkoutScreen() {
                 </View>
               </View>
 
-              {ex.replaced_from ? <Text style={[T.small, { color: C.stone }]}>Replaces {ex.replaced_from}</Text> : null}
+              {ex.replaced_from ? <Text style={[T.small, { color: C.carbon }]}>Replaces {ex.replaced_from}</Text> : null}
               {ex.note ? <Text style={T.small}>{ex.note}</Text> : null}
 
               {open ? (
@@ -271,7 +271,7 @@ export default function WorkoutScreen() {
           );
         })}
 
-        {swapNote ? <Text style={[T.small, { color: C.stone }]} accessibilityLiveRegion="polite">{swapNote}</Text> : null}
+        {swapNote ? <Text style={[T.small, { color: C.carbon }]} accessibilityLiveRegion="polite">{swapNote}</Text> : null}
       </ScrollView>
 
       <View

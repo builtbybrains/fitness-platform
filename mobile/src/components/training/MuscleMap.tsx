@@ -87,7 +87,7 @@ const BACK: Segment[] = [
 function paint(tone: MuscleTone, size: Size, unit: number) {
   if (tone === 'main') return { fill: C.green };
   if (tone === 'also') {
-    return size === 'small' ? { fill: C.greenBorder } : { fill: C.greenTint, stroke: C.greenBorder, strokeWidth: unit };
+    return size === 'small' ? { fill: C.green } : { fill: C.green, stroke: C.green, strokeWidth: unit };
   }
   return { fill: UNWORKED };
 }
@@ -137,7 +137,7 @@ export function MuscleMap({ primary, secondary, size }: { primary: Muscle[]; sec
 }
 
 const MAIN_SWATCH = { backgroundColor: C.green };
-const ALSO_SWATCH = { backgroundColor: C.greenTint, borderWidth: 1, borderColor: C.greenBorder };
+const ALSO_SWATCH = { backgroundColor: C.green, borderWidth: 1, borderColor: C.green };
 
 /** The key for the map: "Main" (solid green) and "Also" (the tint).
     `compact`: one line each, for short phones. */

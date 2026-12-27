@@ -80,7 +80,7 @@ export default function Reports() {
                     {r.unread ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.green }} />
-                        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.green }}>New reply</Text>
+                        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.text }}>New reply</Text>
                       </View>
                     ) : null}
                     <View style={{ flex: 1 }} />

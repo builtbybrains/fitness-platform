@@ -102,7 +102,7 @@ export default function FromHomeScreen() {
         {!local ? (
         <>
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What do you have?</Text>
+          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What do you have?</Text>
           <TextInput
             value={have}
             onChangeText={setHave}
@@ -133,7 +133,7 @@ export default function FromHomeScreen() {
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>For which meal</Text>
+          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>For which meal</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="For which meal">
             {SLOTS.map((s) => (
               <Chip key={s} label={s} selected={slot === s} onPress={() => setSlot(s)} />
@@ -169,7 +169,7 @@ export default function FromHomeScreen() {
             </View>
             {meal.items?.length ? (
               <View style={{ gap: 6 }}>
-                <Text style={[T.small, { color: C.stone }]}>You&apos;ll use</Text>
+                <Text style={[T.small, { color: C.carbon }]}>You&apos;ll use</Text>
                 {meal.items.map((it, i) => (
                   <Text key={`${it}-${i}`} style={T.body}>
                     {it}
@@ -179,7 +179,7 @@ export default function FromHomeScreen() {
             ) : null}
             {meal.steps?.length ? (
               <View style={{ gap: 8 }}>
-                <Text style={[T.small, { color: C.stone }]}>How to make it</Text>
+                <Text style={[T.small, { color: C.carbon }]}>How to make it</Text>
                 {meal.steps.map((s, i) => (
                   <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
                     <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.muted, width: 20 }}>{i + 1}</Text>

@@ -128,7 +128,7 @@ export function SwipeRow({
           left: 0,
           right: 0,
           borderRadius: radius,
-          backgroundColor: armed ? C.green : C.greenTint,
+          backgroundColor: armed ? C.green : C.green,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,

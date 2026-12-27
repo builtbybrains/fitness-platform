@@ -112,7 +112,7 @@ export function Bone({ width = '100%', height, radius = R.tile, circle, tone = '
     >
       {translateX ? (
         <Animated.View
-          style={{ pointerEvents: 'none', position: 'absolute', top: 0, bottom: 0, left: 0, width: band, backgroundColor: 'rgba(255,255,255,0.05)', transform: [{ translateX }] }}
+          style={{ pointerEvents: 'none', position: 'absolute', top: 0, bottom: 0, left: 0, width: band, backgroundColor: 'rgba(255,255,255,0.5)', transform: [{ translateX }] }}
         />
       ) : null}
       {children}

@@ -112,7 +112,7 @@ export function CheckinResultView({ summary, changes, weight, saved }: { summary
             <Text style={T.number}>{weight} kg</Text>
           </View>
           {saved ? (
-            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Saved">
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Saved">
               <DrawCheck size={26} />
             </View>
           ) : null}
@@ -123,18 +123,18 @@ export function CheckinResultView({ summary, changes, weight, saved }: { summary
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <BuiltMark size={32} />
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.green }}>Your coach</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Your coach</Text>
           <Text style={T.body}>{summary || 'Check-in saved.'}</Text>
         </View>
       </View>
       {changes ? (
-        <View style={{ gap: 12, padding: 20, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.greenBorder }}>
+        <View style={{ gap: 12, padding: 20, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.green }}>
           <Text style={T.h3}>What changed in your plan</Text>
           {delta !== 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
               <Text style={[T.meta, { textDecorationLine: 'line-through' }]}>{changes.kcal_before.toLocaleString()} kcal</Text>
               <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.text }}>{changes.kcal_after.toLocaleString()} kcal a day</Text>
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, color: C.green }}>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, color: C.text }}>
                 {delta > 0 ? '+' : ''}
                 {delta}
               </Text>
@@ -142,7 +142,7 @@ export function CheckinResultView({ summary, changes, weight, saved }: { summary
           ) : (
             <Text style={T.meta}>Calories stay at {changes.kcal_after.toLocaleString()} a day.</Text>
           )}
-          <Text style={[T.body, { color: C.stone }]}>{changes.changes}</Text>
+          <Text style={[T.body, { color: C.carbon }]}>{changes.changes}</Text>
         </View>
       ) : null}
     </View>

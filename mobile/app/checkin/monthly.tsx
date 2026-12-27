@@ -261,7 +261,7 @@ export default function MonthlyCheckin() {
         placeholder="e.g. travelled for a week, knee felt better"
         style={{ minHeight: 110, textAlignVertical: 'top' }}
       />
-      {!cloud ? <Text style={[T.meta, { color: C.stone }]}>Without an account your check-in stays on this phone and shows your weight trend. Sign up to get your coach's review.</Text> : null}
+      {!cloud ? <Text style={[T.meta, { color: C.carbon }]}>Without an account your check-in stays on this phone and shows your weight trend. Sign up to get your coach's review.</Text> : null}
     </QuestionShell>
   );
 }

@@ -91,13 +91,13 @@ export function MealImage({ label, items, size = 'thumb', checked, justTicked, s
         style={[box, { overflow: 'hidden', backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }]}
       >
         {state === 'error' || !source ? (
-          <Icon name="burger" size={ICON[size]} color={C.stone} />
+          <Icon name="burger" size={ICON[size]} color={C.carbon} />
         ) : (
           <>
             {state === 'loading' && !reduce && width > 0 ? (
               <Animated.View
                 pointerEvents="none"
-                style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: band, backgroundColor: 'rgba(255,255,255,0.05)', transform: [{ translateX }] }}
+                style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: band, backgroundColor: 'rgba(255,255,255,0.5)', transform: [{ translateX }] }}
               />
             ) : null}
             <Animated.Image
@@ -138,7 +138,7 @@ function EatenBadge({ checked, justTicked }: { checked: boolean; justTicked: boo
         justifyContent: 'center',
       }}
     >
-      {checked ? <Icon name="check" size={14} color={C.green} strokeWidth={3} /> : null}
+      {checked ? <Icon name="check" size={14} color={C.text} strokeWidth={3} /> : null}
     </Animated.View>
   );
 }

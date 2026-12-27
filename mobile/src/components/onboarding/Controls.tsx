@@ -17,7 +17,7 @@ import { DAY_LONG, DAY_SHORT, WEEK_ORDER, type Option } from './options';
 /** A small label above a group of controls. */
 export function GroupLabel({ children, nativeID }: { children: React.ReactNode; nativeID?: string }) {
   return (
-    <Text nativeID={nativeID} style={{ fontFamily: FONT.bodySemi, fontSize: 15, lineHeight: 20, color: C.stone }}>
+    <Text nativeID={nativeID} style={{ fontFamily: FONT.bodySemi, fontSize: 15, lineHeight: 20, color: C.carbon }}>
       {children}
     </Text>
   );
@@ -31,12 +31,12 @@ function Radio({ on }: { on: boolean }) {
         height: 24,
         borderRadius: 12,
         borderWidth: 2,
-        borderColor: on ? C.green : C.inputBorder,
+        borderColor: on ? C.text : C.inputBorder,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {on ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: C.green }} /> : null}
+      {on ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: C.text }} /> : null}
     </View>
   );
 }
@@ -74,9 +74,7 @@ export function OptionList<T extends string | number>({
               paddingVertical: 14,
               paddingHorizontal: 16,
               borderRadius: R.tile,
-              borderWidth: 1,
-              borderColor: on ? C.greenBorder : 'transparent',
-              backgroundColor: on ? C.greenTint : pressed ? C.raised : C.card,
+              backgroundColor: on ? C.green : pressed ? C.raised : C.card,
               transform: [{ scale: pressed && !reduce ? 0.99 : 1 }],
             })}
           >
@@ -154,7 +152,7 @@ export function Stepper({
       style={({ pressed }) => ({
         width: 56,
         height: 56,
-        borderRadius: 28,
+        borderRadius: R.input,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? C.pressed : C.raised,
@@ -184,7 +182,7 @@ export function Stepper({
 }
 
 /** Seven day toggles, Monday first. Values use 0 = Sunday. Training days
-    get the green tint (never a solid fill), like the selected chips. */
+    are solid green, like the selected chips. */
 export function DayPicker({ value, onChange }: { value: readonly number[]; onChange: (v: number[]) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 4, marginHorizontal: -6 }} accessibilityLabel="Training days">
@@ -206,13 +204,11 @@ export function DayPicker({ value, onChange }: { value: readonly number[]; onCha
               alignItems: 'center',
               justifyContent: 'center',
               gap: 4,
-              borderWidth: 1,
-              borderColor: on ? C.greenBorder : C.lineStrong,
-              backgroundColor: pressed ? C.raised : on ? C.greenTint : C.card,
+              backgroundColor: on ? C.green : pressed ? C.raised : C.card,
             })}
           >
-            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 13, color: on ? C.text : C.stone }}>{DAY_SHORT[d]}</Text>
-            <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 12, color: on ? C.green : C.muted }}>{on ? 'Train' : 'Rest'}</Text>
+            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 13, color: on ? C.text : C.carbon }}>{DAY_SHORT[d]}</Text>
+            <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 13, color: on ? C.text : C.muted }}>{on ? 'Train' : 'Rest'}</Text>
           </Pressable>
         );
       })}
@@ -236,12 +232,12 @@ export function CheckRow({ checked, onChange, label }: { checked: boolean; onCha
         padding: 16,
         borderRadius: R.tile,
         borderWidth: 1,
-        borderColor: checked ? C.greenBorder : C.lineStrong,
-        backgroundColor: checked ? C.greenTint : pressed ? C.surface : 'transparent',
+        borderColor: checked ? C.text : C.lineStrong,
+        backgroundColor: pressed ? C.surface : C.card,
       })}
     >
       <CheckBox checked={checked} />
-      <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: C.stone }}>{label}</Text>
+      <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: C.carbon }}>{label}</Text>
     </Pressable>
   );
 }
@@ -251,7 +247,7 @@ export function Caution({ children, action }: { children: React.ReactNode; actio
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={{ gap: 12, padding: 16, borderRadius: R.tile, backgroundColor: 'rgba(255,197,61,0.10)', borderWidth: 1, borderColor: 'rgba(255,197,61,0.35)' }}
+      style={{ gap: 12, padding: 16, borderRadius: R.tile, backgroundColor: C.warnFill }}
     >
       <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 22, color: C.warn }}>{children}</Text>
       {action}

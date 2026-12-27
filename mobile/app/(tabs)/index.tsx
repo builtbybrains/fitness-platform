@@ -108,7 +108,7 @@ function Flame({ count, live }: { count: number; live: boolean }) {
   const rotate = sway.interpolate({ inputRange: [-1, 1], outputRange: ['-2deg', '2deg'] });
   return (
     <Animated.View style={{ transform: [{ translateY }, { rotate }, { scaleY }] }}>
-      <Icon name="flame" size={18} color={hot ? C.green : C.faint} />
+      <Icon name="flame" size={18} color={hot ? C.text : C.faint} />
     </Animated.View>
   );
 }
@@ -181,11 +181,11 @@ function StreakChip({ count, onPress }: { count: number; onPress: () => void }) 
         paddingHorizontal: 14,
         minHeight: 44,
         borderRadius: R.pill,
-        backgroundColor: pressed ? C.raised : hot ? C.greenTint : C.card,
+        backgroundColor: pressed ? C.raised : hot ? C.green : C.card,
       })}
     >
       <Flame count={count} live={live} />
-      <RollingCount value={count} color={hot ? C.green : C.muted} live={live} />
+      <RollingCount value={count} color={hot ? C.text : C.muted} live={live} />
     </Pressable>
   );
 }
@@ -225,7 +225,7 @@ function Greeting({ draw }: { draw: boolean }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <Text style={line}>Let&apos;s </Text>
         <View>
-          <Text style={[line, { color: C.green }]}>build your best.</Text>
+          <Text style={[line, { color: C.text }]}>build your best.</Text>
           {play ? (
             <Animated.View
               aria-hidden
@@ -291,7 +291,7 @@ function MacroRow({ label, value, target, unit }: { label: string; value: number
         </Text>
       </View>
       <View style={{ height: 4, borderRadius: 2, backgroundColor: C.raised, overflow: 'hidden' }}>
-        <View style={{ height: 4, width: `${frac * 100}%`, backgroundColor: C.stone, borderRadius: 2 }} />
+        <View style={{ height: 4, width: `${frac * 100}%`, backgroundColor: C.carbon, borderRadius: 2 }} />
       </View>
     </View>
   );
@@ -360,7 +360,7 @@ function WorkoutCard({ day }: { day: WeekDay }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         {hasMap ? <MuscleMap primary={muscles.primary} secondary={muscles.secondary} size="small" /> : null}
         <View style={{ flex: 1, gap: 8 }}>
-          <ProgressBar value={s.total ? s.done / s.total : 0} color={C.stone} />
+          <ProgressBar value={s.total ? s.done / s.total : 0} color={C.carbon} />
           <Text style={T.small}>{status}</Text>
         </View>
       </View>
@@ -382,11 +382,11 @@ function ActivityCard({ list, health, onRemove }: { list: Activity[]; health: He
       {health && (health.steps != null || health.active_kcal != null) ? (
         <View style={{ flexDirection: 'row', gap: 16 }} accessible accessibilityLabel={`From your health app: ${health.steps ?? 0} steps, ${health.active_kcal ?? 0} active calories`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="steps" size={20} color={C.stone} />
+            <Icon name="steps" size={20} color={C.carbon} />
             <Text style={T.bodyStrong}>{(health.steps ?? 0).toLocaleString()} steps</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="flame" size={20} color={C.stone} />
+            <Icon name="flame" size={20} color={C.carbon} />
             <Text style={T.bodyStrong}>{(health.active_kcal ?? 0).toLocaleString()} active kcal</Text>
           </View>
         </View>
@@ -490,8 +490,8 @@ function Drop({ filled }: { filled: boolean }) {
           <Path d={DROP_PATH} />
         </ClipPath>
       </Defs>
-      {level > 0 ? <Path d={wavePath(level)} fill={C.stone} fillOpacity={0.32} clipPath={`url(#${clip})`} /> : null}
-      <Path d={DROP_PATH} fill="none" stroke={filled ? C.stone : '#4A4A4A'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      {level > 0 ? <Path d={wavePath(level)} fill={C.carbon} fillOpacity={0.32} clipPath={`url(#${clip})`} /> : null}
+      <Path d={DROP_PATH} fill="none" stroke={filled ? C.carbon : '#4A4A4A'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -772,7 +772,7 @@ export default function TodayTab() {
           // workout and water have their own cards right below.
           <FadeIn {...enterAt()} style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 }]}>
             <TodayRing size={ring.size} stroke={ring.stroke} progress={summary.progress} accessibilityLabel={`Today ${pct} percent done. ${ringLine}`}>
-              <Text style={{ fontFamily: FONT.body, fontSize: ring.label, color: C.stone }}>Today</Text>
+              <Text style={{ fontFamily: FONT.body, fontSize: ring.label, color: C.carbon }}>Today</Text>
               <Text style={{ fontFamily: FONT.displaySemi, fontSize: ring.pct, lineHeight: Math.round(ring.pct * 1.17), letterSpacing: -1.5, color: C.text }}>{pctShown}%</Text>
             </TodayRing>
             <View style={{ flex: 1, gap: 10 }}>
@@ -788,7 +788,7 @@ export default function TodayTab() {
         ) : (
           <FadeIn {...enterAt()} style={[cardStyle, { alignItems: 'center', paddingVertical: compact ? 20 : 28, gap: compact ? 12 : 20 }]}>
             <TodayRing size={ring.size} stroke={ring.stroke} progress={summary.progress} accessibilityLabel={`Today ${pct} percent done`}>
-              <Text style={{ fontFamily: FONT.body, fontSize: ring.label, color: C.stone }}>Today</Text>
+              <Text style={{ fontFamily: FONT.body, fontSize: ring.label, color: C.carbon }}>Today</Text>
               <Text style={{ fontFamily: FONT.displaySemi, fontSize: ring.pct, lineHeight: Math.round(ring.pct * 1.17), letterSpacing: -1.5, color: C.text }}>{pctShown}%</Text>
             </TodayRing>
             <Text style={[T.meta, { textAlign: 'center' }]}>{ringLine}</Text>

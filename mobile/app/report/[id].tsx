@@ -33,10 +33,10 @@ function Bubble({ author, body, at }: { author: 'user' | 'admin'; body: string; 
           borderBottomLeftRadius: mine ? R.card : 6,
           backgroundColor: mine ? C.raised : C.card,
           borderWidth: mine ? 0 : 1,
-          borderColor: C.greenBorder,
+          borderColor: C.green,
         }}
       >
-        {mine ? null : <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.green }}>BUILT support</Text>}
+        {mine ? null : <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.text }}>BUILT support</Text>}
         <Text style={T.body}>{body}</Text>
         <Text style={[T.small, { color: C.muted }]}>{timeOf(at)}</Text>
       </View>

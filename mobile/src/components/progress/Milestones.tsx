@@ -63,7 +63,7 @@ function Badge({ m, fresh }: { m: Milestone; fresh: boolean }) {
     <TiltPressable accessible focusable={false} accessibilityLabel={spoken} style={{ width: '25%', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 2 }}>
       <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={RING} height={RING} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
-          <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={m.earned ? C.green : C.pressed} strokeWidth={STROKE} fill="none" />
+          <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={m.earned ? C.text : C.pressed} strokeWidth={STROKE} fill="none" />
           {!m.earned && share >= MIN_ARC ? (
             <Circle
               cx={RING / 2}
@@ -78,11 +78,11 @@ function Badge({ m, fresh }: { m: Milestone; fresh: boolean }) {
             />
           ) : null}
         </Svg>
-        <Icon name={ICON[m.id]} size={24} color={m.earned ? C.green : C.inputBorder} />
+        <Icon name={ICON[m.id]} size={24} color={m.earned ? C.text : C.inputBorder} />
         {fresh ? (
           <View style={{ position: 'absolute', bottom: -7, left: 0, right: 0, alignItems: 'center' }}>
-            <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: R.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.greenBorder }}>
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 11, lineHeight: 14, color: C.green }}>New</Text>
+            <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: R.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.green }}>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 11, lineHeight: 14, color: C.text }}>New</Text>
             </View>
           </View>
         ) : null}

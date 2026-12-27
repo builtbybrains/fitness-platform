@@ -22,8 +22,8 @@ const DOT = 34;
 function Mark({ state }: { state: StripDay['state'] }) {
   if (state === 'done') {
     return (
-      <View style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: C.greenTint, borderWidth: 2, borderColor: C.greenBorder, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="check" size={16} color={C.green} strokeWidth={2.5} />
+      <View style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: C.green, borderWidth: 2, borderColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="check" size={16} color={C.text} strokeWidth={2.5} />
       </View>
     );
   }

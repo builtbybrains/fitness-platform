@@ -24,7 +24,7 @@ export default function Gate() {
         accessibilityLabel="Loading BUILT"
       >
         <BuiltMark size={64} />
-        <ActivityIndicator color={C.green} />
+        <ActivityIndicator color={C.text} />
       </View>
     );
   }

@@ -156,8 +156,8 @@ export function MacroDonut({ eaten }: { eaten: Macros }) {
                 paddingHorizontal: 10,
                 borderRadius: R.tile,
                 borderWidth: 1,
-                borderColor: on ? C.greenBorder : C.line,
-                backgroundColor: on ? C.greenTint : pressed ? C.pressed : C.raised,
+                borderColor: on ? C.green : C.line,
+                backgroundColor: on ? C.green : pressed ? C.pressed : C.raised,
               })}
             >
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: has ? SWATCH[k] : C.pressed }} />

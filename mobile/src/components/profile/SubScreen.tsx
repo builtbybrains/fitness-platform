@@ -65,7 +65,7 @@ export function SubScreen({
 export function Loading({ label }: { label: string }) {
   return (
     <View style={{ paddingVertical: 48, alignItems: 'center', gap: 12 }} accessibilityLabel={label} accessibilityLiveRegion="polite">
-      <ActivityIndicator color={C.green} />
+      <ActivityIndicator color={C.text} />
       <Text style={T.meta}>{label}</Text>
     </View>
   );
@@ -74,7 +74,7 @@ export function Loading({ label }: { label: string }) {
 export function ErrorState({ message, onRetry, retrying }: { message: string; onRetry: () => void; retrying?: boolean }) {
   return (
     <View style={{ paddingVertical: 32, gap: 16 }} accessibilityLiveRegion="polite">
-      <Text style={[T.body, { color: C.stone }]}>{message}</Text>
+      <Text style={[T.body, { color: C.carbon }]}>{message}</Text>
       <Button label={retrying ? 'Trying again' : 'Try again'} variant="secondary" icon="refresh" onPress={onRetry} busy={retrying} style={{ alignSelf: 'flex-start' }} />
     </View>
   );
@@ -83,7 +83,7 @@ export function ErrorState({ message, onRetry, retrying }: { message: string; on
 export function EmptyState({ icon, title, body, action }: { icon: AnyIconName; title: string; body: string; action?: React.ReactNode }) {
   return (
     <View style={{ paddingVertical: 32, gap: 16, alignItems: 'flex-start' }}>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 56, height: 56, borderRadius: R.tile, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
         <AnyIcon name={icon} size={26} />
       </View>
       <View style={{ gap: 6 }}>
@@ -130,7 +130,7 @@ export function Row({
       })}
     >
       {icon ? (
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
           <AnyIcon name={icon} size={20} />
         </View>
       ) : null}
@@ -141,8 +141,8 @@ export function Row({
         ) : null}
       </View>
       {badge ? (
-        <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.pill, backgroundColor: C.greenTint, borderWidth: 1, borderColor: C.greenBorder }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.green }}>{badge}</Text>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.pill, backgroundColor: C.green }}>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.text }}>{badge}</Text>
         </View>
       ) : null}
       {value ? (
@@ -153,12 +153,12 @@ export function Row({
   );
 }
 
-/** Rows grouped on one Carbon surface with hairlines between them. */
+/** Rows grouped on one White block. */
 export function RowGroup({ title, children }: { title?: string; children: React.ReactNode }) {
   const items = React.Children.toArray(children).filter(Boolean);
   return (
     <View style={{ gap: 10 }}>
-      {title ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: C.text }}>{title}</Text> : null}
+      {title ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 20, letterSpacing: -0.4, color: C.text }}>{title}</Text> : null}
       <View style={{ borderRadius: R.card, overflow: 'hidden', backgroundColor: C.card }}>
         {items.map((child, i) => (
           <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: C.line } : undefined}>

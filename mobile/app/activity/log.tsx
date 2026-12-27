@@ -128,13 +128,13 @@ export default function LogActivityScreen() {
 
         {saved ? (
           <View style={[cardStyle, { alignItems: 'center', gap: 12, paddingVertical: 32 }]} accessibilityLiveRegion="polite">
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="check" size={30} color={C.green} strokeWidth={2.6} />
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="check" size={30} color={C.text} strokeWidth={2.6} />
             </View>
             <Text style={[T.h2, { textAlign: 'center' }]}>
               {saved.minutes} min of {saved.name.toLowerCase()}
             </Text>
-            {saved.counts ? <Text style={[T.bodyStrong, { textAlign: 'center', color: C.green }]}>{saved.counts}</Text> : null}
+            {saved.counts ? <Text style={[T.bodyStrong, { textAlign: 'center', color: C.text }]}>{saved.counts}</Text> : null}
             <Text style={[T.meta, { textAlign: 'center' }]}>About {saved.kcal} kcal burned. It&apos;s on your plan, Today and in Progress.</Text>
             <LinkButton onPress={another} accessibilityLabel="Log another activity">
               <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Log another</Text>
@@ -143,7 +143,7 @@ export default function LogActivityScreen() {
         ) : (
           <>
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What did you do?</Text>
+              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What did you do?</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Activity">
                 {picker.map((a) => (
                   <Chip key={a.kind} label={a.label} selected={kind === a.kind} onPress={() => setKind(a.kind)} />
@@ -170,19 +170,19 @@ export default function LogActivityScreen() {
             </View>
 
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>How hard was it?</Text>
+              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>How hard was it?</Text>
               <Segmented label="Effort" value={effort} onChange={setEffort} options={EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }))} />
               <Text style={T.meta}>{EFFORT_HINTS[effort]}</Text>
             </View>
 
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>When</Text>
+              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>When</Text>
               <Segmented label="When" value={when} onChange={setWhen} options={whenOptions} />
             </View>
 
             <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 16 }]} accessible accessibilityLabel={`About ${valid ? kcal : 0} calories burned`}>
               <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="flame" size={24} color={C.stone} />
+                <Icon name="flame" size={24} color={C.carbon} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: FONT.displaySemi, fontSize: 28, lineHeight: 34, color: C.text }}>{valid ? kcal : 0} kcal</Text>

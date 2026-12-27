@@ -39,7 +39,7 @@ function ToggleRow({ title, detail, value, onChange }: { title: string; detail: 
         <Switch
           value={value}
           trackColor={{ true: C.green, false: '#4A4A4A' }}
-          thumbColor={value ? C.onGreen : C.stone}
+          thumbColor={value ? C.onGreen : C.carbon}
           {...(Platform.OS === 'web' ? { activeThumbColor: C.onGreen, tabIndex: -1 } : {})}
         />
       </View>
@@ -113,7 +113,7 @@ export default function ReminderSettings() {
       ) : !r.supported ? (
         <Notice>Reminders need the full BUILT app. Your choices are saved and apply when you install it.</Notice>
       ) : r.permission !== 'granted' ? (
-        <View style={{ gap: 12, padding: 16, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.greenBorder }}>
+        <View style={{ gap: 12, padding: 16, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.green }}>
           <Text style={T.h3}>Notifications are off</Text>
           <Text style={T.meta}>
             {r.permission === 'denied' ? 'Allow notifications for BUILT in your phone settings to get these reminders.' : 'Turn them on so these reminders can reach you.'}

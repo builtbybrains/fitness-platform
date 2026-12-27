@@ -142,7 +142,7 @@ export function CelebrationObject({ kind, icon = 'medal', width = 240, height = 
           <ObjectImage name="medalFace" width={size} height={size} style={{ position: 'absolute', left: 0, top: 0 }} />
           {/* Its own layer, so it paints over the medal image on every platform. */}
           <View style={{ zIndex: 1 }}>
-            <Icon name={icon} size={Math.round(size * 0.42)} color={C.green} strokeWidth={2} />
+            <Icon name={icon} size={Math.round(size * 0.42)} color={C.text} strokeWidth={2} />
           </View>
         </Animated.View>
       </Animated.View>

@@ -259,7 +259,7 @@ export default function LogFoodScreen() {
             />
             {mode === 'text' ? (
               <View style={{ gap: 8 }}>
-                <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What did you eat?</Text>
+                <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What did you eat?</Text>
                 <TextInput
                   value={text}
                   onChangeText={setText}
@@ -300,7 +300,7 @@ export default function LogFoodScreen() {
                 ) : (
                   <View style={[cardStyle, { alignItems: 'center', gap: 16, paddingVertical: 32 }]}>
                     <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="camera" size={30} color={C.stone} />
+                      <Icon name="camera" size={30} color={C.carbon} />
                     </View>
                     <Text style={[T.meta, { textAlign: 'center', maxWidth: 300 }]}>Photograph the plate from above in good light. The photo is only used for this estimate.</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'stretch' }}>
@@ -393,7 +393,7 @@ export default function LogFoodScreen() {
 
         {step === 'saved' && saved ? (
           <View style={[cardStyle, { alignItems: 'center', gap: 12, paddingVertical: 32 }]} accessibilityLiveRegion="polite">
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
               <DrawCheck size={30} />
             </View>
             <Text style={[T.h2, { textAlign: 'center' }]}>{saved.kcal.toLocaleString()} kcal added to today</Text>

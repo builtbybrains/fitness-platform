@@ -130,8 +130,8 @@ function ThreadRow({
       style={{
         borderRadius: R.tile,
         borderWidth: 1,
-        borderColor: current ? C.greenBorder : 'transparent',
-        backgroundColor: current ? C.greenTint : expanded ? C.surface : 'transparent',
+        borderColor: current ? C.green : 'transparent',
+        backgroundColor: current ? C.green : expanded ? C.surface : 'transparent',
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -270,7 +270,7 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
 
       {loading && !threads.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator size="small" color={C.green} />
+          <ActivityIndicator size="small" color={C.text} />
           <Text style={T.meta}>Loading your chats</Text>
         </View>
       ) : empty && emptyText ? (
@@ -348,7 +348,7 @@ export function ChatsSheet({ visible, onClose, threads, currentId, loading, onOp
             backgroundColor: pressed ? C.surface : 'transparent',
           })}
         >
-          <CoachIcon name={archivedView ? 'chats' : 'archive'} size={20} color={C.stone} />
+          <CoachIcon name={archivedView ? 'chats' : 'archive'} size={20} color={C.carbon} />
           <Text style={[T.bodyStrong, { flex: 1 }]}>{archivedView ? 'Back to chats' : 'Archived'}</Text>
           {archivedView ? null : <Text style={[T.small, { color: C.muted }]}>{nArchived}</Text>}
           <Icon name="chevronRight" size={18} color={C.muted} />

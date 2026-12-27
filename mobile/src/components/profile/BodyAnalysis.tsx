@@ -110,10 +110,10 @@ export function AnalysisResult({ analysis }: { analysis: Analysis }) {
           {BUILD_LABEL[r.build] ?? 'Build noted'}. An estimate from photos, not a measurement{r.confidence === 'low' ? ', and a rough one' : ''}.
         </Text>
       </View>
-      {r.summary ? <Text style={[T.body, { color: C.stone }]}>{r.summary}</Text> : null}
+      {r.summary ? <Text style={[T.body, { color: C.carbon }]}>{r.summary}</Text> : null}
       {r.training_focus.length ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.stone }}>Your training focus</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.carbon }}>Your training focus</Text>
           {r.training_focus.map((f) => (
             <View key={f} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.green, marginTop: 9 }} />
@@ -124,7 +124,7 @@ export function AnalysisResult({ analysis }: { analysis: Analysis }) {
       ) : null}
       {r.posture_notes.length ? (
         <View style={{ gap: 8, padding: 16, borderRadius: R.tile, backgroundColor: C.surface }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.stone }}>Posture notes</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.carbon }}>Posture notes</Text>
           {r.posture_notes.map((n) => (
             <Text key={n} style={T.meta}>
               {n}

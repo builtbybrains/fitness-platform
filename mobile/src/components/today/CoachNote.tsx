@@ -81,7 +81,7 @@ export function CoachNote({ today, summary, ready }: { today: string; summary: D
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={T.small}>Coach</Text>
         <FadeIn key={text} play={fresh}>
-          <Text style={[T.body, { color: C.stone }]}>{text}</Text>
+          <Text style={[T.body, { color: C.carbon }]}>{text}</Text>
         </FadeIn>
       </View>
       <View style={{ alignSelf: 'center' }}>

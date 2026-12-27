@@ -347,7 +347,7 @@ export default function ProgressTab() {
             {!weightsLoaded ? (
               <StateBlock kind="loading" title="Loading your weight" />
             ) : weights.length >= 2 ? (
-              <LineChart values={weights.map((w) => w.kg)} height={140} color={C.stone} accessibilityLabel={`Weight trend from ${first?.kg} to ${latest?.kg} kilograms`} />
+              <LineChart values={weights.map((w) => w.kg)} height={140} color={C.carbon} accessibilityLabel={`Weight trend from ${first?.kg} to ${latest?.kg} kilograms`} />
             ) : (
               <SampleChart
                 kind="line"

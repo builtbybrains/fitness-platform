@@ -91,7 +91,7 @@ export function TrophyShelf({ latest, icon }: { latest: Milestone | null; icon: 
             <ObjectImage name="medalFace" width={medal} height={medal} style={{ position: 'absolute', left: 0, top: 0 }} />
             {/* Its own layer, so it paints over the medal image on every platform. */}
             <View style={{ zIndex: 1 }}>
-              <Icon name={icon} size={Math.round(medal * ICON)} color={C.green} strokeWidth={2.2} />
+              <Icon name={icon} size={Math.round(medal * ICON)} color={C.text} strokeWidth={2.2} />
             </View>
           </Animated.View>
         </View>

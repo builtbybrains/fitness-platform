@@ -495,13 +495,13 @@ export default function CoachTab() {
 
           {historyLoading && messages.length === 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }} accessibilityLiveRegion="polite">
-              <ActivityIndicator size="small" color={C.green} />
+              <ActivityIndicator size="small" color={C.text} />
               <Text style={T.meta}>Loading your conversation</Text>
             </View>
           ) : messages.length === 0 ? (
             <View style={{ gap: 12 }}>
               <CoachBubble>
-                <Text style={[T.body, { color: C.stone }]}>
+                <Text style={[T.body, { color: C.carbon }]}>
                   {missing
                     ? "This chat's messages aren't on this device. Ask anything and we'll pick it up from here."
                     : "I'm your BUILT coach. Ask about training, food or recovery and I'll give you the next step. Tell me about injuries or your schedule and I'll remember."}

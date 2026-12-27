@@ -92,10 +92,10 @@ export function CheckinDueCard() {
         borderRadius: R.card,
         backgroundColor: pressed ? C.raised : C.card,
         borderWidth: 1,
-        borderColor: C.greenBorder,
+        borderColor: C.green,
       })}
     >
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={monthly ? 'bars' : 'scale'} size={22} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>

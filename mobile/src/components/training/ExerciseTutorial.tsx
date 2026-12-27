@@ -100,7 +100,7 @@ function FullTile({ exercise, onWatch, videoId, seconds }: { exercise: VideoTarg
         <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: C.raised }}>
           <Icon name="play" size={20} color={C.muted} />
         </View>
-        <Text style={[T.meta, { color: C.stone, textAlign: 'center' }]}>Tutorial video coming soon</Text>
+        <Text style={[T.meta, { color: C.carbon, textAlign: 'center' }]}>Tutorial video coming soon</Text>
       </View>
       <Pressable
         onPress={() => onWatch(exercise)}

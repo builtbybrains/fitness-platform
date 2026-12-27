@@ -26,7 +26,7 @@ export function VideoPlayer({ videoId, title }: { videoId: string; title: string
         startInLoadingState
         renderLoading={() => (
           <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}>
-            <ActivityIndicator color={C.green} />
+            <ActivityIndicator color={C.text} />
           </View>
         )}
         style={{ flex: 1, backgroundColor: '#000' }}

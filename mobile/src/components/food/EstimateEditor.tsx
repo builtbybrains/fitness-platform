@@ -80,7 +80,7 @@ export function EstimateEditor({ value, onChange }: { value: EditableEstimate; o
     <View style={{ gap: 16 }}>
       <Field label="Name" value={value.label} onChangeText={(t) => set({ label: t })} maxLength={120} />
       <View style={{ gap: 8 }}>
-        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>Meal</Text>
+        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>Meal</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Which meal">
           {SLOTS.map((s) => (
             <Chip key={s} label={s} selected={value.slot === s} onPress={() => set({ slot: value.slot === s ? '' : s })} />
@@ -95,7 +95,7 @@ export function EstimateEditor({ value, onChange }: { value: EditableEstimate; o
       </View>
       {value.items.length ? (
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What&apos;s in it</Text>
+          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.carbon }}>What&apos;s in it</Text>
           {value.items.map((it, i) => (
             <View
               key={`${it.name}-${i}`}

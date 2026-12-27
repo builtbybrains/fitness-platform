@@ -67,7 +67,7 @@ export function PhotoSetPanel({ setId, source }: { setId: string; source: BodyPh
                 overflow: 'hidden',
                 backgroundColor: C.card,
                 borderWidth: 1,
-                borderColor: taken ? C.greenBorder : C.lineStrong,
+                borderColor: taken ? C.green : C.lineStrong,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}

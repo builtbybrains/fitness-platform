@@ -163,7 +163,7 @@ export default function FoodTab() {
             accessibilityLabel="Make me a meal from what I have"
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 14, backgroundColor: pressed ? C.raised : C.surface })}
           >
-            <Icon name="burger" size={22} color={C.stone} />
+            <Icon name="burger" size={22} color={C.carbon} />
             <View style={{ flex: 1 }}>
               <Text style={T.bodyStrong}>Make me a meal from what I have</Text>
               <Text style={T.small}>List what&apos;s in the kitchen, get a recipe that fits.</Text>
@@ -334,8 +334,8 @@ function SwapButton({ slot, onPress, indent }: { slot: string; onPress: () => vo
       accessibilityLabel={`Swap ${slot.toLowerCase()}`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44, marginLeft: indent, paddingHorizontal: 6, borderRadius: 22, backgroundColor: pressed ? C.raised : 'transparent' })}
     >
-      <Icon name="swap" size={18} color={C.stone} />
-      <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.stone }}>Swap</Text>
+      <Icon name="swap" size={18} color={C.carbon} />
+      <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.carbon }}>Swap</Text>
     </Pressable>
   );
 }

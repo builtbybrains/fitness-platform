@@ -24,7 +24,7 @@ import type { ProfileV2 } from '../../types';
 import { DAY_SHORT } from './labels';
 
 const CELL_FILL: Record<DayCell['state'], string> = {
-  done: C.greenTint,
+  done: C.green,
   missed: 'transparent',
   rest: C.surface,
   open: 'transparent',
@@ -59,7 +59,7 @@ export function TrainingCalendar({ rows }: { rows: DayCell[][] }) {
                     borderRadius: 6,
                     backgroundColor: done && current ? C.green : CELL_FILL[c.state],
                     borderWidth: c.state === 'missed' || c.state === 'open' || (done && !current) ? 1.5 : c.state === 'future' || c.state === 'none' ? 1 : 0,
-                    borderColor: c.state === 'open' || done ? C.greenBorder : c.state === 'missed' ? C.inputBorder : C.line,
+                    borderColor: c.state === 'open' || done ? C.green : c.state === 'missed' ? C.inputBorder : C.line,
                   }}
                 />
               );
@@ -69,7 +69,7 @@ export function TrainingCalendar({ rows }: { rows: DayCell[][] }) {
       })}
       <View style={{ flexDirection: 'row', columnGap: 16, rowGap: 8, flexWrap: 'wrap', paddingTop: 2 }}>
         <Legend swatch={{ backgroundColor: C.green }} label="Done this week" />
-        <Legend swatch={{ backgroundColor: C.greenTint, borderWidth: 1.5, borderColor: C.greenBorder }} label="Done before" />
+        <Legend swatch={{ backgroundColor: C.green, borderWidth: 1.5, borderColor: C.green }} label="Done before" />
         <Legend swatch={{ borderWidth: 1.5, borderColor: C.inputBorder }} label="Missed" />
         <Legend swatch={{ backgroundColor: C.surface }} label="Rest" />
       </View>
@@ -102,7 +102,7 @@ export function HBars({ rows, unit }: { rows: { label: string; value: number; de
             </Text>
           </View>
           <View style={{ height: 10, borderRadius: 5, backgroundColor: C.raised, overflow: 'hidden' }}>
-            <View style={{ height: 10, width: `${(r.value / max) * 100 * staggered(elapsed, i, 60)}%`, borderRadius: 5, backgroundColor: C.stone }} />
+            <View style={{ height: 10, width: `${(r.value / max) * 100 * staggered(elapsed, i, 60)}%`, borderRadius: 5, backgroundColor: C.carbon }} />
           </View>
         </View>
       ))}
@@ -137,7 +137,7 @@ export function TargetColumns({ days, target, height = 132, todayId }: { days: {
                   maxWidth: 28,
                   height: future ? 3 : Math.max(3, h),
                   borderRadius: 6,
-                  backgroundColor: future ? C.raised : near ? C.stone : '#5A5A5A',
+                  backgroundColor: future ? C.raised : near ? C.carbon : '#5A5A5A',
                 }}
               />
             </View>

@@ -16,9 +16,9 @@ export const REPORT_CATEGORIES: { id: ReportCategory; label: string }[] = [
 export const categoryLabel = (c: ReportCategory) => REPORT_CATEGORIES.find((x) => x.id === c)?.label ?? 'Other';
 
 const STATUS: Record<ReportStatus, { label: string; fg: string; bg: string; border: string }> = {
-  new: { label: 'Sent', fg: C.stone, bg: 'transparent', border: C.lineStrong },
+  new: { label: 'Sent', fg: C.carbon, bg: 'transparent', border: C.lineStrong },
   in_progress: { label: 'In progress', fg: C.warn, bg: 'rgba(255,197,61,0.10)', border: 'rgba(255,197,61,0.35)' },
-  fixed: { label: 'Fixed', fg: C.green, bg: C.greenTint, border: C.greenBorder },
+  fixed: { label: 'Fixed', fg: C.green, bg: C.green, border: C.green },
 };
 
 export function StatusPill({ status }: { status: ReportStatus }) {

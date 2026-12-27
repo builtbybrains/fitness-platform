@@ -136,7 +136,7 @@ export default function Questionnaire() {
         onSecondary={() => void signOut().then(() => router.replace('/(auth)/login'))}
         lead={<BuiltMark size={40} />}
       >
-        <Text style={[T.meta, { color: C.stone }]}>If you typed your date of birth by mistake, change it and carry on.</Text>
+        <Text style={[T.meta, { color: C.carbon }]}>If you typed your date of birth by mistake, change it and carry on.</Text>
       </QuestionShell>
     );
   }
@@ -296,7 +296,7 @@ function GuardianStep({ progress, progressLabel, back, onDone, nextStep }: StepP
       busy={busy}
       error={err}
     >
-      <Text style={[T.meta, { color: C.stone }]}>Hand your phone to your parent or guardian for this part.</Text>
+      <Text style={[T.meta, { color: C.carbon }]}>Hand your phone to your parent or guardian for this part.</Text>
       <Field label={GUARDIAN_NAME_LABEL} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" />
       <CheckRow checked={agree} onChange={setAgree} label={GUARDIAN_ACCEPT_LABEL} />
     </QuestionShell>
@@ -441,7 +441,7 @@ function WaiverStep({ progress, progressLabel, back, onDone }: StepProps) {
     >
       <View style={{ backgroundColor: C.card, borderRadius: R.card, padding: 20, gap: 14 }} accessibilityLabel="Waiver text">
         {WAIVER_PARAGRAPHS.map((p) => (
-          <Text key={p} style={[T.body, { color: C.stone }]}>
+          <Text key={p} style={[T.body, { color: C.carbon }]}>
             {p}
           </Text>
         ))}
@@ -522,7 +522,7 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
         onSecondary={profile?.onboarding_done_at ? onDone : undefined}
         lead={<BuiltMark size={40} />}
       >
-        <Text style={[T.meta, { color: C.stone }]}>Your answers are saved. The starter plan works right away, and you can build your AI plan later from Profile.</Text>
+        <Text style={[T.meta, { color: C.carbon }]}>Your answers are saved. The starter plan works right away, and you can build your AI plan later from Profile.</Text>
       </QuestionShell>
     );
   }
@@ -558,7 +558,7 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
           <Text style={T.small}>training days</Text>
         </View>
       </View>
-      <Text style={[T.meta, { color: C.stone }]}>Training on {daysText(days)}.</Text>
+      <Text style={[T.meta, { color: C.carbon }]}>Training on {daysText(days)}.</Text>
       {remind === 'on' ? <Notice tone="success">Reminders are on. Change them any time in Profile.</Notice> : null}
       {remind === 'off' ? <Notice>Notifications are off for BUILT. You can allow them in your phone settings.</Notice> : null}
     </QuestionShell>

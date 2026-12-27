@@ -69,7 +69,7 @@ export default function WeeklyCheckin() {
         returnKeyType="done"
         autoFocus
       />
-      <Text style={[T.meta, { color: C.stone }]}>Weight moves day to day with water and food. Your coach looks at the trend, not one number.</Text>
+      <Text style={[T.meta, { color: C.carbon }]}>Weight moves day to day with water and food. Your coach looks at the trend, not one number.</Text>
     </QuestionShell>
   );
 }

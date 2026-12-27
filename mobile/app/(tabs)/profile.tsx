@@ -73,8 +73,8 @@ function AccountCard() {
   const name = profile?.name?.trim();
   return (
     <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 16 }]}>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
-        {name ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.green }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={26} />}
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+        {name ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.text }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={26} />}
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={T.h3}>{name || 'Your profile'}</Text>
@@ -251,7 +251,7 @@ function DeleteData() {
           </View>
         }
       >
-        <Text style={[T.body, { color: C.stone }]}>
+        <Text style={[T.body, { color: C.carbon }]}>
           {cloud
             ? 'This permanently deletes your plan, logs, chats, what your coach remembers and your body photos. It cannot be undone.'
             : 'This permanently deletes your plan, logs, chats, what your coach remembers and your answers from this phone. It cannot be undone.'}
