@@ -142,7 +142,7 @@ export function birthDateOf(d: Pick<Draft, 'dobDay' | 'dobMonth' | 'dobYear'>): 
 }
 
 /** Day, month and year boxes; each full one hands the cursor to the next. */
-function BirthDateFields({ draft, set, compact }: { draft: Draft; set: (patch: Partial<Draft>) => void; compact?: boolean }) {
+function BirthDateFields({ draft, set, compact, submit }: Omit<QuestionCtx, 'profile'>) {
   const month = useRef<TextInput>(null);
   const year = useRef<TextInput>(null);
   return (
@@ -181,7 +181,32 @@ function BirthDateFields({ draft, set, compact }: { draft: Draft; set: (patch: P
         />
       </View>
       <View style={{ flex: 1.4 }}>
-        <Field ref={year} big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
+        <Field ref={year} big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" onSubmitEditing={submit} />
+      </View>
+    </View>
+  );
+}
+
+/** Height hands the cursor to weight at three digits: every height in cm has three. */
+function BodyFields({ draft, set, compact, submit }: Omit<QuestionCtx, 'profile'>) {
+  const weight = useRef<TextInput>(null);
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          big={!compact}
+          label="Height (cm)"
+          value={draft.height}
+          onChangeText={(height) => {
+            set({ height });
+            if (/^\d{3}$/.test(height) && height.length > draft.height.length) weight.current?.focus();
+          }}
+          keyboardType="decimal-pad"
+          placeholder="e.g. 175"
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Field ref={weight} big={!compact} label="Weight (kg)" value={draft.weight} onChangeText={(w) => set({ weight: w })} keyboardType="decimal-pad" placeholder="e.g. 74.5" onSubmitEditing={submit} />
       </View>
     </View>
   );
@@ -224,6 +249,8 @@ export type QuestionCtx = {
   profile: ProfileV2;
   /** Profile edit screens draw the title as a group label. */
   compact?: boolean;
+  /** Sign-up only: Enter in a one-line box moves on, like the button. */
+  submit?: () => void;
 };
 
 type PatchResult = { patch: ProfilePatchV2 } | { error: string };
@@ -255,7 +282,7 @@ export const QUESTIONS: Question[] = [
     title: 'What should we call you?',
     helper: 'Your first name is enough.',
     short: 'Name',
-    render: ({ draft, set, compact }) => (
+    render: ({ draft, set, compact, submit }) => (
       <Field big={!compact}
         label="First name"
         value={draft.name}
@@ -263,7 +290,8 @@ export const QUESTIONS: Question[] = [
         autoComplete="given-name"
         textContentType="givenName"
         autoCapitalize="words"
-        returnKeyType="done"
+        returnKeyType={submit ? 'next' : 'done'}
+        onSubmitEditing={submit}
         placeholder="e.g. Karim"
       />
     ),
@@ -275,7 +303,7 @@ export const QUESTIONS: Question[] = [
     title: 'Your phone number',
     helper: "Kept on file so BUILT can reach you. It isn't used to sign in.",
     short: 'Phone',
-    render: ({ draft, set, compact }) => (
+    render: ({ draft, set, compact, submit }) => (
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <View style={{ width: compact ? 96 : 116 }}>
           <Field big={!compact}
@@ -297,6 +325,7 @@ export const QUESTIONS: Question[] = [
             textContentType="telephoneNumber"
             accessibilityLabel="Phone number"
             placeholder="70 123 456"
+            onSubmitEditing={submit}
           />
         </View>
       </View>
@@ -314,7 +343,7 @@ export const QUESTIONS: Question[] = [
     title: 'When were you born?',
     helper: 'Your age sets safe limits for your training and calories.',
     short: 'Date of birth',
-    render: ({ draft, set, compact }) => <BirthDateFields draft={draft} set={set} compact={compact} />,
+    render: ({ draft, set, compact, submit }) => <BirthDateFields draft={draft} set={set} compact={compact} submit={submit} />,
     toPatch: (d) => {
       const r = birthDateOf(d);
       return 'error' in r ? fix(r.error) : ok({ birth_date: r.value });
@@ -335,16 +364,7 @@ export const QUESTIONS: Question[] = [
     title: 'Height and weight',
     helper: 'Your starting point. You can update your weight any time.',
     short: 'Height and weight',
-    render: ({ draft, set, compact }) => (
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field big={!compact} label="Height (cm)" value={draft.height} onChangeText={(height) => set({ height })} keyboardType="decimal-pad" placeholder="e.g. 175" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field big={!compact} label="Weight (kg)" value={draft.weight} onChangeText={(weight) => set({ weight })} keyboardType="decimal-pad" placeholder="e.g. 74.5" />
-        </View>
-      </View>
-    ),
+    render: ({ draft, set, compact, submit }) => <BodyFields draft={draft} set={set} compact={compact} submit={submit} />,
     toPatch: (d) => {
       const h = num(d.height);
       const w = num(d.weight);
@@ -611,7 +631,7 @@ export function questionById(id: QuestionId): Question {
 }
 
 /** The safe-pace check for the timeline question, live as the person types. */
-function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
+function TimelineQuestion({ draft, set, profile, submit }: QuestionCtx) {
   const weight = num(draft.weight) || profile.weight_kg;
   const target = draft.target.trim() ? num(draft.target) : null;
   const pace =
@@ -633,6 +653,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
         onChangeText={(t) => set({ target: t })}
         keyboardType="decimal-pad"
         placeholder={weight ? `You are ${weight} kg now` : 'e.g. 70'}
+        onSubmitEditing={submit}
       />
       {pace && !pace.safe && pace.message ? (
         <Caution

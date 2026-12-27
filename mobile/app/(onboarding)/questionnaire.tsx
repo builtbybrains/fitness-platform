@@ -39,6 +39,7 @@ import { FocusStatusBar } from '../../src/components/TopField';
 import { QuestionShell } from '../../src/components/onboarding/QuestionShell';
 import { CheckRow } from '../../src/components/onboarding/Controls';
 import { birthDateOf, draftFromProfile, QUESTIONS, type Draft, type QuestionId } from '../../src/components/onboarding/questions';
+import { advanceAfter } from '../../src/lib/autoAdvance';
 import { daysText } from '../../src/components/onboarding/options';
 import { PhotoSetPanel } from '../../src/components/profile/PhotoSetPanel';
 import { seedPhotoSet, usePhotoSet } from '../../src/components/profile/photoSetStore';
@@ -103,12 +104,23 @@ export default function Questionnaire() {
   const screen = index != null ? screens[Math.min(index, screens.length - 1)] : null;
   const questionCount = screens.length - 1; // the finish screen isn't a question
 
+  // A finished answer opens the next question by itself (lib/autoAdvance).
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saving = useRef(false);
+  const submitRef = useRef<() => void>(() => {});
+  const stopTimer = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => stopTimer, [stopTimer]);
+
   const go = useCallback(
     (to: number) => {
+      stopTimer();
       setErr(null);
       setIndex(Math.max(0, Math.min(screens.length - 1, to)));
     },
-    [screens.length],
+    [screens.length, stopTimer],
   );
   const goTo = useCallback((id: ScreenId) => go(screens.findIndex((s) => s.id === id)), [go, screens]);
 
@@ -148,7 +160,7 @@ export default function Questionnaire() {
   // ─── one question ───
   const q = QUESTIONS.find((x) => x.id === screen.id);
   if (q) {
-    const submit = async () => {
+    const save = async () => {
       const r = q.toPatch(draft, profile);
       if ('error' in r) {
         setErr(r.error);
@@ -183,6 +195,24 @@ export default function Questionnaire() {
       }
       go(index + 1);
     };
+    // Enter, the button and a finished answer can land together: one save only.
+    const submit = async () => {
+      stopTimer();
+      if (saving.current) return;
+      saving.current = true;
+      try {
+        await save();
+      } finally {
+        saving.current = false;
+      }
+    };
+    submitRef.current = () => void submit();
+    const answer = (patch: Partial<Draft>) => {
+      stopTimer();
+      set(patch);
+      const wait = advanceAfter(q.id, patch, { ...draft, ...patch });
+      if (wait != null) timer.current = setTimeout(() => submitRef.current(), wait);
+    };
     return (
       <QuestionShell
         title={q.title}
@@ -195,7 +225,8 @@ export default function Questionnaire() {
         busy={busy}
         error={err}
       >
-        {q.render({ draft, set, profile })}
+        {/* The answer being saved can't change under the save. */}
+        <View key={q.id} style={{ pointerEvents: busy ? 'none' : 'auto' }}>{q.render({ draft, set: answer, profile, submit })}</View>
       </QuestionShell>
     );
   }
