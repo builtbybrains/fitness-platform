@@ -4,12 +4,13 @@
    The questionnaire shows them one per screen; Profile's edit screens show
    a group of them together. */
 
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Text, TextInput, View } from 'react-native';
 
 import { C, T } from '../../design';
 import { Field } from '../Field';
 import { Button } from '../Button';
+import { dobBoxFull } from '../../lib/dobBox';
 import { normalizePhone, paceFor } from '../../api/profile';
 import type {
   ActivityLevel,
@@ -140,6 +141,52 @@ export function birthDateOf(d: Pick<Draft, 'dobDay' | 'dobMonth' | 'dobYear'>): 
   return { value: `${year}-${pad(month)}-${pad(day)}` };
 }
 
+/** Day, month and year boxes; each full one hands the cursor to the next. */
+function BirthDateFields({ draft, set, compact }: { draft: Draft; set: (patch: Partial<Draft>) => void; compact?: boolean }) {
+  const month = useRef<TextInput>(null);
+  const year = useRef<TextInput>(null);
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          big={!compact}
+          label="Day"
+          value={draft.dobDay}
+          onChangeText={(text) => {
+            const dobDay = text.replace(/\D/g, '');
+            set({ dobDay });
+            if (dobBoxFull(draft.dobDay, dobDay, 3)) month.current?.focus();
+          }}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder="DD"
+          accessibilityLabel="Day of birth"
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Field
+          ref={month}
+          big={!compact}
+          label="Month"
+          value={draft.dobMonth}
+          onChangeText={(text) => {
+            const dobMonth = text.replace(/\D/g, '');
+            set({ dobMonth });
+            if (dobBoxFull(draft.dobMonth, dobMonth, 1)) year.current?.focus();
+          }}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder="MM"
+          accessibilityLabel="Month of birth"
+        />
+      </View>
+      <View style={{ flex: 1.4 }}>
+        <Field ref={year} big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
+      </View>
+    </View>
+  );
+}
+
 /** The E.164 phone from the two phone fields ('' when empty, null when invalid). */
 export function phoneOf(d: Pick<Draft, 'phoneCode' | 'phoneLocal'>): string | null {
   const local = d.phoneLocal.trim();
@@ -267,19 +314,7 @@ export const QUESTIONS: Question[] = [
     title: 'When were you born?',
     helper: 'Your age sets safe limits for your training and calories.',
     short: 'Date of birth',
-    render: ({ draft, set, compact }) => (
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field big={!compact} label="Day" value={draft.dobDay} onChangeText={(dobDay) => set({ dobDay: dobDay.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="DD" accessibilityLabel="Day of birth" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field big={!compact} label="Month" value={draft.dobMonth} onChangeText={(dobMonth) => set({ dobMonth: dobMonth.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="MM" accessibilityLabel="Month of birth" />
-        </View>
-        <View style={{ flex: 1.4 }}>
-          <Field big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
-        </View>
-      </View>
-    ),
+    render: ({ draft, set, compact }) => <BirthDateFields draft={draft} set={set} compact={compact} />,
     toPatch: (d) => {
       const r = birthDateOf(d);
       return 'error' in r ? fix(r.error) : ok({ birth_date: r.value });

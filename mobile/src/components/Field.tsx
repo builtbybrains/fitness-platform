@@ -7,7 +7,7 @@ import { Platform, Text, TextInput, TextInputProps, View } from 'react-native';
 
 import { C, FONT, R } from '../design';
 
-type Props = TextInputProps & { label?: string; hint?: string; error?: boolean; big?: boolean };
+type Props = TextInputProps & { ref?: React.Ref<TextInput>; label?: string; hint?: string; error?: boolean; big?: boolean };
 
 export function Field({ label, hint, error, big, style, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
