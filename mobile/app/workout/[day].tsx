@@ -1,35 +1,38 @@
 /* Workout: set-by-set logging with a rest timer. The route param `day` is
    the calendar day id (yyyy-mm-dd) in the current week, so a workout moved
    to another day opens on that day; state lives in the shared plan store.
-   Swapped exercises say what they replace, every exercise shows its coaching
-   note, and any exercise can be replaced from here. The header maps the
-   muscles the session works (a smaller map and a one-line key on phones
-   under 700px tall, so the first sets sit above the Complete bar). Each
-   exercise carries its tutorial: a 16:9 frame on top of the open card, a
-   small chip beside the name on the others. Ticking the last set completes
-   the workout and triggers the celebration. */
+   The field on top is green while there are sets to do and black when they
+   are done, with one block per set. Under it the open exercise is a White
+   panel, edge to edge: its tutorial, its coaching note and its sets, the
+   next one in green. The others are plain rows. The muscles the session
+   works come last. The rest timer sits on the pinned bar, always in sight.
+   Any exercise can be replaced from here; swapped ones say what they
+   replace. Ticking the last set completes the workout and celebrates. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { C, card as cardStyle, FONT, screen, T } from '../../src/design';
+import { C, D, FONT, R, screen, T } from '../../src/design';
 import { exerciseLabel, restFor } from '../../src/planData';
 import { usePlan } from '../../src/planStore';
 import { useRestTimer } from '../../src/useRestTimer';
 import { useCelebration } from '../../src/celebration';
+import { type Tone, TONE } from '../../src/components/Block';
 import { Button } from '../../src/components/Button';
-import { ProgressBar } from '../../src/components/Bits';
+import { Column, TopField } from '../../src/components/TopField';
+import { FieldScroll, FitTitle } from '../../src/components/today/FieldScroll';
 import { Icon } from '../../src/components/Icon';
 import { ReplaceExerciseSheet } from '../../src/components/training/ReplaceExerciseSheet';
 import { SetTile } from '../../src/components/training/Controls';
-import { PlateStack } from '../../src/components/training/PlateStack';
+import { BottomBar } from '../../src/components/training/BottomBar';
 import { MuscleLegend, MuscleMap } from '../../src/components/training/MuscleMap';
 import { muscleNames, musclesForExercises } from '../../src/lib/muscles';
-import { BackHeader } from '../../src/components/training/BackHeader';
+import { goBack } from '../../src/components/training/BackHeader';
 import { useExerciseVideo } from '../../src/components/training/ExerciseVideo';
-import { COMPACT_W, ExerciseTutorial } from '../../src/components/training/ExerciseTutorial';
+import { ExerciseTutorial } from '../../src/components/training/ExerciseTutorial';
+import { plural } from '../../src/components/training/labels';
 import type { PlanWorkoutV2 } from '../../src/types';
 
 function mmss(sec: number): string {
@@ -40,13 +43,50 @@ function mmss(sec: number): string {
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <SafeAreaView style={screen} edges={['top', 'bottom']}>
-      <View style={{ padding: 20, paddingTop: 8, gap: 24, flex: 1, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-        <BackHeader title={title} subtitle={body} fallback="/(tabs)/plan" />
-        <Button label="Back to your plan" variant="secondary" icon="dumbbell" onPress={() => router.replace('/(tabs)/plan')} style={{ alignSelf: 'flex-start' }} />
-      </View>
-    </SafeAreaView>
+    <FieldScroll tone="white">
+      <TopField tone="white" onBack={() => goBack('/(tabs)/plan')} style={{ gap: 12 }}>
+        <FitTitle text={title} color={C.text} />
+        <Text style={T.body}>{body}</Text>
+        <Button label="Back to your plan" onPress={() => router.replace('/(tabs)/plan')} style={{ marginTop: 12 }} />
+      </TopField>
+    </FieldScroll>
   );
+}
+
+/** One block per set, grouped by exercise: black (or green on Black) once
+    done, white still to do, the next one framed. */
+function SetBlocks({ sets, done, next, tone }: { sets: number[]; done: number[][]; next: number; tone: Tone }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }} importantForAccessibility="no-hide-descendants" aria-hidden>
+      {sets.map((n, i) => (
+        <View key={i} style={{ flex: n, flexDirection: 'row', gap: 2 }}>
+          {Array.from({ length: n }, (_, s) => {
+            const on = (done[i] ?? []).includes(s);
+            const isNext = !on && i === next && s === firstOpen(n, done[i]);
+            return (
+              <View
+                key={s}
+                style={{
+                  flex: 1,
+                  height: 28,
+                  borderRadius: 3,
+                  backgroundColor: on ? (tone === 'black' ? C.green : C.text) : tone === 'black' ? D.raised : isNext ? C.green : C.card,
+                  borderWidth: isNext ? 3 : 0,
+                  borderColor: TONE[tone].ink,
+                }}
+              />
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The first set not ticked yet, or -1. */
+function firstOpen(sets: number, done: readonly number[] | undefined): number {
+  for (let s = 0; s < sets; s++) if (!(done ?? []).includes(s)) return s;
+  return -1;
 }
 
 export default function WorkoutScreen() {
@@ -55,20 +95,27 @@ export default function WorkoutScreen() {
   const { days, toggleSet, setWorkoutDone, optionsFor, replaceExercise } = usePlan();
   const [replaceIdx, setReplaceIdx] = useState<number | null>(null);
   const [swapNote, setSwapNote] = useState<string | null>(null);
+  // Finishing early ticks the sets that are left, so it asks first.
+  const [asking, setAsking] = useState(false);
   const day = days.find((d) => d.id === dayId);
   const inset = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  const short = height < 700;
   const celebration = useCelebration();
   const video = useExerciseVideo();
 
   const timer = useRestTimer();
-  const [expanded, setExpanded] = useState<number | null>(0);
+  // Opens on the first exercise with sets left.
+  const current = () => {
+    if (day?.session.kind !== 'workout') return 0;
+    const i = day.session.exercises.findIndex((e, k) => firstOpen(e.sets, day.done.exercises[k]) >= 0);
+    return Math.max(0, i);
+  };
+  const [expanded, setExpanded] = useState<number | null>(current);
   const celebratedRef = useRef(false);
   const userTouchedRef = useRef(false);
 
   useEffect(() => {
-    setExpanded(0);
+    setExpanded(current());
+    setAsking(false);
     timer.stop();
     celebratedRef.current = false;
     userTouchedRef.current = false;
@@ -118,6 +165,7 @@ export default function WorkoutScreen() {
 
   function completeWorkout() {
     timer.stop();
+    setAsking(false);
     if (day?.done.workout) return;
     celebratedRef.current = true;
     void setWorkoutDone(dayId, true);
@@ -131,174 +179,171 @@ export default function WorkoutScreen() {
     userTouchedRef.current = false;
   }
 
+  const finished = allSetsDone || !!day.done.workout;
+  const tone: Tone = finished ? 'black' : 'green';
+  const { ink } = TONE[tone];
+  const next = w.exercises.findIndex((e, i) => firstOpen(e.sets, day.done.exercises[i]) >= 0);
+
   return (
-    <View style={[screen, { paddingTop: inset.top }]}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: short ? 16 : 20, paddingBottom: 132, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-        <BackHeader title={w.focus} subtitle={`${w.minutes} min · ${w.exercises.length} exercises · ${progress.total} sets`} fallback="/(tabs)/plan" />
-
-        {muscles.primary.length || muscles.secondary.length ? (
-          <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: short ? 16 : 20, padding: short ? 12 : 16 }]}>
-            <MuscleMap primary={muscles.primary} secondary={muscles.secondary} size={short ? 'small' : 'large'} />
-            <View style={{ flex: 1 }}>
-              <MuscleLegend primary={muscleNames(muscles.primary)} secondary={muscleNames(muscles.secondary)} compact={short} />
-            </View>
-          </View>
-        ) : null}
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <PlateStack done={progress.done} total={progress.total} complete={allSetsDone || !!day.done.workout} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <ProgressBar value={progress.total ? progress.done / progress.total : 0} height={8} />
-            <Text style={T.small} accessibilityLiveRegion="polite">
-              {progress.done} of {progress.total} sets done
+    <View style={screen}>
+      <FieldScroll tone={tone} paddingBottom={(timer.running ? 172 : 88) + inset.bottom}>
+        <TopField
+          tone={tone}
+          onBack={() => goBack('/(tabs)/plan')}
+          right={
+            <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: ink }}>
+              {w.minutes} min, {plural(w.exercises.length, 'exercise')}
             </Text>
-          </View>
-        </View>
-
-        {timer.running ? (
-          <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderWidth: 1, borderColor: C.greenBorder }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={T.small}>Rest</Text>
-              <Text
-                style={{ fontFamily: FONT.displaySemi, fontSize: 36, lineHeight: 42, color: C.green, fontVariant: ['tabular-nums'] }}
-                accessibilityLabel={`Rest, ${timer.remaining ?? 0} seconds left`}
-              >
-                {mmss(timer.remaining ?? 0)}
+          }
+        >
+          <View style={{ gap: 20, paddingTop: 8 }}>
+            <FitTitle text={w.focus} color={ink} />
+            <View style={{ gap: 10 }}>
+              <SetBlocks sets={w.exercises.map((e) => e.sets)} done={day.done.exercises} next={next} tone={tone} />
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: ink }} accessibilityLiveRegion="polite">
+                {progress.done} of {progress.total} sets done
               </Text>
             </View>
-            <Button compact variant="secondary" label="+30s" onPress={() => timer.add(30)} accessibilityLabel="Add 30 seconds of rest" />
-            <Button compact variant="secondary" label="Skip" onPress={timer.stop} accessibilityLabel="Skip rest" />
           </View>
-        ) : null}
+        </TopField>
 
         {w.exercises.map((ex, i) => {
           const open = expanded === i;
           const setDone = day.done.exercises[i] ?? [];
           const all = setDone.length >= ex.sets;
+          const nextSet = firstOpen(ex.sets, setDone);
           return (
-            <View key={`${ex.name}-${i}`} style={[cardStyle, { gap: 14, padding: 16 }]}>
-              {open ? <ExerciseTutorial exercise={ex} onWatch={video.watch} /> : null}
-
-              {/* The name toggles the card. On its right, one fixed 64px
-                  column: the tutorial chip, and under it the set count and
-                  chevron (they toggle too). Side by side they left the name
-                  about 100px at 360 wide; stacked it gets 164. The chip is a
-                  sibling, never a button inside a button. When the card opens
-                  its video moves up into the big frame and the column keeps
-                  its size, so the row never reflows. */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
-                <Pressable
-                  onPress={() => setExpanded(open ? null : i)}
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: open }}
-                  aria-expanded={open}
-                  accessibilityLabel={`${ex.name}, ${exerciseLabel(ex)}, ${setDone.length} of ${ex.sets} sets done`}
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}
-                >
-                  <View
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 18,
-                      backgroundColor: all ? C.greenTint : C.raised,
-                      borderWidth: all ? 2 : 0,
-                      borderColor: C.green,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {all ? (
-                      <Icon name="check" size={20} color={C.green} strokeWidth={2.6} />
-                    ) : (
-                      <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>{i + 1}</Text>
-                    )}
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[T.h3, { color: all ? C.muted : C.text }]}>{ex.name}</Text>
-                    <Text style={T.small}>
-                      {exerciseLabel(ex)} · rest {restFor(ex)}s
-                    </Text>
-                  </View>
-                </Pressable>
-                <View style={{ width: COMPACT_W, alignItems: 'center' }}>
-                  {open ? <View style={{ height: 44 }} /> : <ExerciseTutorial variant="compact" exercise={ex} onWatch={video.watch} />}
+            <View key={`${ex.name}-${i}`} style={{ backgroundColor: open ? C.card : C.bg }}>
+              <Column style={open ? { paddingTop: 8, paddingBottom: 24, gap: 16 } : { borderTopWidth: 0 }}>
+                {/* The name opens and folds the exercise; the tutorial chip
+                    is its sibling, never a button inside a button. */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, borderTopWidth: !open && i > 0 && expanded !== i - 1 ? 1 : 0, borderTopColor: C.lineStrong }}>
                   <Pressable
                     onPress={() => setExpanded(open ? null : i)}
-                    accessible={false}
-                    importantForAccessibility="no-hide-descendants"
-                    accessibilityElementsHidden
-                    style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 24 }}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: open }}
+                    aria-expanded={open}
+                    accessibilityLabel={`${ex.name}, ${exerciseLabel(ex)}, ${setDone.length} of ${ex.sets} sets done`}
+                    style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
                   >
-                    <Text style={[T.small, { color: all ? C.green : C.muted }]}>
+                    {all ? (
+                      <View style={{ width: 28, height: 28, borderRadius: R.input, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center' }}>
+                        <Icon name="check" size={18} color={D.green} strokeWidth={2.8} />
+                      </View>
+                    ) : (
+                      <Text style={{ width: 28, fontFamily: FONT.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.6, color: C.text }}>{i + 1}</Text>
+                    )}
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={open ? T.h2 : [T.h3, all ? { color: C.muted } : null]}>{ex.name}</Text>
+                      <Text style={T.meta}>
+                        {exerciseLabel(ex)}, rest {restFor(ex)}s
+                      </Text>
+                    </View>
+                    <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: all ? C.muted : C.text, fontVariant: ['tabular-nums'] }}>
                       {setDone.length}/{ex.sets}
                     </Text>
-                    <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
-                      <Icon name="chevronRight" size={16} color={C.muted} />
-                    </View>
                   </Pressable>
+                  {open ? null : <ExerciseTutorial variant="compact" exercise={ex} onWatch={video.watch} />}
                 </View>
-              </View>
 
-              {ex.replaced_from ? <Text style={[T.small, { color: C.stone }]}>Replaces {ex.replaced_from}</Text> : null}
-              {ex.note ? <Text style={T.small}>{ex.note}</Text> : null}
-
-              {open ? (
-                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                  {Array.from({ length: ex.sets }, (_, s) => {
-                    const on = setDone.includes(s);
-                    const load =
-                      ex.kg != null ? `${ex.kg} kg` : ex.unit === 's' ? `${ex.reps}s` : ex.unit === 'm' ? `${ex.reps}m` : `${ex.reps} reps`;
-                    return (
-                      <SetTile
-                        key={s}
-                        index={s}
-                        load={load}
-                        on={on}
-                        onToggle={() => {
-                          userTouchedRef.current = true;
-                          void toggleSet(dayId, i, s);
-                          if (!on) timer.start(restFor(ex));
-                        }}
-                      />
-                    );
-                  })}
-                </View>
-              ) : null}
-              {open && setDone.length === 0 ? (
-                <Button compact variant="secondary" icon="swap" label="Replace this exercise" onPress={() => setReplaceIdx(i)} accessibilityLabel={`Replace ${ex.name}`} />
-              ) : null}
+                {open ? (
+                  <>
+                    <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                      {Array.from({ length: ex.sets }, (_, s) => {
+                        const on = setDone.includes(s);
+                        const load = ex.kg != null ? `${ex.kg} kg` : ex.unit === 's' ? `${ex.reps}s` : ex.unit === 'm' ? `${ex.reps}m` : `${ex.reps} reps`;
+                        return (
+                          <SetTile
+                            key={s}
+                            index={s}
+                            load={load}
+                            on={on}
+                            next={i === next && s === nextSet}
+                            onToggle={() => {
+                              userTouchedRef.current = true;
+                              void toggleSet(dayId, i, s);
+                              if (!on) timer.start(restFor(ex));
+                            }}
+                          />
+                        );
+                      })}
+                    </View>
+                    {ex.replaced_from ? <Text style={T.meta}>Replaces {ex.replaced_from}</Text> : null}
+                    {ex.note ? <Text style={T.body}>{ex.note}</Text> : null}
+                    <ExerciseTutorial exercise={ex} onWatch={video.watch} />
+                    {setDone.length === 0 ? (
+                      <Button compact variant="secondary" icon="swap" label="Replace this exercise" onPress={() => setReplaceIdx(i)} accessibilityLabel={`Replace ${ex.name}`} />
+                    ) : null}
+                  </>
+                ) : null}
+              </Column>
             </View>
           );
         })}
 
-        {swapNote ? <Text style={[T.small, { color: C.stone }]} accessibilityLiveRegion="polite">{swapNote}</Text> : null}
-      </ScrollView>
+        <Column style={{ gap: 20, paddingVertical: 28 }}>
+          {swapNote ? (
+            <Text style={T.bodyStrong} accessibilityLiveRegion="polite">
+              {swapNote}
+            </Text>
+          ) : null}
+          {muscles.primary.length || muscles.secondary.length ? (
+            <View style={{ gap: 20 }}>
+              <Text style={T.h2} accessibilityRole="header">
+                What it works
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 28 }}>
+                <MuscleMap primary={muscles.primary} secondary={muscles.secondary} size="large" />
+                <View style={{ flex: 1 }}>
+                  <MuscleLegend primary={muscleNames(muscles.primary)} secondary={muscleNames(muscles.secondary)} />
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </Column>
+      </FieldScroll>
 
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          paddingHorizontal: 20,
-          paddingTop: 12,
-          paddingBottom: 12 + inset.bottom,
-          backgroundColor: C.bg,
-          borderTopWidth: 1,
-          borderTopColor: C.line,
-        }}
+      <BottomBar
+        above={
+          asking && !allSetsDone ? (
+            <Column style={{ paddingTop: 16 }}>
+              <Text accessibilityLiveRegion="polite" style={T.bodyStrong}>
+                {progress.done} of {progress.total} sets ticked. Finishing now ticks the rest too.
+              </Text>
+            </Column>
+          ) : timer.running ? (
+            <View style={{ backgroundColor: D.bg }}>
+              <Column style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 }}>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+                  <Text
+                    style={{ fontFamily: FONT.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.6, color: D.green, fontVariant: ['tabular-nums'] }}
+                    accessibilityLabel={`Rest, ${timer.remaining ?? 0} seconds left`}
+                  >
+                    {mmss(timer.remaining ?? 0)}
+                  </Text>
+                  <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: D.text }}>Rest</Text>
+                </View>
+                <Button compact onBlack variant="secondary" label="+30s" onPress={() => timer.add(30)} accessibilityLabel="Add 30 seconds of rest" />
+                <Button compact onBlack variant="secondary" label="Skip" onPress={timer.stop} accessibilityLabel="Skip rest" />
+              </Column>
+            </View>
+          ) : null
+        }
       >
-        <View style={{ maxWidth: 600, width: '100%', alignSelf: 'center', flexDirection: 'row', gap: 12 }}>
-          {allSetsDone ? (
-            <>
-              <Button variant="secondary" label="Clear all sets" onPress={clearAll} style={{ flex: 1 }} />
-              <Button label="Done" icon="check" onPress={leave} style={{ flex: 1 }} accessibilityLabel="Done, back to your plan" />
-            </>
-          ) : (
-            <Button label="Complete workout" icon="check" onPress={completeWorkout} style={{ flex: 1 }} />
-          )}
-        </View>
-      </View>
+        {allSetsDone ? (
+          <>
+            <Button variant="secondary" label="Clear sets" onPress={clearAll} style={{ flex: 1, paddingHorizontal: 12 }} accessibilityLabel="Clear all sets" />
+            <Button label="Done" icon="check" onPress={leave} style={{ flex: 1 }} accessibilityLabel="Done, back to your plan" />
+          </>
+        ) : asking ? (
+          <>
+            <Button variant="secondary" label="Keep going" onPress={() => setAsking(false)} style={{ flex: 1, paddingHorizontal: 12 }} />
+            <Button label="Finish" icon="check" onPress={completeWorkout} style={{ flex: 1 }} accessibilityLabel="Finish and tick every set" />
+          </>
+        ) : (
+          <Button variant="secondary" label="Complete workout" onPress={() => setAsking(true)} style={{ flex: 1 }} />
+        )}
+      </BottomBar>
 
       <ReplaceExerciseSheet
         visible={replaceIdx != null}

@@ -13,8 +13,11 @@
    the top (or "Load earlier") brings the 50 before, without moving what is
    on screen.
 
-   Under the header, "Your coach sees" shows today's context; on an empty
-   chat the starter questions come from it too. A new reply types itself
+   The header is a Black field that names what the coach knows about today.
+   On an empty chat the field fills the room: one very large opening line,
+   and the starter questions (from the same context) stacked above the
+   composer, in reach of a thumb. Once there are messages the field closes
+   to its header and the conversation lies on Stone. A new reply types itself
    out (tap to finish), and its follow-up questions sit under it as chips.
    Long press a message to copy it, regenerate the latest reply, or edit
    and resend your latest message.
@@ -25,19 +28,19 @@
    message, on this screen only (it isn't saved to the history). */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { C, FONT, screen, T } from '../../src/design';
+import { C, D, screen, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { usePlan } from '../../src/planStore';
 import { isCloudUser } from '../../src/lib/cloud';
 import { haptic } from '../../src/lib/haptics';
 import { sendCoachMessage } from '../../src/api/coach';
 import { asApiError } from '../../src/api/errors';
-import { Button, IconButton, LinkButton } from '../../src/components/Button';
-import { ScreenHeader } from '../../src/components/Bits';
+import { IconButton, LinkButton } from '../../src/components/Button';
+import { BuiltMark } from '../../src/components/BuiltLogo';
+import { Column, TopField } from '../../src/components/TopField';
 import { coachContextChips, pickStarters } from '../../src/lib/coachStarters';
 import { newThreadId, previewOf, titleFromMessage, upsertThread, mergeThreads, type CoachThread } from '../../src/lib/coachThreads';
 import {
@@ -56,7 +59,7 @@ import {
   type Page,
   type StoredMsg,
 } from '../../src/lib/coachHistory';
-import { AskChips } from '../../src/components/coach/Chips';
+import { AskChips, Starters } from '../../src/components/coach/Chips';
 import { ChatsSheet } from '../../src/components/coach/ChatsSheet';
 import { Composer } from '../../src/components/coach/Composer';
 import { ContextSheet, ContextStrip } from '../../src/components/coach/ContextStrip';
@@ -111,8 +114,6 @@ export default function CoachTab() {
   const online = isCloudUser(userId) && !!session;
   const about = String(useLocalSearchParams<{ about?: string }>().about ?? '').trim().slice(0, 400);
   const coachDay = useCoachDay();
-  // Under 400px the title keeps its line: New chat becomes a round plus.
-  const narrow = useWindowDimensions().width < 400;
 
   const [threadId, setThreadId] = useState<string | null>(null);
   const [threads, setThreads] = useState<CoachThread[]>([]);
@@ -322,7 +323,7 @@ export default function CoachTab() {
         role: 'coach',
         body: rulesReply(text),
         createdAt: '',
-        note: err.code === 'needs_account' ? 'A quick tip from this device. Your AI coach comes with a free account.' : `${err.message} Here's a quick tip for now.`,
+        note: err.code === 'needs_account' ? 'A quick tip from this device. Your AI coach comes with an account.' : `${err.message} Here's a quick tip for now.`,
       };
     }
     msg.createdAt = stamp(messagesRef.current.filter((m) => !m.ephemeral).pop()?.createdAt);
@@ -436,47 +437,64 @@ export default function CoachTab() {
   const showDots = busyFor !== null && busyFor === threadId;
   const followUps = lastReal?.role === 'coach' && !lastReal.reveal && !busy && !input.trim() ? (lastReal.suggestions ?? []) : [];
 
+  const empty = !historyLoading && messages.length === 0;
+  const openPhoto = () => router.push('/food/log?mode=photo');
+
   return (
-    <SafeAreaView style={screen} edges={['top']}>
+    <View style={[screen, empty ? { backgroundColor: D.bg } : null]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 4, gap: 4, maxWidth: 680, width: '100%', alignSelf: 'center' }}>
-          <ScreenHeader
-            title="AI Coach"
-            right={
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <CoachIconButton
-                  icon="chats"
-                  onPress={() => {
-                    haptic.select();
-                    setChatsOpen(true);
-                    void loadThreads();
-                  }}
-                  accessibilityLabel="Your chats"
-                  accessibilityHint="Opens every conversation with your coach"
-                />
-                {narrow ? (
-                  <IconButton icon="plus" onPress={startNewChat} accessibilityLabel="Start a new chat" />
-                ) : (
-                  <Button compact variant="secondary" icon="plus" label="New chat" onPress={startNewChat} accessibilityLabel="Start a new chat" />
-                )}
-              </View>
-            }
-          />
+        <TopField tone="black" style={{ paddingTop: 10, paddingBottom: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}>
+            <BuiltMark size={24} />
+            <Text accessibilityRole="header" style={[T.h2, { color: D.text, flex: 1, marginLeft: 4 }]}>
+              Coach
+            </Text>
+            <CoachIconButton
+              icon="chats"
+              onBlack
+              onPress={() => {
+                haptic.select();
+                setChatsOpen(true);
+                void loadThreads();
+              }}
+              accessibilityLabel="Your chats"
+              accessibilityHint="Opens every conversation with your coach"
+            />
+            <IconButton icon="plus" onBlack onPress={startNewChat} accessibilityLabel="Start a new chat" />
+          </View>
           {online ? (
             <ContextStrip chips={chips} onOpen={() => setContextOpen(true)} />
           ) : (
-            <Text style={[T.meta, { minHeight: 44, textAlignVertical: 'center', paddingTop: 12 }]}>Quick tips on this device. Sign up free for your AI coach.</Text>
+            <Text style={[T.meta, { color: D.muted, paddingTop: 6 }]}>Quick tips only. Create an account for your AI coach.</Text>
           )}
-        </View>
+        </TopField>
 
+        {empty ? (
+          <ScrollView key="empty" keyboardShouldPersistTaps="handled" style={{ backgroundColor: D.bg }} contentContainerStyle={{ flexGrow: 1 }}>
+            <Column style={{ flexGrow: 1, justifyContent: 'space-between', paddingTop: 28, paddingBottom: 16, gap: 32 }}>
+              <View style={{ gap: 16 }}>
+                <Text accessibilityRole="header" style={[T.hero, { fontSize: 56, lineHeight: 56, letterSpacing: -2.2, color: D.text }]}>
+                  {missing ? "Let's pick it up here." : 'What do you need today?'}
+                </Text>
+                <Text style={[T.body, { color: D.muted, maxWidth: 460 }]}>
+                  {missing
+                    ? "This chat's messages aren't on this device. Ask anything and we'll carry on."
+                    : "Ask about training, food or recovery. Tell me about injuries or your schedule and I'll remember."}
+                </Text>
+              </View>
+              <Starters items={starters} onPick={(s) => void send(s)} onPhoto={openPhoto} disabled={busy || remaining === 0} />
+            </Column>
+          </ScrollView>
+        ) : (
         <ScrollView
+          key="thread"
           ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           onScroll={onScroll}
           scrollEventThrottle={64}
           onContentSizeChange={onContentSizeChange}
           maintainVisibleContentPosition={WEB ? undefined : { minIndexForVisible: 0 }}
-          contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 20, gap: 16, maxWidth: 632, width: '100%', alignSelf: 'center' }}
         >
           {hasOlder ? (
             <View style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
@@ -495,24 +513,8 @@ export default function CoachTab() {
 
           {historyLoading && messages.length === 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }} accessibilityLiveRegion="polite">
-              <ActivityIndicator size="small" color={C.green} />
+              <ActivityIndicator size="small" color={C.text} />
               <Text style={T.meta}>Loading your conversation</Text>
-            </View>
-          ) : messages.length === 0 ? (
-            <View style={{ gap: 12 }}>
-              <CoachBubble>
-                <Text style={[T.body, { color: C.stone }]}>
-                  {missing
-                    ? "This chat's messages aren't on this device. Ask anything and we'll pick it up from here."
-                    : "I'm your BUILT coach. Ask about training, food or recovery and I'll give you the next step. Tell me about injuries or your schedule and I'll remember."}
-                </Text>
-              </CoachBubble>
-              <AskChips items={starters} onPick={(s) => void send(s)} label="Questions to start with" disabled={busy || remaining === 0} />
-              <View style={{ paddingLeft: 46 }}>
-                <LinkButton align="flex-start" onPress={() => router.push('/food/log?mode=photo')} accessibilityLabel="Log a meal from a photo in Food">
-                  <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.muted }}>Logging a meal? Snap it in Food</Text>
-                </LinkButton>
-              </View>
             </View>
           ) : null}
 
@@ -543,10 +545,11 @@ export default function CoachTab() {
             </BubbleIn>
           ) : null}
         </ScrollView>
+        )}
 
         <View style={{ position: 'relative' }}>
           <Toast text={toast} onDone={() => setToast(null)} />
-          <Composer value={input} onChange={setInput} onSend={() => void send()} onPhoto={() => router.push('/food/log?mode=photo')} busy={busy} remaining={remaining} />
+          <Composer value={input} onChange={setInput} onSend={() => void send()} onPhoto={openPhoto} busy={busy} remaining={remaining} />
         </View>
       </KeyboardAvoidingView>
 
@@ -563,6 +566,6 @@ export default function CoachTab() {
       />
       <ContextSheet visible={contextOpen} onClose={() => setContextOpen(false)} />
       <MessageActionsSheet msg={actionMsg} actions={actionMsg ? actionList(actionMsg) : []} onClose={() => setActionMsg(null)} onAction={(a, m) => void onAction(a, m)} />
-    </SafeAreaView>
+    </View>
   );
 }

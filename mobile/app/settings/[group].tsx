@@ -7,14 +7,13 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { C, T } from '../../src/design';
+import { T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { isCloudUser } from '../../src/lib/cloud';
 import { asApiError } from '../../src/api/errors';
 import { generatePlan } from '../../src/api/plan';
 import { Button } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
-import { GroupLabel } from '../../src/components/onboarding/Controls';
 import { draftFromProfile, GROUPS, questionById, type Draft, type GroupId } from '../../src/components/onboarding/questions';
 import { EmptyState, goBack, SubScreen } from '../../src/components/profile/SubScreen';
 import type { ProfilePatchV2 } from '../../src/types';
@@ -31,7 +30,7 @@ export default function EditGroup() {
   if (!g || !profile || !draft) {
     return (
       <SubScreen title="Your answers">
-        <EmptyState icon="person" title="Nothing to edit here" body="Go back to Profile and pick a group of answers." />
+        <EmptyState title="Nothing to edit here" body="Go back to Profile and pick a group of answers." />
       </SubScreen>
     );
   }
@@ -89,12 +88,14 @@ export default function EditGroup() {
         </>
       }
     >
-      {g.questions.map((id, i) => {
+      {g.questions.map((id) => {
         const q = questionById(id);
         return (
-          <View key={id} style={{ gap: 12, paddingTop: i ? 8 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-            <View style={{ gap: 4, paddingTop: i ? 16 : 0 }}>
-              <GroupLabel>{q.short}</GroupLabel>
+          <View key={id} style={{ gap: 14, paddingBottom: 8 }}>
+            <View style={{ gap: 4 }}>
+              <Text accessibilityRole="header" style={T.h2}>
+                {q.short}
+              </Text>
               {q.helper ? <Text style={T.meta}>{q.helper}</Text> : null}
             </View>
             {q.render({ draft, set, profile, compact: true })}

@@ -7,13 +7,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, FONT, R, T } from '../../src/design';
+import { C, R, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { asApiError } from '../../src/api/errors';
 import { deleteMemory, listMemory } from '../../src/api/memory';
 import { Notice } from '../../src/components/Bits';
 import { Button } from '../../src/components/Button';
-import { EmptyState, ErrorState, Loading, SubScreen } from '../../src/components/profile/SubScreen';
+import { EmptyState, ErrorState, Loading, RowGroup, SubScreen } from '../../src/components/profile/SubScreen';
 import { ExtraIcon } from '../../src/components/profile/icons';
 import type { MemoryCategory, MemoryFact, MemorySource } from '../../src/types';
 
@@ -40,7 +40,7 @@ const SOURCE: Record<MemorySource, string> = {
 
 function when(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 export default function MemoryScreen() {
@@ -135,7 +135,7 @@ export default function MemoryScreen() {
         flash ? (
           <Notice
             tone={flash.tone}
-            action={flash.undo ? <Button compact variant="secondary" icon="refresh" label="Undo" onPress={undo} accessibilityLabel="Undo delete" style={{ alignSelf: 'flex-start' }} /> : undefined}
+            action={flash.undo ? <Button compact icon="refresh" label="Undo" onPress={undo} accessibilityLabel="Undo delete" style={{ alignSelf: 'flex-start' }} /> : undefined}
           >
             {flash.text}
           </Notice>
@@ -148,40 +148,33 @@ export default function MemoryScreen() {
         <ErrorState message={error} onRetry={load} retrying={loading} />
       ) : !items?.length ? (
         <EmptyState
-          icon="brain"
           title="Nothing yet"
           body="When you tell your coach about an injury, a food you don't eat or your schedule, it saves it here so you never repeat yourself."
-          action={<Button compact variant="secondary" label="Talk to your coach" onPress={() => router.push('/(tabs)/coach')} />}
+          action={<Button label="Talk to your coach" onPress={() => router.push('/(tabs)/coach')} />}
         />
       ) : (
-        <View style={{ gap: 10 }} accessibilityLabel={`${items.length} things remembered`}>
-          {items.map((m) => (
-            <View key={m.id} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: C.card, borderRadius: R.tile, padding: 16, paddingRight: 8 }}>
-              <View style={{ flex: 1, gap: 6 }}>
-                <Text style={[T.body, { color: C.text }]}>{m.fact}</Text>
-                <Text style={T.small}>
-                  {CATEGORY[m.category] ?? 'Other'} · {SOURCE[m.source] ?? 'Saved'}
-                  {when(m.created_at) ? ` · ${when(m.created_at)}` : ''}
-                </Text>
+        <View style={{ gap: 16 }} accessibilityLabel={`${items.length} things remembered`}>
+          <RowGroup>
+            {items.map((m) => (
+              <View key={m.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 18, paddingRight: 8 }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={T.h3}>{m.fact}</Text>
+                  <Text style={T.meta}>
+                    {[CATEGORY[m.category] ?? 'Other', (SOURCE[m.source] ?? 'Saved').toLowerCase(), when(m.created_at)].filter(Boolean).join(', ')}
+                  </Text>
+                </View>
+                <Pressable
+                  onPress={() => remove(m)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete: ${m.fact}`}
+                  style={({ pressed }) => ({ width: 44, height: 44, borderRadius: R.input, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.pressed : 'transparent' })}
+                >
+                  <ExtraIcon name="trash" size={22} color={C.text} />
+                </Pressable>
               </View>
-              <Pressable
-                onPress={() => remove(m)}
-                accessibilityRole="button"
-                accessibilityLabel={`Delete: ${m.fact}`}
-                style={({ pressed }) => ({
-                  width: 44,
-                  height: 44,
-                  borderRadius: 22,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: pressed ? C.pressed : 'transparent',
-                })}
-              >
-                <ExtraIcon name="trash" size={20} color={C.muted} />
-              </Pressable>
-            </View>
-          ))}
-          <Text style={[T.small, { fontFamily: FONT.body, marginTop: 4 }]}>Your coach keeps learning as you chat. You have 5 seconds to undo a delete, then it's gone for good.</Text>
+            ))}
+          </RowGroup>
+          <Text style={T.meta}>Your coach keeps learning as you chat. You have 5 seconds to undo a delete, then it's gone for good.</Text>
         </View>
       )}
     </SubScreen>

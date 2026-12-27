@@ -1,60 +1,434 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, CheckCheck, ChevronDown, Dumbbell, Flame, Menu, Minus, Play, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { PhonePreview, type PreviewTab } from '@/components/built/phone-preview';
-import { HeroBadge } from '@/components/built/hero-badge';
-import legal from '@/components/built/legal.json';
-import train from '@/assets/train.jpg';
-import fuel from '@/assets/fuel.jpg';
-import builtLogo from '@/assets/built-logo.svg';
+import { createFileRoute } from "@tanstack/react-router";
+import { Check, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-export const Route = createFileRoute('/')({
-  head: () => ({meta:[{title:'BUILT | Build your best.'},{name:'description',content:'Train. Fuel. Become. Personalized fitness, nutrition, and AI coaching in one platform. Build your best with BUILT.'},{property:'og:title',content:'BUILT | Build your best.'},{property:'og:description',content:'Your training. Your nutrition. Your AI coach. One plan, built around you.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),
+import workout from "@/assets/app-workout.webp";
+import { Logo, Mark } from "@/components/built/logo";
+import { Screens } from "@/components/built/screens";
+import { SiteDialog, type Panel, type Topic } from "@/components/built/site-dialog";
+import { WeekBoard } from "@/components/built/week-board";
+
+const TITLE = "BUILT | A plan that moves when you do";
+const DESCRIPTION =
+  "BUILT writes your training week and your meals, then rewrites them when life changes. Training, nutrition and an AI coach in one app for $30 a month.";
+const SHARE_IMAGE = "https://fitness-platform-blue.vercel.app/og.png";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: SHARE_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: SHARE_IMAGE },
+    ],
+  }),
   component: Index,
 });
-function Brand() { return <a href="#" className="wordmark" aria-label="BUILT home"><img src={builtLogo} alt="BUILT" className="brand-logo" /></a>; }
-function Reveal({children,className=''}:{children:ReactNode;className?:string}) { return <div className={`reveal ${className}`}>{children}</div>; }
-const benefits:Record<PreviewTab,string[]>={Today:['Your entire day, in one clear view','Training and nutrition working together','Daily check-ins that keep you moving'],Training:['A personalized plan, not another template','Track every set, rep, and personal best','Smart progression that grows with you'],Nutrition:['Calories and macros tailored to your goals','Log your meals with a photo','Hydration tracking, without the guesswork'],'AI Coach':['Real guidance, whenever you need it','Weekly adjustments based on your progress','Accountability that meets you where you are']};
-const faq=[['Is there a free trial?','No. There is no free trial. BUILT is $30 a month, with everything included, and you can cancel anytime.'],['Can I cancel anytime?','Yes. Cancel from inside the app in a couple of taps. You keep access until the end of the period you have already paid for.'],['Why only one plan?','Because nutrition and training work together. There’s no need to guess which tier you need. One subscription gives you the complete experience.'],['Do you charge for updates?','No. New features and updates are included in the same subscription.'],['What payment methods do you accept?','Payment is handled through the App Store and Google Play, so any payment method already on your account works.']];
-function Index(){
- const [menu,setMenu]=useState(false); const [tab,setTab]=useState<PreviewTab>('Today'); const [openFaq,setOpenFaq]=useState<number|null>(0); const [modal,setModal]=useState<'contact'|'about'|'legal'|null>(null); const [topic,setTopic]=useState('early-access'); const [sendState,setSendState]=useState<'idle'|'sending'|'sent'|'error'|'bad-email'>('idle'); const [formError,setFormError]=useState(''); const visual=useRef<HTMLDivElement>(null); const statValue=useRef<HTMLElement>(null);
- useEffect(()=>{
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-  // One write per frame, and only of values that changed: the badge's parallax (a transform) and the stat's number (text). No React state per scrolled frame.
-  const phone=window.matchMedia('(max-width: 760px)'); let frame=0, lastShift='', lastValue=-1;
-  const update=()=>{ if(frame)return;frame=requestAnimationFrame(()=>{frame=0; const y=window.scrollY;
-   if(visual.current&&!reduced){const shift=(phone.matches?Math.min(y*.08,32):Math.min(y*.16,100)).toFixed(1); if(shift!==lastShift){lastShift=shift;visual.current.style.transform=`translate3d(0,${shift}px,0)`;}}
-   const value=Math.min(100,Math.round(12+y*.025)); if(value!==lastValue&&statValue.current){lastValue=value;statValue.current.textContent=String(value);}
-  });};
-  window.addEventListener('scroll',update,{passive:true});update();return()=>{observer.disconnect();window.removeEventListener('scroll',update);cancelAnimationFrame(frame);};
- },[]);
- const contact=(t='early-access')=>{setTopic(t);setSendState('idle');setFormError('');setModal('contact');setMenu(false);};
- async function submitContact(e:React.FormEvent<HTMLFormElement>){e.preventDefault(); const form=e.currentTarget; const values=new FormData(form);
-  // A filled hidden field means a bot: show it the sent state and send nothing.
-  if(values.get('company')){setSendState('sent');form.reset();return;}
-  // The database refuses a name or message that is only spaces; say so here instead.
-  const name=String(values.get('name')??'').trim(), message=String(values.get('message')??'').trim();
-  if(!name||!message){setFormError(!name&&!message?'Add your name and a message.':!name?'Add your name.':'Write a message.');(form.elements.namedItem(!name?'name':'message') as HTMLElement|null)?.focus();return;}
-  setFormError('');setSendState('sending');
-  const controller=new AbortController(); const timeout=setTimeout(()=>controller.abort(),15000);
-  try{const key='sb_publishable_o8BQw4pGjP0g-OEOfNaZ0g_DhHSWH_5';const res=await fetch('https://kpsoovvsdunbohezbwnc.supabase.co/rest/v1/contact_messages',{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,email:String(values.get('email')).trim(),topic,message,source:'website'}),signal:controller.signal});if(res.status===400){setSendState('bad-email');return;}if(!res.ok)throw new Error('Message not sent');setSendState('sent');form.reset();}catch{setSendState('error');}finally{clearTimeout(timeout);}
- }
- return <div className="site">
- <header className="site-nav"><div className="wrap nav-inner"><Brand/><nav className={`nav-links ${menu?'mobile-open':''}`} aria-label="Main navigation">{[['The platform','#features'],['How it works','#how'],['Pricing','#pricing']].map(([label,href])=><a key={href} href={href} onClick={()=>setMenu(false)}>{label}</a>)}<a href="#about" onClick={e=>{e.preventDefault();setModal('about');setMenu(false);}}>About us</a></nav><div className="nav-actions"><a href="#contact" className="login-link" onClick={e=>{e.preventDefault();contact('question');}}>Let’s talk <ArrowUpRight size={11} className="inline"/></a><Button className="built-button nav-cta" onClick={()=>contact()}>Get early access <ArrowUpRight/></Button><Button variant="ghost" size="icon" className="menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</Button></div></div></header>
- <main>
- <section className="hero"><div className="wrap hero-inner"><div className="eyebrow hero-enter"><span className="status-dot"/> Your next chapter starts here</div><h1 className="hero-enter" aria-label="BUILT. Build your best."><span>Build</span><span>your <span className="green">best.</span></span></h1><p className="hero-description hero-enter">Your training. Your nutrition. Your AI coach.<br/>One powerful platform. Built around you.</p><div className="hero-actions hero-enter"><Button className="built-button" onClick={()=>contact()}>Get early access <ArrowUpRight/></Button><Button variant="outline" asChild className="built-button"><a href="#platform"><Play size={13}/> Explore the platform</a></Button></div><div className="hero-proof hero-enter"><span className="proof-icon"><ShieldCheck size={16}/></span><div><strong>One plan. Every part of you.</strong>Personalized. Connected. Built to last.</div></div></div><div className="hero-visual"><HeroBadge ref={visual}/><div className="floating-stat"><span className="stat-icon"><Dumbbell size={20}/></span><div><small>STRONGER EVERY DAY</small><strong><b className="stat-value" ref={statValue}>12</b>% <span><ArrowUpRight size={11} className="inline"/> Keep building</span></strong></div></div></div><div className="hero-caption"><a className="scroll-link" href="#features"><ArrowDown size={12}/> Scroll to discover</a><span>Not just a workout. A way forward.</span><span>01 – The beginning</span></div></section>
- <div className="marquee" aria-label="Train. Fuel. Become. Built around you."><div className="marquee-track">{[0,1].map(n=><div className="marquee-set" key={n} aria-hidden={n===1}>{['Train smarter','Fuel better','Become stronger','Built around you','No shortcuts. Just progress.'].map(s=><span className="flex items-center gap-9" key={s}>{s}<Zap/></span>)}</div>)}</div></div>
- <section className="section wrap" id="features"><Reveal className="section-top"><div><div className="eyebrow"><Minus size={18}/> One platform. Zero guesswork.</div><h2>Everything you need.<br/><span className="muted-title">Nothing holding you back.</span></h2></div><p>Good things happen when it all works together. Training, nutrition, and coaching, finally on the same team.</p></Reveal><div className="pillar-grid"><Reveal className="pillar"><img src={train} alt="Athlete performing a dumbbell row" width={768} height={1024} loading="lazy"/><span className="pillar-number">01 / MOVE WITH PURPOSE</span><div className="pillar-content"><div className="pillar-label"><h3>Train.</h3><Dumbbell/></div><p>Training that meets you where you are. And takes you where you want to go.</p></div></Reveal><Reveal className="pillar"><img src={fuel} alt="Balanced chicken, avocado, and quinoa meal" width={768} height={1024} loading="lazy"/><span className="pillar-number">02 / NOURISH YOUR POTENTIAL</span><div className="pillar-content"><div className="pillar-label"><h3>Fuel.</h3><Flame/></div><p>Nutrition made personal. Eat for your goals, without overthinking every bite.</p></div></Reveal><Reveal className="pillar coach-pillar"><span className="pillar-number">03 / MORE THAN A PLAN</span><div className="coach-visual"><div className="coach-mark"><Sparkles/></div><div className="chat-bubble user">How can I stay consistent?</div><div className="chat-bubble"><div className="coach-bubble-label"><Sparkles size={10}/> YOUR BUILT COACH</div>One day at a time. Let’s build a plan that works for your life, not the other way around.</div></div><div className="pillar-content"><div className="pillar-label"><h3>Become.</h3><Sparkles/></div><p>An AI coach in your corner. Real guidance, daily accountability, lasting change.</p></div></Reveal></div></section>
- <section className="section demo-section" id="platform"><div className="wrap demo-layout"><Reveal className="demo-copy"><div className="eyebrow"><Minus size={18}/> Meet your new everyday</div><h2>A little structure.<br/>A whole lot of potential.</h2><p>Your goals aren’t one-size-fits-all. Your plan shouldn’t be either. Meet a platform that connects the dots and keeps you moving forward.</p><div className="demo-tabs" role="tablist" aria-label="App preview">{(Object.keys(benefits) as PreviewTab[]).map(t=><Button key={t} variant="ghost" role="tab" aria-selected={tab===t} aria-controls="app-preview" className={`demo-tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>{t}</Button>)}</div><ul className="demo-benefits list-none p-0" role="tabpanel" id="app-preview" aria-label={tab}>{benefits[tab].map(b=><li key={b}><CheckCheck/>{b}</li>)}</ul><Button className="built-button" variant="outline" onClick={()=>contact()}>Find your momentum <ArrowUpRight/></Button></Reveal><Reveal><PhonePreview tab={tab}/></Reveal></div></section>
- <section className="section wrap" id="how"><Reveal className="center-heading"><div className="eyebrow"><Minus size={18}/> Less friction. More progress.</div><h2>Built around you.<br/>From day one.</h2><p>No complicated setup. No perfect starting point required.<br/>Just you, your goals, and a smarter way forward.</p></Reveal><div className="steps">{[['Make it yours','Tell us about your goals, your routine, and where you’re starting.'],['Meet your plan','AI brings your training and nutrition together, just for you.'],['Show up daily','Follow your plan. Check in with your coach. Build your rhythm.'],['Keep becoming','Track what matters. Your plan evolves as you do.']].map(([title,text],i)=><Reveal className="step" key={title}><span className="step-number">0{i+1}</span><h3>{title}</h3><p>{text}</p></Reveal>)}</div></section>
- <section className="section demo-section" id="pricing"><div className="wrap pricing-layout"><Reveal className="pricing-copy"><div className="eyebrow"><Minus size={18}/> All in. Not all your money.</div><h2>Your best investment?<br/><span className="muted-title">You.</span></h2><p>One subscription. Everything included.<br/>No tiers to compare. No upsells. Just your next step.</p><div className="price-comparison"><div className="comparison-row"><span>Personalized training</span><Check size={14}/></div><div className="comparison-row"><span>Nutrition & daily accountability</span><Check size={14}/></div><div className="comparison-row"><span>BUILT. Everything, every day.</span><b>About $1 a day</b></div></div></Reveal><Reveal className="price-card"><div className="price-top">BUILT. Full access <span className="all-in"><Sparkles size={12}/> THE WHOLE PICTURE</span></div><div className="price-amount"><sup>$</sup>30<span> / month</span></div><p className="price-note">One plan. Every part of you.</p><ul className="price-benefits">{['Personalized training & smart progression','Nutrition, macros & hydration tracking','Your always-there AI coach','Progress insights & weekly adjustments','Every update. Every new feature.'].map(x=><li key={x}><Check/>{x}</li>)}</ul><Button className="built-button" onClick={()=>contact()}>Get early access <ArrowUpRight/></Button><p className="price-fine">No free trial. Cancel anytime. App coming soon.</p></Reveal></div></section>
- <section className="section wrap" id="faq"><div className="faq-layout"><Reveal className="faq-intro"><div className="eyebrow"><Minus size={18}/> Good questions.</div><h2>A little clarity.<br/>Before you begin.</h2><p>Still curious about something?<br/><Button variant="link" className="faq-talk px-0 text-xs" onClick={()=>contact('question')}>Let’s talk <ArrowUpRight/></Button></p></Reveal><Reveal className="faq-list">{faq.map(([q,a],i)=><div className="faq-item" key={q}><Button variant="ghost" className="faq-trigger" aria-expanded={openFaq===i} aria-controls={`answer-${i}`} onClick={()=>setOpenFaq(openFaq===i?null:i)}>{q}{openFaq===i?<Minus size={15}/>:<ChevronDown size={15}/>}</Button><div className={`faq-answer ${openFaq===i?'open':''}`} id={`answer-${i}`} aria-hidden={openFaq!==i}><div><p>{a}</p></div></div></div>)}</Reveal></div></section>
- <section className="end-cta" id="contact"><Reveal><h2>Your next chapter.<br/>Built by you.</h2><p>Train. Fuel. Become. We’ll be in your corner.</p><Button className="built-button" variant="ink" onClick={()=>contact()}>Get early access <ArrowUpRight/></Button></Reveal></section>
- </main><footer className="wrap"><div className="footer-top"><Brand/><nav className="footer-links" aria-label="Footer"><a href="#features">The platform</a><a href="#pricing">Pricing</a><a href="#about" onClick={e=>{e.preventDefault();setModal('about');}}>Our story</a><a href="#contact" onClick={e=>{e.preventDefault();contact('partnership');}}>Partnerships</a><a href="#legal" onClick={e=>{e.preventDefault();setModal('legal');}}>Privacy & terms</a></nav></div><div className="footer-bottom"><span>© 2026 BUILT. All rights reserved.</span><span>Built for real life. Built for you.</span></div></footer>
- <Dialog open={modal!==null} onOpenChange={open=>{if(!open)setModal(null);}}><DialogContent className="max-h-[85svh] overflow-y-auto"><DialogHeader><DialogTitle>{modal==='contact'?(topic==='early-access'?'Your next chapter starts here.':'Let’s talk.'):modal==='about'?'BUILT. Build your best.':'Privacy & terms'}</DialogTitle><DialogDescription>{modal==='contact'?'Training, nutrition, and coaching. Be part of what’s next.':modal==='about'?'Train. Fuel. Become.':'The original BUILT privacy and subscription policies.'}</DialogDescription></DialogHeader>{modal==='about'?<div className="dialog-body"><p>BUILT is an all-in-one fitness and nutrition platform powered by AI coaching. Built to help you train, fuel, and become a stronger, healthier, better you.</p><p>From losing fat and building muscle to staying fit and improving sports performance, your plan is shaped around your goals. Training and nutrition work together. Your coach helps you stay consistent.</p><Button className="built-button mt-6" onClick={()=>contact()}>Get early access <ArrowRight/></Button></div>:modal==='legal'?<div className="dialog-body">{legal.map(x=><details key={x.title} className="border-b border-border py-4"><summary className="cursor-pointer text-foreground font-semibold">{x.title}</summary>{x.paragraphs.map((p,i)=><p key={i} className="mt-3">{p}</p>)}</details>)}</div>:sendState==='sent'?<div className="dialog-body py-5" role="status"><CheckCheck className="text-primary mb-4" size={34}/><p className="text-foreground">Thanks. Your message has been sent. We’ll reply by email.</p></div>:<form onSubmit={submitContact} onInput={()=>{if(formError)setFormError('');if(sendState==='bad-email')setSendState('idle');}} className="contact-form"><label>Your name<input required name="name" autoComplete="name" maxLength={120} placeholder="Your name"/></label><label>Email address<input required name="email" type="email" aria-invalid={sendState==='bad-email'||undefined} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="An email address like you@example.com" autoComplete="email" maxLength={254} placeholder="you@example.com"/></label><label>What’s on your mind?<select value={topic} onChange={e=>setTopic(e.target.value)} aria-label="Topic"><option value="early-access">Early access</option><option value="question">Question</option><option value="partnership">Partnership</option><option value="support">Support</option><option value="privacy">Privacy or data</option></select></label><label>Message<textarea required name="message" maxLength={4000} defaultValue={topic==='early-access'?'I’d love to get early access to BUILT.':''} placeholder="How can we help?"/></label><input name="company" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true"/>{formError?<p role="alert" className="text-destructive text-xs">{formError}</p>:sendState==='bad-email'?<p role="alert" className="text-destructive text-xs">Check your email address and try again.</p>:sendState==='error'&&<p role="alert" className="text-destructive text-xs">We couldn’t send that. Please try again in a moment.</p>}<Button type="submit" disabled={sendState==='sending'} className="built-button">{sendState==='sending'?'Sending…':'Send message'}<ArrowUpRight/></Button><p className="text-muted-foreground text-xs">We only use your details to reply to this message.</p></form>}</DialogContent></Dialog>
- </div>;
+
+const NAV = [
+  ["The app", "#app"],
+  ["How it works", "#how"],
+  ["Price", "#price"],
+  ["Questions", "#questions"],
+] as const;
+
+// How long each part takes, drawn as one bar. `grow` is its share of the width.
+const STAGES = [
+  {
+    time: "A few minutes",
+    grow: 1,
+    text: "Answer short questions: your goal, your days, your kit, your food, anything that hurts.",
+  },
+  {
+    time: "A minute",
+    grow: 0.6,
+    text: "Your coach writes the first week, workouts and meals together.",
+  },
+  {
+    time: "Every day",
+    grow: 3,
+    text: "Open Today and do what is green. Tick it off, swap it, or say what changed.",
+  },
+  {
+    time: "Every month",
+    grow: 1.4,
+    text: "Check in with your weight and photos. The plan is reviewed and moves on.",
+  },
+] as const;
+
+const MEALS = [
+  ["Breakfast", "Half a zaatar manousheh with eggs and vegetables", 625],
+  ["Lunch", "Lentil soup and a chicken taouk wrap", 695],
+  ["Snack", "Two boiled eggs and a piece of fruit", 275],
+  ["Dinner", "Stuffed zucchini with rice and lentils", 625],
+] as const;
+
+const INCLUDED = [
+  "Training that progresses with you",
+  "Meals, macros and water",
+  "Your AI coach, any time",
+  "Progress and monthly check-ins",
+  "Every update and new feature",
+];
+
+const FAQ = [
+  [
+    "Is there a free trial?",
+    "No. There is no free trial. BUILT is $30 a month, with everything included, and you can cancel anytime.",
+  ],
+  [
+    "Can I cancel anytime?",
+    "Yes. Cancel from inside the app in a couple of taps. You keep access until the end of the period you have already paid for.",
+  ],
+  [
+    "Why only one plan?",
+    "Because nutrition and training work together. There’s no need to guess which tier you need. One subscription gives you the complete experience.",
+  ],
+  [
+    "Do you charge for updates?",
+    "No. New features and updates are included in the same subscription.",
+  ],
+  [
+    "What payment methods do you accept?",
+    "Payment is handled through the App Store and Google Play, so any payment method already on your account works.",
+  ],
+] as const;
+
+/** Parts below the fold rise in once as they arrive. Everything is visible
+    without script, and with reduced motion nothing is ever hidden. */
+function useArrivals() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const parts = [...document.querySelectorAll<HTMLElement>("[data-in], [data-shutter]")].filter(
+      (el) => el.getBoundingClientRect().top > innerHeight,
+    );
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.remove("waiting");
+          seen.unobserve(target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    for (const el of parts) {
+      el.classList.add("waiting");
+      seen.observe(el);
+    }
+    return () => {
+      seen.disconnect();
+      for (const el of parts) el.classList.remove("waiting");
+    };
+  }, []);
+}
+
+function Index() {
+  const [menu, setMenu] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  useArrivals();
+  // The open phone menu covers the page: the page holds still, Escape closes it.
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const wide = matchMedia("(min-width: 68.01rem)");
+    const grown = () => wide.matches && setMenu(false);
+    document.documentElement.style.overflow = "hidden";
+    addEventListener("keydown", close);
+    wide.addEventListener("change", grown);
+    return () => {
+      document.documentElement.style.overflow = "";
+      removeEventListener("keydown", close);
+      wide.removeEventListener("change", grown);
+    };
+  }, [menu]);
+  const open = (next: Panel) => {
+    setMenu(false);
+    setPanel(next);
+  };
+  const contact = (topic: Topic = "early-access") => open({ kind: "contact", topic });
+
+  return (
+    <div className="site">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="nav">
+        <div className="wrap nav-row">
+          <a href="#main" className="nav-logo" aria-label="BUILT home">
+            <Logo />
+          </a>
+          <nav id="site-menu" className="nav-links" data-open={menu || undefined} aria-label="Main">
+            {NAV.map(([label, href]) => (
+              <a key={href} href={href} onClick={() => setMenu(false)}>
+                {label}
+              </a>
+            ))}
+            <button type="button" onClick={() => contact("question")}>
+              Talk to us
+            </button>
+          </nav>
+          <button type="button" className="btn btn-small" onClick={() => contact()}>
+            Get early access
+          </button>
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+            aria-controls="site-menu"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+
+      <main id="main" inert={menu}>
+        <section className="hero">
+          <div className="wrap">
+            <h1>
+              A plan that moves <br />
+              when you do
+            </h1>
+          </div>
+          <div className="hero-body">
+            <div className="hero-text">
+              <p>
+                BUILT writes your training week and your meals, then rewrites them when life
+                changes. One app, $30 a month.
+              </p>
+              <button type="button" className="btn" onClick={() => contact()}>
+                Get early access
+              </button>
+              <p className="hero-key">
+                <span data-k="done">Black is done.</span>
+                <span data-k="now">Green is now.</span>
+                <span data-k="ahead">White is ahead.</span>
+              </p>
+            </div>
+            <div className="hero-stage">
+              <WeekBoard />
+            </div>
+          </div>
+        </section>
+
+        <section id="app" className="field white" aria-labelledby="screens-title">
+          <div className="wrap">
+            <Screens />
+          </div>
+        </section>
+
+        <section id="how" className="field black">
+          <div className="wrap">
+            <h2 className="big">
+              Answer once, <br />
+              it keeps going
+            </h2>
+            <ol className="stages">
+              {STAGES.map((s, i) => (
+                <li
+                  key={s.time}
+                  style={{ "--grow": s.grow, "--i": i } as React.CSSProperties}
+                  data-in
+                >
+                  <h3>{s.time}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="field green train">
+          <div className="wrap train-grid">
+            <div className="train-text">
+              <h2 className="big">
+                243 exercises, <br />
+                each with a video
+              </h2>
+              <p className="lead">
+                At the gym, at home with a pair of dumbbells, or with nothing at all. Your coach
+                picks from the library and you can swap any exercise in two taps.
+              </p>
+              <p className="lead">
+                Played tennis instead? Log it. Thirty minutes of sport counts as the day’s workout.
+              </p>
+            </div>
+            <div className="train-shot">
+              <img
+                src={workout}
+                alt="The workout screen: a bench press with two sets done, its video, and the exercises still to come"
+                width={780}
+                height={1688}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="field stone">
+          <div className="wrap food">
+            <div className="food-text">
+              <h2 className="big">
+                Food you <br />
+                already eat
+              </h2>
+              <p className="lead">
+                A real day from the app, sized to your target. Not in the mood? Swap a meal for one
+                with the same numbers, or photograph what is on your plate and it is counted.
+              </p>
+            </div>
+            <table className="meals">
+              <caption className="sr-only">One day of meals with calories</caption>
+              <tbody>
+                {MEALS.map(([slot, meal, kcal]) => (
+                  <tr key={slot}>
+                    <th scope="row">
+                      <span>{slot}</span>
+                      {meal}
+                    </th>
+                    <td>{kcal}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">The day, in calories</th>
+                  <td>{MEALS.reduce((sum, m) => sum + m[2], 0).toLocaleString("en-US")}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section className="field black">
+          <div className="wrap coach">
+            <h2 className="big">
+              A coach that <br />
+              remembers
+            </h2>
+            <div className="chat" data-ui="chat">
+              <p className="from-you" data-in>
+                My shoulder is sore again. Should I skip today?
+              </p>
+              <div className="from-coach" data-in>
+                <Mark />
+                <p>
+                  Don’t skip, change it. You told me it hurts on overhead work, so I’d drop the
+                  Arnold press and keep the rows. Want me to update today?
+                </p>
+              </div>
+              <p className="from-you" data-in>
+                Yes please
+              </p>
+              <div className="from-coach" data-in>
+                <Mark />
+                <p>
+                  Done. Arnold press is out, chest-supported row is in. If it still hurts, stop and
+                  tell me.
+                </p>
+              </div>
+            </div>
+            <p className="coach-note lead">
+              Injuries, food you hate, the days you can’t train. Say it once. You can see everything
+              it remembers, and delete any of it.
+            </p>
+          </div>
+        </section>
+
+        <section id="price" className="field white">
+          <div className="wrap">
+            <div className="ticket">
+              <div className="ticket-main">
+                <h2>Everything, one price</h2>
+                <ul>
+                  {INCLUDED.map((x) => (
+                    <li key={x}>
+                      <Check aria-hidden="true" strokeWidth={3} />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="ticket-stub">
+                <p className="ticket-price">
+                  $30<span>a month</span>
+                </p>
+                <button type="button" className="btn" onClick={() => contact()}>
+                  Get early access
+                </button>
+              </div>
+            </div>
+            <p className="ticket-note">
+              No free trial. Cancel anytime. The app is coming soon to the App Store and Google
+              Play.
+            </p>
+          </div>
+        </section>
+
+        <section id="questions" className="questions">
+          <div className="field-head black">
+            <div className="wrap">
+              <h2 className="big">Fair questions</h2>
+            </div>
+          </div>
+          <dl>
+            {FAQ.map(([q, a]) => (
+              <div key={q} className="question">
+                <div className="wrap question-row">
+                  <dt>{q}</dt>
+                  <dd>{a}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="contact" className="close green">
+          <div className="wrap">
+            <h2>
+              Build <br />
+              your best
+            </h2>
+            <div className="close-row">
+              <p className="lead">Tell us you’re in and we’ll write back about joining.</p>
+              <button type="button" className="btn" onClick={() => contact()}>
+                Get early access
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="foot black" inert={menu}>
+        <div className="wrap foot-row">
+          <Logo className="foot-logo" />
+          <nav aria-label="Footer">
+            <button type="button" onClick={() => open({ kind: "about" })}>
+              About
+            </button>
+            <button type="button" onClick={() => contact("partnership")}>
+              Partnerships
+            </button>
+            <button type="button" onClick={() => contact("question")}>
+              Contact
+            </button>
+            <button type="button" onClick={() => open({ kind: "legal" })}>
+              Privacy and terms
+            </button>
+          </nav>
+          <p>© {new Date().getFullYear()} BUILT</p>
+        </div>
+      </footer>
+      <SiteDialog panel={panel} onClose={() => setPanel(null)} onContact={() => contact()} />
+    </div>
+  );
 }

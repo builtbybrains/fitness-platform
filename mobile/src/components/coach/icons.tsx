@@ -1,12 +1,12 @@
 /* Extra 2px outline icons for the Coach tab, drawn on the same 24px grid
-   as components/Icon.tsx (which stays untouched), plus a round button that
+   as components/Icon.tsx (which stays untouched), plus a square button that
    carries them with the same look and 44px target as IconButton. */
 
 import React from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { C } from '../../design';
+import { C, D, R } from '../../design';
 import { useReduceMotion } from '../motion';
 
 export type CoachIconName = 'chats' | 'more' | 'mic' | 'search' | 'pin' | 'archive' | 'restore' | 'copy' | 'edit' | 'redo';
@@ -95,7 +95,7 @@ export function CoachIcon({ name, size = 24, color = C.text, strokeWidth = 2 }: 
   );
 }
 
-/** Round icon-only button for a Coach icon: Carbon or bare, 44px target. */
+/** Square icon-only button for a Coach icon: Carbon or bare, 44px target. */
 export function CoachIconButton({
   icon,
   onPress,
@@ -109,6 +109,7 @@ export function CoachIconButton({
   busy,
   selected,
   expanded,
+  onBlack,
 }: {
   icon: CoachIconName;
   onPress: () => void;
@@ -122,6 +123,8 @@ export function CoachIconButton({
   busy?: boolean;
   selected?: boolean;
   expanded?: boolean;
+  /** On a Black field. */
+  onBlack?: boolean;
 }) {
   const reduce = useReduceMotion();
   return (
@@ -146,14 +149,14 @@ export function CoachIconButton({
           style={{
             width: size,
             height: size,
-            borderRadius: size / 2,
+            borderRadius: R.input,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: variant === 'bare' ? (pressed ? C.raised : 'transparent') : pressed ? C.pressed : C.raised,
+            backgroundColor: selected ? C.green : variant === 'bare' ? (pressed ? C.raised : 'transparent') : onBlack ? (pressed ? D.pressed : D.raised) : pressed ? C.pressed : C.raised,
             opacity: disabled ? 0.4 : 1,
           }}
         >
-          {busy ? <ActivityIndicator size="small" color={C.text} /> : <CoachIcon name={icon} size={Math.round(size * 0.46)} color={color ?? C.text} />}
+          {busy ? <ActivityIndicator size="small" color={C.text} /> : <CoachIcon name={icon} size={Math.round(size * 0.46)} color={color ?? (onBlack ? D.text : C.text)} />}
         </View>
       )}
     </Pressable>

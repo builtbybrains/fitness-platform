@@ -401,7 +401,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const regenerate = useCallback(
     async (instruction?: string): Promise<PlanChangeResult> => {
       if (!isCloudUser(userId)) {
-        return { ok: false, code: 'needs_account', error: 'Your AI plan needs an account. Sign up free and your coach builds and changes it for you.' };
+        return { ok: false, code: 'needs_account', error: 'Your AI plan needs an account. Create one and your coach builds and changes it for you.' };
       }
       setGenerating(true);
       try {

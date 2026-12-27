@@ -1,8 +1,8 @@
-/* Shared pieces for "Report a problem": labels and the status pill. */
+/* Shared pieces for "Report a problem": labels and the status tag. */
 
 import { Text, View } from 'react-native';
 
-import { C, FONT, R } from '../../design';
+import { C, D, FONT, T } from '../../design';
 import type { ReportCategory, ReportStatus } from '../../types';
 
 export const REPORT_CATEGORIES: { id: ReportCategory; label: string }[] = [
@@ -15,17 +15,18 @@ export const REPORT_CATEGORIES: { id: ReportCategory; label: string }[] = [
 
 export const categoryLabel = (c: ReportCategory) => REPORT_CATEGORIES.find((x) => x.id === c)?.label ?? 'Other';
 
-const STATUS: Record<ReportStatus, { label: string; fg: string; bg: string; border: string }> = {
-  new: { label: 'Sent', fg: C.stone, bg: 'transparent', border: C.lineStrong },
-  in_progress: { label: 'In progress', fg: C.warn, bg: 'rgba(255,197,61,0.10)', border: 'rgba(255,197,61,0.35)' },
-  fixed: { label: 'Fixed', fg: C.green, bg: C.greenTint, border: C.greenBorder },
+// Same colours as the week: Black is done, Green is now, White is ahead.
+const STATUS: Record<ReportStatus, { label: string; fg: string; bg: string }> = {
+  new: { label: 'Sent', fg: C.text, bg: C.surface },
+  in_progress: { label: 'In progress', fg: C.onGreen, bg: C.green },
+  fixed: { label: 'Fixed', fg: D.text, bg: D.bg },
 };
 
 export function StatusPill({ status }: { status: ReportStatus }) {
   const s = STATUS[status] ?? STATUS.new;
   return (
-    <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: s.bg, borderWidth: 1, borderColor: s.border, alignSelf: 'flex-start' }}>
-      <Text style={{ fontFamily: FONT.bodySemi, fontSize: 12, color: s.fg }}>{s.label}</Text>
+    <View style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, backgroundColor: s.bg, alignSelf: 'flex-start' }}>
+      <Text style={[T.small, { fontFamily: FONT.bodyBold, color: s.fg }]}>{s.label}</Text>
     </View>
   );
 }
@@ -33,11 +34,11 @@ export function StatusPill({ status }: { status: ReportStatus }) {
 export function shortDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 export function timeOf(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }

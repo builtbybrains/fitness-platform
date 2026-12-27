@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import Constants from 'expo-constants';
 
-import { C, FONT, R, T } from '../../src/design';
+import { C, R, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { asApiError } from '../../src/api/errors';
 import { createReport } from '../../src/api/reports';
@@ -120,7 +120,7 @@ export default function NewReport() {
           placeholder="What you did, what you expected, and what happened instead."
           style={{ minHeight: 140, textAlignVertical: 'top' }}
         />
-        <Text style={[T.small, { textAlign: 'right' }]}>
+        <Text style={T.small}>
           {message.length} / {MAX}
         </Text>
       </View>
@@ -146,15 +146,13 @@ export default function NewReport() {
               alignItems: 'center',
               gap: 12,
               minHeight: 56,
-              paddingHorizontal: 16,
+              paddingHorizontal: 18,
               borderRadius: R.tile,
-              borderWidth: 1,
-              borderColor: C.lineStrong,
-              backgroundColor: pressed ? C.raised : 'transparent',
+              backgroundColor: pressed ? C.pressed : C.card,
             })}
           >
-            <Icon name="image" size={22} />
-            <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: C.text }}>{busy === 'pick' ? 'Opening your photos' : 'Add a screenshot'}</Text>
+            <Icon name="image" size={22} color={C.text} />
+            <Text style={T.bodyStrong}>{busy === 'pick' ? 'Opening your photos' : 'Add a screenshot'}</Text>
           </Pressable>
         )}
       </View>

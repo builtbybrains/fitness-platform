@@ -483,7 +483,7 @@ function TabScreen({ route, navigation, children }: LayoutArgs) {
           ]}
         >
           {peek.dir === -1 ? <Icon name="chevronLeft" size={18} color={C.muted} /> : null}
-          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, lineHeight: 22, color: C.stone }}>{peek.title}</Text>
+          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, lineHeight: 22, color: C.carbon }}>{peek.title}</Text>
           {peek.dir === 1 ? <Icon name="chevronRight" size={18} color={C.muted} /> : null}
         </Animated.View>
       ) : null}

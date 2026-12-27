@@ -9,7 +9,7 @@ import { Icon, type IconName } from '../Icon';
 
 export type ExtraIconName = 'trash' | 'flag' | 'heart' | 'moon' | 'lock' | 'send' | 'clock' | 'phone' | 'list';
 
-export function ExtraIcon({ name, size = 24, color = C.green, strokeWidth = 2 }: { name: ExtraIconName; size?: number; color?: string; strokeWidth?: number }) {
+export function ExtraIcon({ name, size = 24, color = C.text, strokeWidth = 2 }: { name: ExtraIconName; size?: number; color?: string; strokeWidth?: number }) {
   const s = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   let body: React.ReactNode = null;
   switch (name) {
@@ -74,7 +74,7 @@ const EXTRA: readonly string[] = ['trash', 'flag', 'heart', 'moon', 'lock', 'sen
 export type AnyIconName = IconName | ExtraIconName;
 
 /** The shared icon set plus the extras above. */
-export function AnyIcon({ name, size = 24, color = C.green, strokeWidth = 2 }: { name: AnyIconName; size?: number; color?: string; strokeWidth?: number }) {
+export function AnyIcon({ name, size = 24, color = C.text, strokeWidth = 2 }: { name: AnyIconName; size?: number; color?: string; strokeWidth?: number }) {
   return EXTRA.includes(name) ? (
     <ExtraIcon name={name as ExtraIconName} size={size} color={color} strokeWidth={strokeWidth} />
   ) : (

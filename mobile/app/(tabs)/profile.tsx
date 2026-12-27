@@ -1,15 +1,16 @@
-/* Profile: the account and phone on file, every questionnaire answer
-   (grouped, each group editable), what the coach remembers, check-ins,
+/* Profile: the person's name as the largest thing on the screen, with the
+   facts their plan is built on as plain lines under it. A check-in that is
+   due is a Green band right below. Then full-width bands of rows: every
+   questionnaire answer (grouped, each group editable), what the coach remembers, check-ins,
    health apps (phones only), reminders, reports, the privacy note, sign
    out and, last, deleting the account (or, without one, the data on this
    phone) behind a typed confirmation. */
 
 import { useCallback, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 
-import { C, card as cardStyle, FONT, R, screen, T } from '../../src/design';
+import { C, screen, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { isCloudUser } from '../../src/lib/cloud';
 import { showConfirm } from '../../src/lib/dialog';
@@ -23,9 +24,8 @@ import { listMyReports, unreadCount } from '../../src/api/reports';
 import { disableHealthSync, enableHealthSync, syncHealth } from '../../src/api/health';
 import { healthPlatform } from '../../src/api/device/health';
 import { Button } from '../../src/components/Button';
-import { Notice, ScreenHeader } from '../../src/components/Bits';
+import { Notice } from '../../src/components/Bits';
 import { Field } from '../../src/components/Field';
-import { Icon } from '../../src/components/Icon';
 import {
   ACTIVITY_LEVELS,
   ALLERGIES,
@@ -43,13 +43,14 @@ import {
 import { SPORTS } from '../../src/data/activities';
 import { CheckinDueCard } from '../../src/components/profile/CheckinDue';
 import { OfflineBlock, OfflineNotice } from '../../src/components/OfflineNotice';
-import { StateBlock } from '../../src/components/training/Controls';
-import { Row, RowGroup } from '../../src/components/profile/SubScreen';
-import { AnyIcon, ExtraIcon } from '../../src/components/profile/icons';
+import { Loading, Row, RowGroup } from '../../src/components/profile/SubScreen';
+import { Band, Column, FieldTitle, TopField } from '../../src/components/TopField';
 import { Sheet } from '../../src/components/training/Sheet';
 import type { ProfileV2 } from '../../src/types';
 
-const join = (parts: (string | number | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
+const join = (parts: (string | number | null | undefined | false)[]) => parts.filter(Boolean).join(', ');
+
+const lower = (t: string | null | undefined) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 
 function summaries(p: ProfileV2) {
   const age = ageOf(p);
@@ -60,33 +61,40 @@ function summaries(p: ProfileV2) {
   if (p.sports?.includes('other') && p.sports_other) sports.push(p.sports_other);
   return {
     about: join([p.name, age != null && `${age} years`, p.height_cm && `${p.height_cm} cm`, p.weight_kg && `${p.weight_kg} kg`]),
-    lifestyle: join([labelOf(ACTIVITY_LEVELS, p.activity_level), sports.length ? sports.join(', ') : null, labelOf(JOB_ACTIVITIES, p.job_activity), p.sleep_hours != null && `${p.sleep_hours} h sleep`]),
+    lifestyle: join([labelOf(ACTIVITY_LEVELS, p.activity_level), sports.length ? sports.join(', ').toLowerCase() : null, lower(labelOf(JOB_ACTIVITIES, p.job_activity)), p.sleep_hours != null && `${p.sleep_hours} h sleep`]),
     goal: join([labelOf(GOALS, p.goal), p.timeline_months && `${p.timeline_months} month${p.timeline_months === 1 ? '' : 's'}`, p.target_weight_kg && `target ${p.target_weight_kg} kg`]),
-    training: join([labelOf(LOCATIONS, p.train_location), daysText(p.training_days), timeText(p.training_time)]),
-    food: join([labelOf(DIETS, p.diet_type), allergies.length ? `No ${allergies.join(', ').toLowerCase()}` : 'No allergies']),
+    training: `${join([labelOf(LOCATIONS, p.train_location), lower(timeText(p.training_time))])}. ${daysText(p.training_days)}.`,
+    food: join([labelOf(DIETS, p.diet_type), allergies.length ? `no ${allergies.join(', ').toLowerCase()}` : 'no allergies']),
     health: join([injuries.length ? injuries.join(', ') : 'No injuries noted', p.conditions.length ? `${p.conditions.length} condition${p.conditions.length === 1 ? '' : 's'}` : null]),
   };
 }
 
-function AccountCard() {
+/** The White field: who you are, what you are doing, how to reach you. */
+function NameField() {
   const { profile, email, localMode } = useAuth();
-  const name = profile?.name?.trim();
+  const name = profile?.name?.trim() || 'Your profile';
+  // The longest word has to fit a 360px phone on one line.
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  const size = longest > 12 ? 40 : longest > 8 ? 52 : 68;
+  const goal = profile ? join([labelOf(GOALS, profile.goal), profile.timeline_months && `${profile.timeline_months} month${profile.timeline_months === 1 ? '' : 's'}`, profile.target_weight_kg && `target ${profile.target_weight_kg} kg`]) : '';
   return (
-    <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 16 }]}>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
-        {name ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.green }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={26} />}
-      </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={T.h3}>{name || 'Your profile'}</Text>
-        <Text style={T.meta}>{localMode ? 'No account. Your data stays on this phone.' : email ?? ''}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <ExtraIcon name="phone" size={14} color={C.muted} />
-          <Text style={T.small} accessibilityLabel={profile?.phone ? `Phone on file ${profile.phone}` : 'No phone on file'}>
-            {profile?.phone ? phoneText(profile.phone) : 'No phone on file'}
+    <TopField tone="white" style={{ paddingTop: 28, paddingBottom: 32, gap: 24 }}>
+      <FieldTitle tone="white" size={size}>
+        {name}
+      </FieldTitle>
+      <View style={{ gap: 4 }}>
+        {goal ? <Text style={T.h3}>{goal}</Text> : null}
+        {profile ? (
+          <Text style={T.h3} accessibilityLabel={`Daily targets: ${profile.kcal_target} kcal and ${profile.water_target} glasses of water`}>
+            {profile.kcal_target.toLocaleString()} kcal and {profile.water_target} glasses of water a day
           </Text>
-        </View>
+        ) : null}
+        <Text style={[T.body, { color: C.muted, paddingTop: 8 }]}>{localMode ? 'No account. Your data stays on this phone.' : email ?? ''}</Text>
+        <Text style={[T.body, { color: C.muted }]} accessibilityLabel={profile?.phone ? `Phone on file ${profile.phone}` : 'No phone on file'}>
+          {profile?.phone ? phoneText(profile.phone) : 'No phone on file'}
+        </Text>
       </View>
-    </View>
+    </TopField>
   );
 }
 
@@ -98,7 +106,7 @@ function HealthCard() {
   if (Platform.OS === 'web' || !platform || !profile || !userId) return null;
   const name = platform === 'apple_health' ? 'Apple Health' : 'Health Connect';
   const on = !!profile.health_sync?.enabled;
-  const last = profile.health_sync?.last_sync_at ? new Date(profile.health_sync.last_sync_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+  const last = profile.health_sync?.last_sync_at ? new Date(profile.health_sync.last_sync_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
 
   async function toggle() {
     if (!userId || !profile) return;
@@ -133,20 +141,19 @@ function HealthCard() {
   }
 
   return (
-    <View style={[cardStyle, { gap: 14 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <ExtraIcon name="heart" size={24} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={T.h3}>{name}</Text>
-          <Text style={T.meta}>{on ? (last ? `Connected. Last synced ${last}.` : 'Connected.') : 'Steps, active calories, workouts, weight and sleep.'}</Text>
-        </View>
+    <Band tone="stone" style={{ gap: 14 }}>
+      <View style={{ gap: 4 }}>
+        <Text accessibilityRole="header" style={T.h2}>
+          {name}
+        </Text>
+        <Text style={T.meta}>{on ? (last ? `Connected. Last synced ${last}.` : 'Connected.') : 'Steps, active calories, workouts, weight and sleep.'}</Text>
       </View>
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
         <Button compact variant={on ? 'secondary' : 'primary'} label={on ? 'Disconnect' : `Connect ${name}`} onPress={toggle} busy={busy === 'toggle'} />
         {on ? <Button compact variant="secondary" icon="refresh" label="Sync now" onPress={syncNow} busy={busy === 'sync'} /> : null}
       </View>
-    </View>
+    </Band>
   );
 }
 
@@ -205,32 +212,16 @@ function DeleteData() {
 
   return (
     <>
-      <RowGroup>
-        <Pressable
-          onPress={show}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityHint={cloud ? 'Opens a confirmation. Deleting your account cannot be undone.' : 'Opens a confirmation. Deleting the data on this phone cannot be undone.'}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-            minHeight: 56,
-            paddingVertical: 12,
-            paddingHorizontal: 16,
-            backgroundColor: pressed ? C.raised : C.card,
-          })}
-        >
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <AnyIcon name="trash" size={20} color={C.danger} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 16, lineHeight: 22, color: C.danger }}>{label}</Text>
-            <Text style={T.meta}>{cloud ? 'Removes your account and everything in it' : 'Removes everything BUILT keeps on this phone'}</Text>
-          </View>
-          <Icon name="chevronRight" size={18} color={C.faint} />
-        </Pressable>
-      </RowGroup>
+      <Pressable
+        onPress={show}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={cloud ? 'Opens a confirmation. Deleting your account cannot be undone.' : 'Opens a confirmation. Deleting the data on this phone cannot be undone.'}
+        style={({ pressed }) => ({ gap: 2, minHeight: 56, paddingVertical: 8, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+      >
+        <Text style={[T.h3, { color: C.danger }]}>{label}</Text>
+        <Text style={T.meta}>{cloud ? 'Removes your account and everything in it.' : 'Removes everything BUILT keeps on this phone.'}</Text>
+      </Pressable>
 
       <Sheet
         visible={open}
@@ -251,7 +242,7 @@ function DeleteData() {
           </View>
         }
       >
-        <Text style={[T.body, { color: C.stone }]}>
+        <Text style={[T.body, { color: C.carbon }]}>
           {cloud
             ? 'This permanently deletes your plan, logs, chats, what your coach remembers and your body photos. It cannot be undone.'
             : 'This permanently deletes your plan, logs, chats, what your coach remembers and your answers from this phone. It cannot be undone.'}
@@ -313,72 +304,71 @@ export default function ProfileTab() {
   const edit = (group: string) => () => router.push({ pathname: '/settings/[group]', params: { group } });
 
   return (
-    <SafeAreaView style={screen} edges={['top']}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 28, paddingBottom: 48, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-        <ScreenHeader title="Profile" />
-        <AccountCard />
-        <OfflineNotice text="Can't reach BUILT. Showing your last saved answers." show={!!session && !!profile && offline} onRetry={refreshProfile} />
-        {profile ? <CheckinDueCard /> : null}
+    <View style={screen}>
+      <ScrollView>
+        <NameField />
+        {profile ? <CheckinDueCard bleed /> : null}
+        {session && profile && offline ? (
+          <Column style={{ paddingTop: 20 }}>
+            <OfflineNotice text="Can't reach BUILT. Showing your last saved answers." show onRetry={refreshProfile} />
+          </Column>
+        ) : null}
 
         {session && !profileLoaded ? (
-          <View style={cardStyle}>
-            <StateBlock kind="loading" title="Loading your answers" />
-          </View>
+          <Band tone="stone">
+            <Loading label="Loading your answers" />
+          </Band>
         ) : unreachable ? (
-          <OfflineBlock body="Your answers and daily targets show here as soon as BUILT answers again." onRetry={refreshProfile} />
+          <Band tone="stone">
+            <OfflineBlock body="Your answers and daily targets show here as soon as BUILT answers again." onRetry={refreshProfile} />
+          </Band>
         ) : null}
 
         {s ? (
-          <RowGroup title="Your answers">
-            <Row title="About you" detail={s.about} onPress={edit('about')} />
-            <Row title="Activity and sleep" detail={s.lifestyle || 'Not answered yet'} onPress={edit('lifestyle')} />
-            <Row title="Goal and timeline" detail={s.goal || 'Not answered yet'} onPress={edit('goal')} />
-            <Row title="Training" detail={s.training} onPress={edit('training')} />
-            <Row title="Food" detail={s.food} onPress={edit('food')} />
-            <Row title="Health" detail={s.health} onPress={edit('health')} />
+          <Band tone="stone">
+            <RowGroup flat title="Your answers">
+              <Row flat title="About you" detail={s.about} onPress={edit('about')} />
+              <Row flat title="Activity and sleep" detail={s.lifestyle || 'Not answered yet'} onPress={edit('lifestyle')} />
+              <Row flat title="Goal and timeline" detail={s.goal || 'Not answered yet'} onPress={edit('goal')} />
+              <Row flat title="Training" detail={s.training} onPress={edit('training')} />
+              <Row flat title="Food" detail={s.food} onPress={edit('food')} />
+              <Row flat title="Health" detail={s.health} onPress={edit('health')} />
+            </RowGroup>
+          </Band>
+        ) : null}
+
+        <Band tone="white">
+          <RowGroup flat title="Coach and progress">
+            <Row flat title="Progress" detail="Workouts, activities, food and weight" onPress={() => router.push('/(tabs)/progress')} />
+            <Row flat title="What your coach remembers" detail="See it all, delete anything" onPress={() => router.push('/memory')} />
+            <Row flat title="Check-ins" detail="Weigh-ins, monthly reviews and plan changes" onPress={() => router.push('/checkin')} />
           </RowGroup>
-        ) : null}
-
-        {profile ? (
-          <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center' }]} accessibilityLabel={`Daily targets: ${profile.kcal_target} kcal and ${profile.water_target} glasses of water`}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: FONT.displaySemi, fontSize: 26, color: C.text }}>{profile.kcal_target.toLocaleString()}</Text>
-              <Text style={T.small}>kcal a day</Text>
-            </View>
-            <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: C.lineStrong, marginHorizontal: 16 }} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: FONT.displaySemi, fontSize: 26, color: C.text }}>{profile.water_target}</Text>
-              <Text style={T.small}>glasses of water</Text>
-            </View>
-          </View>
-        ) : null}
-
-        <RowGroup title="Coach and progress">
-          <Row icon="bars" title="Progress" detail="Workouts, activities, food and weight" onPress={() => router.push('/(tabs)/progress')} />
-          <Row icon="brain" title="What your coach remembers" detail="See it all, delete anything" onPress={() => router.push('/memory')} />
-          <Row icon="clock" title="Check-ins" detail="Weigh-ins, monthly reviews and plan changes" onPress={() => router.push('/checkin')} />
-        </RowGroup>
+        </Band>
 
         <HealthCard />
 
-        <RowGroup title="Settings and help">
-          <Row icon="bell" title="Reminders" detail="Each reminder on or off, quiet hours, vibration" onPress={() => router.push('/settings/reminders')} />
-          <Row icon="flag" title="Report a problem" onPress={() => router.push('/report/new')} />
-          <Row icon="list" title="My reports" badge={unread ? `${unread} new` : undefined} onPress={() => router.push('/report')} />
-        </RowGroup>
+        <Band tone="stone">
+          <RowGroup flat title="Settings and help">
+            <Row flat title="Reminders" detail="Each reminder on or off, quiet hours, vibration" onPress={() => router.push('/settings/reminders')} />
+            <Row flat title="Report a problem" onPress={() => router.push('/report/new')} />
+            <Row flat title="My reports" badge={unread ? `${unread} new` : undefined} onPress={() => router.push('/report')} />
+          </RowGroup>
+        </Band>
 
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 16, borderRadius: R.tile, backgroundColor: C.surface }}>
-          <ExtraIcon name="lock" size={20} color={C.muted} />
-          <Text style={[T.small, { flex: 1, lineHeight: 19 }]}>
-            Your body photos and your messages to the coach are processed by our AI provider to build your plan and reply to you. Faces are blurred on your phone before any photo is
-            uploaded, and photos are stored privately: only you can see them.
-          </Text>
-        </View>
-
-        <Button label="Sign out" variant="danger" onPress={confirmSignOut} />
-
-        <DeleteData />
+        <Band tone="white" style={{ gap: 28, paddingBottom: 40 }}>
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole="header" style={T.h2}>
+              Your privacy
+            </Text>
+            <Text style={T.body}>
+              Your body photos and your messages to the coach are processed by our AI provider to build your plan and reply to you. Faces are blurred on your phone before any photo is
+              uploaded, and photos are stored privately: only you can see them.
+            </Text>
+          </View>
+          <Button label="Sign out" variant="secondary" onPress={confirmSignOut} />
+          <DeleteData />
+        </Band>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

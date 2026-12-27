@@ -85,7 +85,7 @@ function RegionBox({
   box: Box;
   uri: string;
   /** 'area': the blurred inside, the outline and the drag surface.
-      'handles': the resize dot and the remove button, drawn above every area. */
+      'handles': the resize block and the remove button, drawn above every area. */
   layer: 'area' | 'handles';
   handleShift: number;
   selected: boolean;
@@ -146,18 +146,18 @@ function RegionBox({
   const top = r.y * box.h;
   const w = r.width * box.w;
   const h = r.height * box.h;
-  const stroke = selected ? C.green : C.stone;
+  const stroke = selected ? C.green : C.carbon;
 
   if (layer === 'handles') {
     return (
       <View style={{ position: 'absolute', left, top, width: w, height: h }} pointerEvents="box-none">
-        {/* Corner handle: a 26px dot with a 44px touch area. */}
+        {/* Corner handle: a 26px block with a 44px touch area. */}
         <View
           {...resize.panHandlers}
           accessibilityLabel={`Resize blur area ${index + 1}`}
           style={{ position: 'absolute', right: -22 + handleShift, bottom: -22 + handleShift, width: HANDLE, height: HANDLE, alignItems: 'center', justifyContent: 'center', cursor: 'nwse-resize' } as object}
         >
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: selected ? C.green : C.stone, borderWidth: 3, borderColor: C.bg }} />
+          <View style={{ width: 26, height: 26, borderRadius: 4, backgroundColor: selected ? C.green : C.card, borderWidth: 3, borderColor: C.text }} />
         </View>
 
         {selected ? (
@@ -167,8 +167,8 @@ function RegionBox({
             accessibilityLabel={`Remove blur area ${index + 1}`}
             style={{ position: 'absolute', right: -22, top: -22, width: HANDLE, height: HANDLE, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.lineStrong, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="close" size={14} color={C.text} strokeWidth={2.6} />
+            <View style={{ width: 28, height: 28, borderRadius: 4, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="close" size={16} color={C.card} strokeWidth={2.6} />
             </View>
           </Pressable>
         ) : null}
@@ -255,8 +255,8 @@ export function BlurEditor({
   return (
     <View style={{ flex: 1, minHeight: 240, alignItems: 'center', justifyContent: 'center' }} onLayout={onLayout}>
       {w > 0 ? (
-        <View style={{ width: w, height: h, borderRadius: 14, overflow: 'visible' }}>
-          <Image source={{ uri }} style={{ width: w, height: h, borderRadius: 14 }} resizeMode="cover" accessibilityLabel="Your photo" />
+        <View style={{ width: w, height: h, borderRadius: 0, overflow: 'visible' }}>
+          <Image source={{ uri }} style={{ width: w, height: h, borderRadius: 0 }} resizeMode="cover" accessibilityLabel="Your photo" />
           {(['area', 'handles'] as const).flatMap((layer) =>
             regions.map((r, i) => (
               <RegionBox
@@ -292,7 +292,7 @@ export function newRegion(existing: number): BlurRegion {
 
 export function RegionCount({ n }: { n: number }) {
   return (
-    <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 13, color: C.muted }}>
+    <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: C.text }}>
       {n === 0 ? 'No blur areas' : `${n} blur area${n === 1 ? '' : 's'}`}
     </Text>
   );

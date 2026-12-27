@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Platform, Pressable, Text, View, ViewStyle } from 'react-native';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, FONT, R, T } from '../../design';
 import { haptic } from '../../lib/haptics';
 import { Icon, IconName } from '../Icon';
 import { Button } from '../Button';
@@ -14,8 +14,8 @@ import { SwipeRow } from '../SwipeRow';
 import { segmentX } from '../../lib/motionMath';
 
 /** One choice out of a few, side by side (radio group). The one segmented
-    control in the app: the selected segment is raised Carbon with a white
-    label, never a green fill. The raised thumb slides to a new choice on a
+    control in the app: the selected segment is Black with a White label.
+    The black thumb slides to a new choice on a
     touch spring (about 250ms, no visible overshoot); Reduce Motion: it
     jumps. */
 export function Segmented<V extends string | number>({
@@ -67,9 +67,7 @@ export function Segmented<V extends string | number>({
             bottom: 4,
             width: seg.w,
             borderRadius: R.pill,
-            backgroundColor: C.raised,
-            borderWidth: 1,
-            borderColor: C.lineStrong,
+            backgroundColor: C.text,
             transform: [{ translateX: x }],
           }}
         />
@@ -91,12 +89,10 @@ export function Segmented<V extends string | number>({
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: 4,
-              backgroundColor: on ? (thumb ? 'transparent' : C.raised) : pressed ? C.card : 'transparent',
-              borderWidth: 1,
-              borderColor: on && !thumb ? C.lineStrong : 'transparent',
+              backgroundColor: on ? (thumb ? 'transparent' : C.text) : pressed ? C.pressed : 'transparent',
             })}
           >
-            <Text style={{ fontFamily: on ? FONT.bodySemi : FONT.bodyMedium, fontSize: 14, lineHeight: 18, textAlign: 'center', color: on ? C.text : C.muted }}>{o.label}</Text>
+            <Text style={{ fontFamily: on ? FONT.bodySemi : FONT.bodyMedium, fontSize: 15, lineHeight: 20, textAlign: 'center', color: on ? D.text : C.text }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -105,7 +101,7 @@ export function Segmented<V extends string | number>({
 }
 
 /** A tap answer or quick choice, the one chip style in the app: selected
-    chips get the green tint, a green border and green text. `multi` chips
+    chips are solid green, the rest are white. `multi` chips
     (pick several) are checkboxes and show a check when on; the rest are
     radios, or plain buttons when `selected` is left out. */
 export function Chip({
@@ -138,13 +134,13 @@ export function Chip({
         paddingHorizontal: 16,
         borderRadius: R.pill,
         borderWidth: 1,
-        borderColor: selected ? C.greenBorder : C.lineStrong,
-        backgroundColor: selected ? C.greenTint : pressed ? C.raised : 'transparent',
+        borderColor: selected ? C.text : C.lineStrong,
+        backgroundColor: selected ? C.green : pressed ? C.raised : C.card,
         transform: [{ scale: pressed && !reduce ? 0.97 : 1 }],
       })}
     >
-      {multi && selected ? <Icon name="check" size={16} color={C.green} strokeWidth={2.6} /> : null}
-      <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: selected ? C.green : C.text }}>{label}</Text>
+      {multi && selected ? <Icon name="check" size={16} color={C.text} strokeWidth={2.6} /> : null}
+      <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, color: C.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -185,9 +181,7 @@ export function ChoiceRow({
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderRadius: R.tile,
-        backgroundColor: selected ? C.greenTint : pressed ? C.raised : C.surface,
-        borderWidth: 1,
-        borderColor: selected ? C.greenBorder : 'transparent',
+        backgroundColor: selected ? C.green : pressed ? C.raised : C.bg,
         opacity: disabled ? 0.45 : 1,
       })}
     >
@@ -196,16 +190,16 @@ export function ChoiceRow({
         <Text style={T.bodyStrong}>{title}</Text>
         {detail ? <Text style={T.meta}>{detail}</Text> : null}
       </View>
-      {right ?? (selected ? <Icon name="check" size={20} color={C.green} strokeWidth={2.6} /> : null)}
+      {right ?? (selected ? <Icon name="check" size={20} color={C.text} strokeWidth={2.6} /> : null)}
     </Pressable>
   );
 }
 
 /** One set in the workout: tap to tick it done (or untick it), or swipe it
-    right to tick it. Ticking gives a light tap (a short buzz on Android web)
+    right to tick it. The next one to do is Green, done ones are Black. Ticking gives a light tap (a short buzz on Android web)
     and the check pops in (0.8 to 1, 180ms, ease-out quart); unticking and
     Reduce Motion stay still. */
-export function SetTile({ index, load, on, onToggle }: { index: number; load: string; on: boolean; onToggle: () => void }) {
+export function SetTile({ index, load, on, next, onToggle }: { index: number; load: string; on: boolean; next?: boolean; onToggle: () => void }) {
   const reduce = useReduceMotion();
   const scale = useRef(new Animated.Value(1)).current;
   const was = useRef(on);
@@ -226,83 +220,79 @@ export function SetTile({ index, load, on, onToggle }: { index: number; load: st
   };
 
   return (
-    <SwipeRow label="Done" compact enabled={!on} onCommit={press} style={{ minWidth: 72, flexGrow: 1, flexBasis: 72, maxWidth: 110 }}>
+    <SwipeRow label="Done" compact enabled={!on} onCommit={press} style={{ minWidth: 72, flexGrow: 1, flexBasis: 72 }}>
       <Pressable
         onPress={press}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
         accessibilityLabel={`Set ${index + 1}, ${load}`}
         style={({ pressed }) => ({
-          minHeight: 56,
-          paddingVertical: 8,
+          minHeight: 72,
+          paddingVertical: 10,
           borderRadius: R.tile,
-          backgroundColor: pressed ? C.raised : on ? C.greenTint : C.surface,
-          borderWidth: 1,
-          borderColor: on ? C.greenBorder : C.lineStrong,
+          backgroundColor: on ? C.text : next ? (pressed ? C.greenPressed : C.green) : pressed ? C.pressed : C.bg,
           alignItems: 'center',
           justifyContent: 'center',
         })}
       >
         {on ? (
           <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, transform: [{ scale }] }}>
-            <Icon name="check" size={16} color={C.green} strokeWidth={2.6} />
-            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.green }}>Done</Text>
+            <Icon name="check" size={16} color={D.green} strokeWidth={2.6} />
+            <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: D.text }}>Done</Text>
           </Animated.View>
         ) : (
-          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: C.text }}>Set {index + 1}</Text>
+          <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: C.text }}>Set {index + 1}</Text>
         )}
-        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 12, color: on ? C.stone : C.muted, marginTop: 2 }}>{load}</Text>
+        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 20, color: on ? D.muted : next ? C.text : C.muted, marginTop: 2 }}>{load}</Text>
       </Pressable>
     </SwipeRow>
   );
 }
 
-/** Loading, empty and error blocks, designed instead of defaulted. */
+/** Loading, empty and error blocks: plain words at the left edge, and the
+    one thing to do about it. */
 export function StateBlock({
   kind,
   title,
   body,
-  icon,
   action,
   style,
 }: {
   kind: 'loading' | 'empty' | 'error';
   title: string;
   body?: string;
+  /** No longer drawn; kept so callers need no change. */
   icon?: IconName;
   action?: { label: string; onPress: () => void; variant?: 'primary' | 'secondary' };
   style?: ViewStyle;
 }) {
   return (
-    <View
-      accessibilityLiveRegion="polite"
-      style={[{ alignItems: 'center', gap: 12, paddingVertical: 28, paddingHorizontal: 12 }, style]}
-    >
+    <View accessibilityLiveRegion="polite" style={[{ alignItems: 'flex-start', gap: 14, paddingVertical: 20 }, style]}>
       {kind === 'loading' ? (
-        <ActivityIndicator color={C.green} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <ActivityIndicator color={C.text} />
+          <Text style={T.bodyStrong}>{title}</Text>
+        </View>
       ) : (
-        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon ?? (kind === 'error' ? 'refresh' : 'plus')} size={26} color={kind === 'error' ? C.warn : C.stone} />
+        <View style={{ gap: 4 }}>
+          <Text style={T.h3}>{title}</Text>
+          {body ? <Text style={[T.body, { color: C.muted }]}>{body}</Text> : null}
         </View>
       )}
-      <View style={{ gap: 4, alignItems: 'center' }}>
-        <Text style={[kind === 'loading' ? T.meta : T.h3, { textAlign: 'center' }]}>{title}</Text>
-        {body ? <Text style={[T.meta, { textAlign: 'center', maxWidth: 320 }]}>{body}</Text> : null}
-      </View>
       {action ? <Button compact variant={action.variant ?? 'secondary'} label={action.label} onPress={action.onPress} /> : null}
     </View>
   );
 }
 
-/** "520 kcal · 30 P · 44 C · 22 F" with the units spelled out for screen readers. */
+/** "520 kcal, 30g protein, 44g carbs, 22g fat", also the label spelled out for screen readers. */
 export function macroText(m: { kcal: number; protein: number; carbs?: number; fat?: number }): string {
-  return `${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}g protein · ${Math.round(m.carbs ?? 0)}g carbs · ${Math.round(m.fat ?? 0)}g fat`;
+  return `${Math.round(m.kcal)}\u00A0kcal, ${Math.round(m.protein)}g\u00A0protein, ${Math.round(m.carbs ?? 0)}g\u00A0carbs, ${Math.round(m.fat ?? 0)}g\u00A0fat`;
 }
 
 export function MacroLine({ m, strong }: { m: { kcal: number; protein: number; carbs?: number; fat?: number }; strong?: boolean }) {
   return (
-    <Text style={[T.small, strong ? { color: C.stone } : null]} accessibilityLabel={macroText(m)}>
-      <Text style={{ fontFamily: FONT.displaySemi, color: strong ? C.text : C.stone }}>{Math.round(m.kcal)}</Text> kcal · P {Math.round(m.protein)}g · C {Math.round(m.carbs ?? 0)}g · F {Math.round(m.fat ?? 0)}g
+    <Text style={[T.meta, strong ? { color: C.text } : null]} accessibilityLabel={macroText(m)}>
+      <Text style={{ fontFamily: FONT.bodyBold, color: C.text }}>{Math.round(m.kcal)}</Text>{`\u00A0kcal, ${Math.round(m.protein)}g\u00A0protein, ${Math.round(m.carbs ?? 0)}g\u00A0carbs, ${Math.round(m.fat ?? 0)}g\u00A0fat`}
     </Text>
   );
 }
@@ -315,13 +305,13 @@ export function Meter({ label, value, target, unit }: { label: string; value: nu
       <Text style={T.small}>{label}</Text>
       <Text style={{ fontFamily: FONT.displaySemi, fontSize: 16, color: C.text }}>
         {Math.round(value)}
-        <Text style={{ fontFamily: FONT.body, fontSize: 13, color: C.muted }}>
+        <Text style={{ fontFamily: FONT.body, fontSize: 14, color: C.muted }}>
           /{Math.round(target)}
           {unit}
         </Text>
       </Text>
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: C.raised, overflow: 'hidden' }}>
-        <View style={{ height: 4, width: `${frac * 100}%`, backgroundColor: C.stone, borderRadius: 2 }} />
+      <View style={{ height: 8, borderRadius: 2, backgroundColor: C.surface, overflow: 'hidden' }}>
+        <View style={{ height: 8, width: `${frac * 100}%`, backgroundColor: C.text }} />
       </View>
     </View>
   );

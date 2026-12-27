@@ -6,11 +6,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { C, card, T } from '../design';
+import { T } from '../design';
 import { usePlan } from '../planStore';
 import { Notice } from './Bits';
 import { Button } from './Button';
-import { Icon } from './Icon';
 
 export const OFFLINE_PLAN = "Can't reach BUILT. Showing your last saved plan.";
 
@@ -54,18 +53,14 @@ export function OfflineBlock({ body, onRetry }: { body: string; onRetry?: () => 
   const { reload } = usePlan();
   const [busy, setBusy] = useState(false);
   return (
-    <View style={[card, { gap: 16 }]} accessibilityLiveRegion="polite">
-      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="refresh" size={24} color={C.warn} />
-      </View>
-      <View style={{ gap: 6 }}>
-        <Text style={T.h3} accessibilityRole="header">
+    <View style={{ gap: 20 }} accessibilityLiveRegion="polite">
+      <View style={{ gap: 10 }}>
+        <Text style={T.h1} accessibilityRole="header">
           Can&apos;t reach BUILT
         </Text>
-        <Text style={[T.body, { color: C.muted }]}>{body}</Text>
+        <Text style={T.body}>{body}</Text>
       </View>
       <Button
-        variant="secondary"
         icon="refresh"
         label={busy ? 'Trying again' : 'Try again'}
         busy={busy}

@@ -32,11 +32,11 @@ export function ActivityRows({ list, onRemove }: { list: readonly Activity[]; on
   return (
     <View>
       {list.map((a, i) => (
-        <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.line }}>
+        <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.lineStrong }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={T.bodyStrong}>{activityName(a)}</Text>
-            <Text style={T.small}>
-              {a.minutes} min · {a.effort} · {a.kcal} kcal{a.source === 'health' ? ' · from your health app' : ''}
+            <Text style={T.meta}>
+              {a.minutes} min, {a.effort}, {a.kcal} kcal{a.source === 'health' ? ', from your health app' : ''}
             </Text>
           </View>
           {a.source === 'manual' ? <IconButton icon="trash" variant="bare" onPress={() => void remove(a)} accessibilityLabel={`Delete ${activityName(a)}, ${a.minutes} min`} /> : null}

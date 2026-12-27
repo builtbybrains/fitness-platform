@@ -1,18 +1,18 @@
-/* Frame for screens opened from Profile: the shared BackHeader (chevron
-   row, then the title), scrolling content and an optional sticky action
-   bar. Plus the shared loading, empty and
-   error states and the list row used across these screens. */
+/* Frame for screens opened from Profile: a White field under the status bar
+   with the back control and the screen's name very large, the content on
+   Stone, and an optional White action bar pinned at the bottom. Plus the
+   shared loading, empty and error states and the list rows used across
+   these screens. */
 
 import React from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { C, FONT, R, screen, T } from '../../design';
 import { Button } from '../Button';
-import { BackHeader } from '../training/BackHeader';
 import { Icon } from '../Icon';
-import { AnyIcon, type AnyIconName } from './icons';
+import { Column, FieldTitle, TopField } from '../TopField';
 
 export function goBack(fallback = '/(tabs)/profile') {
   if (router.canGoBack()) router.back();
@@ -25,7 +25,6 @@ export function SubScreen({
   children,
   footer,
   onBack,
-  scroll = true,
   right,
 }: {
   title: string;
@@ -33,85 +32,84 @@ export function SubScreen({
   children: React.ReactNode;
   footer?: React.ReactNode;
   onBack?: () => void;
-  scroll?: boolean;
   right?: React.ReactNode;
 }) {
-  const body = (
-    <View style={{ gap: 24 }}>
-      <BackHeader title={title} subtitle={subtitle} onBack={onBack ?? (() => goBack())} right={right} />
-      {children}
+  const inset = useSafeAreaInsets();
+  return (
+    <View style={screen}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: footer ? 32 : 40 + inset.bottom }}>
+          <TopField tone="white" onBack={onBack ?? (() => goBack())} right={right} style={{ gap: 20 }}>
+            <FieldTitle tone="white" detail={subtitle} size={title.length > 16 ? 40 : 52}>
+              {title}
+            </FieldTitle>
+          </TopField>
+          <Column style={{ paddingTop: 28, gap: 32 }}>{children}</Column>
+        </ScrollView>
+        {footer ? <ActionBar>{footer}</ActionBar> : null}
+      </KeyboardAvoidingView>
     </View>
   );
+}
+
+/** The White bar in the thumb zone that holds a screen's main action. */
+export function ActionBar({ children }: { children: React.ReactNode }) {
+  const inset = useSafeAreaInsets();
   return (
-    <SafeAreaView style={screen} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
-          {scroll ? (
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}>
-              {body}
-            </ScrollView>
-          ) : (
-            <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 8 }}>{body}</View>
-          )}
-          {footer ? (
-            <View style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 8, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.bg }}>{footer}</View>
-          ) : null}
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <View style={{ backgroundColor: C.card, paddingBottom: Math.max(inset.bottom, 12), paddingTop: 12 }}>
+      <Column style={{ gap: 8 }}>{children}</Column>
+    </View>
   );
 }
 
 export function Loading({ label }: { label: string }) {
   return (
-    <View style={{ paddingVertical: 48, alignItems: 'center', gap: 12 }} accessibilityLabel={label} accessibilityLiveRegion="polite">
-      <ActivityIndicator color={C.green} />
-      <Text style={T.meta}>{label}</Text>
+    <View style={{ paddingVertical: 24, flexDirection: 'row', alignItems: 'center', gap: 12 }} accessibilityLabel={label} accessibilityLiveRegion="polite">
+      <ActivityIndicator color={C.text} />
+      <Text style={T.body}>{label}</Text>
     </View>
   );
 }
 
 export function ErrorState({ message, onRetry, retrying }: { message: string; onRetry: () => void; retrying?: boolean }) {
   return (
-    <View style={{ paddingVertical: 32, gap: 16 }} accessibilityLiveRegion="polite">
-      <Text style={[T.body, { color: C.stone }]}>{message}</Text>
-      <Button label={retrying ? 'Trying again' : 'Try again'} variant="secondary" icon="refresh" onPress={onRetry} busy={retrying} style={{ alignSelf: 'flex-start' }} />
+    <View style={{ gap: 20 }} accessibilityLiveRegion="polite">
+      <Text style={T.h3}>{message}</Text>
+      <Button label={retrying ? 'Trying again' : 'Try again'} icon="refresh" onPress={onRetry} busy={retrying} style={{ alignSelf: 'flex-start' }} />
     </View>
   );
 }
 
-export function EmptyState({ icon, title, body, action }: { icon: AnyIconName; title: string; body: string; action?: React.ReactNode }) {
+export function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
   return (
-    <View style={{ paddingVertical: 32, gap: 16, alignItems: 'flex-start' }}>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
-        <AnyIcon name={icon} size={26} />
-      </View>
-      <View style={{ gap: 6 }}>
-        <Text style={T.h3}>{title}</Text>
-        <Text style={[T.body, { color: C.muted }]}>{body}</Text>
+    <View style={{ gap: 20, alignItems: 'flex-start' }}>
+      <View style={{ gap: 10 }}>
+        <Text style={T.h1}>{title}</Text>
+        <Text style={T.body}>{body}</Text>
       </View>
       {action}
     </View>
   );
 }
 
-/** A list row: optional icon tile, title, detail, and a chevron or a value. */
+/** A list row: a title, a line under it, and a value, a tag or a chevron. */
 export function Row({
   title,
   detail,
   value,
-  icon,
   onPress,
   badge,
   accessibilityLabel,
+  flat,
 }: {
   title: string;
   detail?: string;
   value?: string;
-  icon?: AnyIconName;
   onPress?: () => void;
   badge?: string;
   accessibilityLabel?: string;
+  /** The row lies on the ground itself: no side padding. */
+  flat?: boolean;
 }) {
   return (
     <Pressable
@@ -122,46 +120,46 @@ export function Row({
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        minHeight: 56,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        backgroundColor: pressed ? C.raised : C.card,
+        gap: 12,
+        minHeight: 64,
+        paddingVertical: 14,
+        paddingHorizontal: flat ? 0 : 18,
+        backgroundColor: pressed ? C.pressed : 'transparent',
       })}
     >
-      {icon ? (
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
-          <AnyIcon name={icon} size={20} />
-        </View>
-      ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 16, lineHeight: 22, color: C.text }}>{title}</Text>
-        {detail ? (
-          <Text style={T.meta}>{detail}</Text>
-        ) : null}
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text style={T.h3}>{title}</Text>
+        {detail ? <Text style={T.meta}>{detail}</Text> : null}
       </View>
-      {badge ? (
-        <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.pill, backgroundColor: C.greenTint, borderWidth: 1, borderColor: C.greenBorder }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.green }}>{badge}</Text>
-        </View>
-      ) : null}
-      {value ? (
-        <Text style={[T.meta, { maxWidth: '45%', textAlign: 'right' }]}>{value}</Text>
-      ) : null}
-      {onPress ? <Icon name="chevronRight" size={18} color={C.faint} /> : null}
+      {badge ? <Tag>{badge}</Tag> : null}
+      {value ? <Text style={[T.body, { maxWidth: '50%', textAlign: 'right' }]}>{value}</Text> : null}
+      {onPress ? <Icon name="chevronRight" size={20} color={C.text} /> : null}
     </Pressable>
   );
 }
 
-/** Rows grouped on one Carbon surface with hairlines between them. */
-export function RowGroup({ title, children }: { title?: string; children: React.ReactNode }) {
+/** A small Green block with one word: something waits here now. */
+export function Tag({ children }: { children: string }) {
+  return (
+    <View style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, backgroundColor: C.green }}>
+      <Text style={[T.small, { fontFamily: FONT.bodyBold, color: C.onGreen }]}>{children}</Text>
+    </View>
+  );
+}
+
+/** Rows in one list: on a White panel, or `flat` on the ground itself. */
+export function RowGroup({ title, children, flat }: { title?: string; children: React.ReactNode; flat?: boolean }) {
   const items = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ gap: 10 }}>
-      {title ? <Text style={{ fontFamily: FONT.displaySemi, fontSize: 17, color: C.text }}>{title}</Text> : null}
-      <View style={{ borderRadius: R.card, overflow: 'hidden', backgroundColor: C.card }}>
+    <View style={{ gap: flat ? 6 : 14 }}>
+      {title ? (
+        <Text accessibilityRole="header" style={T.h2}>
+          {title}
+        </Text>
+      ) : null}
+      <View style={flat ? null : { borderRadius: R.card, overflow: 'hidden', backgroundColor: C.card }}>
         {items.map((child, i) => (
-          <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: C.line } : undefined}>
+          <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: flat ? C.lineStrong : C.line } : undefined}>
             {child}
           </View>
         ))}

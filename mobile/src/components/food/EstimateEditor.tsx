@@ -8,7 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 import { C, FONT, R, T } from '../../design';
 import { Field } from '../Field';
 import { Icon } from '../Icon';
-import { Chip } from '../training/Controls';
+import { Chip, MacroLine } from '../training/Controls';
 import type { FoodItem, MealSlot } from '../../types';
 
 export type EditableEstimate = {
@@ -80,7 +80,7 @@ export function EstimateEditor({ value, onChange }: { value: EditableEstimate; o
     <View style={{ gap: 16 }}>
       <Field label="Name" value={value.label} onChangeText={(t) => set({ label: t })} maxLength={120} />
       <View style={{ gap: 8 }}>
-        <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>Meal</Text>
+        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text }}>Meal</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Which meal">
           {SLOTS.map((s) => (
             <Chip key={s} label={s} selected={value.slot === s} onPress={() => set({ slot: value.slot === s ? '' : s })} />
@@ -94,27 +94,25 @@ export function EstimateEditor({ value, onChange }: { value: EditableEstimate; o
         {numField('fat', 'Fat (g)')}
       </View>
       {value.items.length ? (
-        <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What&apos;s in it</Text>
+        <View>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text }}>What&apos;s in it</Text>
           {value.items.map((it, i) => (
             <View
               key={`${it.name}-${i}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingLeft: 14, borderRadius: R.input, backgroundColor: C.surface }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.lineStrong }}
             >
               <View style={{ flex: 1, gap: 1, paddingVertical: 6 }}>
                 <Text style={T.body}>
                   {it.name}
-                  {it.portion ? <Text style={{ color: C.muted }}> · {it.portion}</Text> : null}
+                  {it.portion ? <Text style={{ color: C.muted }}>, {it.portion}</Text> : null}
                 </Text>
-                <Text style={T.small}>
-                  {it.kcal} kcal · P {it.protein}g · C {it.carbs}g · F {it.fat}g
-                </Text>
+                <MacroLine m={it} />
               </View>
               <Pressable
                 onPress={() => removeItem(i)}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${it.name}`}
-                style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: pressed ? C.raised : 'transparent' })}
+                style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: R.input, backgroundColor: pressed ? C.raised : 'transparent' })}
               >
                 <Icon name="close" size={18} color={C.muted} />
               </Pressable>

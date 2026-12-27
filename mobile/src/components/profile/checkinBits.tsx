@@ -3,7 +3,7 @@
 
 import { Text, View } from 'react-native';
 
-import { C, card, FONT, R, T } from '../../design';
+import { C, D, FONT, R, T } from '../../design';
 import { BuiltMark } from '../BuiltLogo';
 import { Notice } from '../Bits';
 import { DrawCheck } from '../DrawCheck';
@@ -104,16 +104,15 @@ export function answersSummary(a: CheckinAnswers): { label: string; value: strin
 export function CheckinResultView({ summary, changes, weight, saved }: { summary: string; changes: PlanChanges | null; weight: number | null | undefined; saved?: boolean }) {
   const delta = changes?.kcal_delta ?? 0;
   return (
-    <View style={{ gap: 20 }}>
+    <View style={{ gap: 28 }}>
       {weight != null ? (
-        <View style={[card, { flexDirection: 'row', alignItems: 'center', gap: 16 }]}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={T.small}>Logged today</Text>
-            <Text style={T.number}>{weight} kg</Text>
-          </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Text accessibilityLabel={`Logged ${weight} kg`} style={[T.number, { flex: 1 }]}>
+            {weight} kg
+          </Text>
           {saved ? (
-            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Saved">
-              <DrawCheck size={26} />
+            <View style={{ width: 56, height: 56, borderRadius: R.tile, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Saved">
+              <DrawCheck size={34} color={D.green} strokeWidth={3} />
             </View>
           ) : null}
         </View>
@@ -121,20 +120,22 @@ export function CheckinResultView({ summary, changes, weight, saved }: { summary
         <Notice tone="success">Check-in saved.</Notice>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-        <BuiltMark size={32} />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.green }}>Your coach</Text>
+        <View style={{ width: 40, height: 40, borderRadius: R.tile, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <BuiltMark size={18} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={T.h3}>Your coach</Text>
           <Text style={T.body}>{summary || 'Check-in saved.'}</Text>
         </View>
       </View>
       {changes ? (
-        <View style={{ gap: 12, padding: 20, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.greenBorder }}>
-          <Text style={T.h3}>What changed in your plan</Text>
+        <View style={{ gap: 12, padding: 20, borderRadius: R.card, backgroundColor: C.card }}>
+          <Text style={T.h2}>What changed in your plan</Text>
           {delta !== 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
               <Text style={[T.meta, { textDecorationLine: 'line-through' }]}>{changes.kcal_before.toLocaleString()} kcal</Text>
-              <Text style={{ fontFamily: FONT.displaySemi, fontSize: 22, color: C.text }}>{changes.kcal_after.toLocaleString()} kcal a day</Text>
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, color: C.green }}>
+              <Text style={{ fontFamily: FONT.displaySemi, fontSize: 24, color: C.text }}>{changes.kcal_after.toLocaleString()} kcal a day</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text }}>
                 {delta > 0 ? '+' : ''}
                 {delta}
               </Text>
@@ -142,7 +143,7 @@ export function CheckinResultView({ summary, changes, weight, saved }: { summary
           ) : (
             <Text style={T.meta}>Calories stay at {changes.kcal_after.toLocaleString()} a day.</Text>
           )}
-          <Text style={[T.body, { color: C.stone }]}>{changes.changes}</Text>
+          <Text style={T.body}>{changes.changes}</Text>
         </View>
       ) : null}
     </View>

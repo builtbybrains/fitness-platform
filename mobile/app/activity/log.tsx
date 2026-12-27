@@ -12,10 +12,10 @@
 
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { C, card as cardStyle, FONT, screen, T } from '../../src/design';
+import { C, FONT, screen, T } from '../../src/design';
 import { usePlan } from '../../src/planStore';
 import { kindOn } from '../../src/planData';
 import { activitiesFor, activityDef, DEFAULT_WEIGHT_KG, EFFORT_HINTS, EFFORTS, type ActivityKind, type Effort, isActivityKind, kcalFor, MAX_ACTIVITY_MINUTES } from '../../src/data/activities';
@@ -27,7 +27,8 @@ import { DAY_FULL } from '../../src/components/training/labels';
 import { Button, LinkButton } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
 import { Field } from '../../src/components/Field';
-import { Icon } from '../../src/components/Icon';
+import { SavedBlock } from '../../src/components/training/SavedBlock';
+import { BottomBar } from '../../src/components/training/BottomBar';
 import { BackHeader, goBack } from '../../src/components/training/BackHeader';
 import { Chip, Segmented } from '../../src/components/training/Controls';
 
@@ -46,7 +47,6 @@ export default function LogActivityScreen() {
   const params = useLocalSearchParams<{ day?: string; kind?: string }>();
   const { todayId, weekStart, profile, logActivity, days, history, schedule, sportMinutes } = usePlan();
   const celebration = useCelebration();
-  const inset = useSafeAreaInsets();
   const fromPlan = !!params.day;
   const picker = useMemo(() => activitiesFor(profile?.sports), [profile?.sports]);
   const [kind, setKind] = useState<ActivityKind>(() => {
@@ -119,7 +119,7 @@ export default function LogActivityScreen() {
   return (
     <SafeAreaView style={screen} edges={['top']}>
       <Stack.Screen options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 28, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <BackHeader
           title={saved ? 'Logged' : fromPlan ? 'Log a sport' : 'Log an activity'}
           subtitle={saved ? undefined : "Anything you did outside your plan counts. 30 minutes or more counts as the day's workout."}
@@ -127,23 +127,17 @@ export default function LogActivityScreen() {
         />
 
         {saved ? (
-          <View style={[cardStyle, { alignItems: 'center', gap: 12, paddingVertical: 32 }]} accessibilityLiveRegion="polite">
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.greenTint, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="check" size={30} color={C.green} strokeWidth={2.6} />
-            </View>
-            <Text style={[T.h2, { textAlign: 'center' }]}>
-              {saved.minutes} min of {saved.name.toLowerCase()}
-            </Text>
-            {saved.counts ? <Text style={[T.bodyStrong, { textAlign: 'center', color: C.green }]}>{saved.counts}</Text> : null}
-            <Text style={[T.meta, { textAlign: 'center' }]}>About {saved.kcal} kcal burned. It&apos;s on your plan, Today and in Progress.</Text>
-            <LinkButton onPress={another} accessibilityLabel="Log another activity">
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Log another</Text>
+          <View style={{ gap: 16 }} accessibilityLiveRegion="polite">
+            <SavedBlock title={`${saved.minutes} min of ${saved.name.toLowerCase()}`} detail={saved.counts ?? undefined} />
+            <Text style={T.body}>About {saved.kcal} kcal burned. It&apos;s on Today, your plan and in Progress.</Text>
+            <LinkButton align="flex-start" onPress={another} accessibilityLabel="Log another activity">
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text, textDecorationLine: 'underline' }}>Log another</Text>
             </LinkButton>
           </View>
         ) : (
           <>
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>What did you do?</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>What did you do?</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Activity">
                 {picker.map((a) => (
                   <Chip key={a.kind} label={a.label} selected={kind === a.kind} onPress={() => setKind(a.kind)} />
@@ -170,26 +164,22 @@ export default function LogActivityScreen() {
             </View>
 
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>How hard was it?</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>How hard was it?</Text>
               <Segmented label="Effort" value={effort} onChange={setEffort} options={EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }))} />
               <Text style={T.meta}>{EFFORT_HINTS[effort]}</Text>
             </View>
 
             <View style={{ gap: 10 }}>
-              <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 14, color: C.stone }}>When</Text>
+              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>When</Text>
               <Segmented label="When" value={when} onChange={setWhen} options={whenOptions} />
             </View>
 
-            <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 16 }]} accessible accessibilityLabel={`About ${valid ? kcal : 0} calories burned`}>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="flame" size={24} color={C.stone} />
+            <View accessible accessibilityLabel={`About ${valid ? kcal : 0} calories burned`}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+                <Text style={T.number}>{valid ? kcal : 0}</Text>
+                <Text style={[T.bodyStrong, { paddingBottom: 9 }]}>kcal burned</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: FONT.displaySemi, fontSize: 28, lineHeight: 34, color: C.text }}>{valid ? kcal : 0} kcal</Text>
-                <Text style={T.small}>
-                  {weight ? `Estimated for ${weight} kg.` : `Estimated for ${DEFAULT_WEIGHT_KG} kg. Add your weight in Profile for a closer number.`}
-                </Text>
-              </View>
+              <Text style={T.meta}>{weight ? `An estimate for ${weight} kg.` : `An estimate for ${DEFAULT_WEIGHT_KG} kg. Add your weight in Profile for a closer number.`}</Text>
             </View>
 
             {error ? <Notice tone="error">{error}</Notice> : null}
@@ -197,28 +187,13 @@ export default function LogActivityScreen() {
         )}
       </ScrollView>
 
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          paddingHorizontal: 20,
-          paddingTop: 12,
-          paddingBottom: 12 + inset.bottom,
-          backgroundColor: C.bg,
-          borderTopWidth: 1,
-          borderTopColor: C.line,
-        }}
-      >
-        <View style={{ maxWidth: 600, width: '100%', alignSelf: 'center' }}>
+      <BottomBar>
           {saved ? (
-            <Button label="Done" onPress={() => goBack(fromPlan ? '/(tabs)/plan' : '/(tabs)')} />
+            <Button label="Done" style={{ flex: 1 }} onPress={() => goBack(fromPlan ? '/(tabs)/plan' : '/(tabs)')} />
           ) : (
-            <Button icon="check" label={valid ? `Log ${mins} min of ${name.toLowerCase()}` : 'Log activity'} onPress={() => void save()} busy={busy} disabled={!valid} />
+            <Button icon="check" label={valid ? `Log ${mins} min of ${name.toLowerCase()}` : 'Log activity'} onPress={() => void save()} busy={busy} disabled={!valid} style={{ flex: 1 }} />
           )}
-        </View>
-      </View>
+      </BottomBar>
     </SafeAreaView>
   );
 }

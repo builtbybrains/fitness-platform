@@ -23,7 +23,7 @@ import type { BlurredPhoto, BodyAnalysis, BodyPhoto, BodyPhotoKind, BodyPhotoSou
 
 const BUCKET = 'body-photos';
 const MAX_BYTES = 6 * 1024 * 1024;
-const PHOTO_ACCOUNT = 'Progress photos need an account so they can be stored privately. Sign up free to add them.';
+const PHOTO_ACCOUNT = 'Progress photos need an account so they can be stored privately. Create one to add them.';
 
 /** A new id for a set of photos taken together. */
 export function newPhotoSetId(): string {

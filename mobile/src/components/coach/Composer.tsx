@@ -1,21 +1,20 @@
 /* The message composer: the meal photo shortcut, the text field, the
    dictation mic (web, where the browser can turn speech into text) and the
-   green send button. Under it, when the day's allowance runs low, how many
+   black send button. Under it, when the day's allowance runs low, how many
    messages are left; at none, send is off and the line says why.
 
    Dictation: tap the mic and speak; the words land in the field as you go
-   (interim results), a light tap marks start and stop, and a green ring
-   pulses round the mic while it listens (Reduce Motion: a still ring).
+   (interim results), a light tap marks start and stop, and the mic turns
+   into a green block while it listens.
    Tap again to stop. The whole composer sits in a NoTabSwipe area, so
    caret and selection drags never change tab. */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
-import { C, FONT } from '../../design';
+import { C, FONT, R } from '../../design';
 import { haptic } from '../../lib/haptics';
 import { IconButton } from '../Button';
-import { useReduceMotion } from '../motion';
 import { NoTabSwipe } from '../ScreenFade';
 import { CoachIconButton } from './icons';
 
@@ -37,37 +36,6 @@ function speechCtor(): (new () => Recognition) | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
-/** A green ring round the mic while it listens: it grows and fades out on
-    a 1.2s loop. Reduce Motion: it stays put. */
-function ListeningRing({ size }: { size: number }) {
-  const reduce = useReduceMotion();
-  const t = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduce) return;
-    const a = Animated.loop(Animated.timing(t, { toValue: 1, duration: 1200, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }));
-    a.start();
-    return () => {
-      a.stop();
-      t.setValue(0);
-    };
-  }, [reduce, t]);
-  return (
-    <Animated.View
-      style={{
-        pointerEvents: 'none',
-        position: 'absolute',
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        borderWidth: 2,
-        borderColor: C.green,
-        opacity: reduce ? 1 : t.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }),
-        transform: [{ scale: reduce ? 1 : t.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.35] }) }],
-      }}
-    />
-  );
 }
 
 type Props = {
@@ -146,8 +114,8 @@ export function Composer({ value, onChange, onSend, onPhoto, busy, remaining }: 
   const placeholder = Speech && width < 400 ? 'Ask your coach' : 'Ask your coach anything';
 
   return (
-    <NoTabSwipe style={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.bg, gap: 6 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 680, width: '100%', alignSelf: 'center' }}>
+    <NoTabSwipe style={{ paddingHorizontal: 12, paddingVertical: 12, backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.line, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 600, width: '100%', alignSelf: 'center' }}>
         <IconButton icon="camera" variant="bare" onPress={onPhoto} accessibilityLabel="Log a meal from a photo" />
         <View
           style={{
@@ -155,13 +123,13 @@ export function Composer({ value, onChange, onSend, onPhoto, busy, remaining }: 
             flexDirection: 'row',
             alignItems: 'center',
             gap: 2,
-            paddingLeft: 18,
+            paddingLeft: 14,
             paddingRight: 4,
             minHeight: 52,
-            borderRadius: 26,
+            borderRadius: R.input,
             backgroundColor: C.card,
-            borderWidth: 1,
-            borderColor: focused || listening ? C.green : C.inputBorder,
+            borderWidth: 2,
+            borderColor: focused || listening ? C.text : C.inputBorder,
           }}
         >
           <TextInput
@@ -192,12 +160,11 @@ export function Composer({ value, onChange, onSend, onPhoto, busy, remaining }: 
           />
           {Speech ? (
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              {listening ? <ListeningRing size={40} /> : null}
               <CoachIconButton
                 icon="mic"
                 variant="bare"
                 size={40}
-                color={listening ? C.green : C.text}
+                color={C.text}
                 selected={listening}
                 onPress={listening ? stopDictation : startDictation}
                 accessibilityLabel={listening ? 'Stop dictation' : 'Dictate a message'}
@@ -205,18 +172,18 @@ export function Composer({ value, onChange, onSend, onPhoto, busy, remaining }: 
               />
             </View>
           ) : null}
-          <IconButton icon="arrowRight" variant="green" size={44} onPress={send} disabled={!canSend} busy={busy} accessibilityLabel="Send message" />
         </View>
+        <IconButton icon="arrowRight" variant="black" size={52} onPress={send} disabled={!canSend} busy={busy} accessibilityLabel="Send message" />
       </View>
       {micError ? (
-        <Text accessibilityLiveRegion="polite" style={{ fontFamily: FONT.bodyMedium, fontSize: 13, lineHeight: 18, color: C.warn, textAlign: 'center', maxWidth: 680, alignSelf: 'center' }}>
+        <Text accessibilityLiveRegion="polite" style={{ fontFamily: FONT.bodyMedium, fontSize: 14, lineHeight: 20, color: C.warn, textAlign: 'center', maxWidth: 680, alignSelf: 'center' }}>
           {micError}
         </Text>
       ) : null}
       {remaining != null && remaining <= 10 ? (
         <Text
           accessibilityLiveRegion="polite"
-          style={{ fontFamily: FONT.bodyMedium, fontSize: 13, lineHeight: 18, color: out ? C.warn : C.muted, textAlign: 'center', maxWidth: 680, alignSelf: 'center' }}
+          style={{ fontFamily: FONT.bodyMedium, fontSize: 14, lineHeight: 20, color: out ? C.warn : C.muted, textAlign: 'center', maxWidth: 680, alignSelf: 'center' }}
         >
           {out ? "You've used today's messages. Your coach is back tomorrow." : `${remaining} ${remaining === 1 ? 'message' : 'messages'} left today`}
         </Text>

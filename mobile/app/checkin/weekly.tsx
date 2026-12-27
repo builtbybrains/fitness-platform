@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { router } from 'expo-router';
 
-import { C, T } from '../../src/design';
+import { T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { asApiError } from '../../src/api/errors';
 import { submitCheckin } from '../../src/api/checkins';
@@ -43,7 +43,7 @@ export default function WeeklyCheckin() {
 
   if (result) {
     return (
-      <QuestionShell title="Weight logged" primaryLabel="Done" onPrimary={() => goBack('/(tabs)')} secondaryLabel="See check-in history" onSecondary={() => router.replace('/checkin')}>
+      <QuestionShell tone="black" title="Weight logged" primaryLabel="Done" onPrimary={() => goBack('/(tabs)')} secondaryLabel="See check-in history" onSecondary={() => router.replace('/checkin')}>
         <CheckinResultView saved summary={result.summary} changes={result.plan_changes} weight={result.checkin.weight_kg} />
       </QuestionShell>
     );
@@ -59,7 +59,9 @@ export default function WeeklyCheckin() {
       busy={busy}
       error={err}
     >
+      <Text style={T.body}>Weight moves day to day with water and food. Your coach looks at the trend, not one number.</Text>
       <Field
+        big
         label="Weight (kg)"
         value={kg}
         onChangeText={setKg}
@@ -69,7 +71,6 @@ export default function WeeklyCheckin() {
         returnKeyType="done"
         autoFocus
       />
-      <Text style={[T.meta, { color: C.stone }]}>Weight moves day to day with water and food. Your coach looks at the trend, not one number.</Text>
     </QuestionShell>
   );
 }

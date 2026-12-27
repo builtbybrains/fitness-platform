@@ -8,7 +8,7 @@ import { Text, View } from 'react-native';
 import { C, FONT, T } from '../../design';
 import { parseRichText, truncateBlocks, type Block, type Span } from '../../lib/richText';
 
-const BODY = [T.body, { color: C.stone }];
+const BODY = [T.body, { color: C.carbon }];
 
 function Spans({ spans }: { spans: readonly Span[] }) {
   return (

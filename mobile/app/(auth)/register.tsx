@@ -1,17 +1,15 @@
 /* Create account: email and password (no email verification for now).
    A server trigger creates the profile row; the entry gate then opens the
-   questionnaire, which asks for the name first. The same floating dumbbell
-   as sign-in sits above the lockup. */
+   questionnaire, which asks for the name first. Same frame
+   as sign-in, with less field and more form. */
 
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { screen, T } from '../../src/design';
+import { C } from '../../src/design';
 import { useAuth } from '../../src/auth';
-import { BuiltLogo } from '../../src/components/BuiltLogo';
-import { AuthHero } from '../../src/components/objects/AuthHero';
+import { AuthFrame } from '../../src/components/onboarding/AuthFrame';
 import { Button } from '../../src/components/Button';
 import { Field } from '../../src/components/Field';
 import { Notice } from '../../src/components/Bits';
@@ -64,62 +62,44 @@ export default function RegisterScreen() {
   }
 
   return (
-    <SafeAreaView style={screen} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: 'center', gap: 32, maxWidth: 480, width: '100%', alignSelf: 'center' }}
-        >
-          <View style={{ alignItems: 'center', gap: 12, paddingTop: 16 }}>
-            <AuthHero />
-            <BuiltLogo height={62} tagline />
-          </View>
+    <AuthFrame line="Start here." lead="Make an account, answer a few quick questions, and your coach builds your first plan." onBack={back}>
+      <View style={{ gap: 14 }}>
+        <Field
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          placeholder="you@example.com"
+          textContentType="emailAddress"
+        />
+        <Field
+          label="Password"
+          hint="At least 8 characters."
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
+        />
+        <Field
+          label="Confirm password"
+          value={confirm}
+          onChangeText={setConfirm}
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
+          onSubmitEditing={submit}
+        />
+        {err ? <Notice tone="error">{err}</Notice> : null}
+        {info ? <Notice tone="success">{info}</Notice> : null}
+      </View>
 
-          <View style={{ gap: 16 }}>
-            <View style={{ gap: 4 }}>
-              <Text style={T.h2} accessibilityRole="header">
-                Create your account
-              </Text>
-              <Text style={T.meta}>Then a few quick questions, and your coach builds your first plan.</Text>
-            </View>
-            <Field
-              label="Email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              placeholder="you@example.com"
-              textContentType="emailAddress"
-            />
-            <Field
-              label="Password"
-              hint="At least 8 characters."
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              textContentType="newPassword"
-            />
-            <Field
-              label="Confirm password"
-              value={confirm}
-              onChangeText={setConfirm}
-              secureTextEntry
-              autoComplete="new-password"
-              textContentType="newPassword"
-              onSubmitEditing={submit}
-            />
-            {err ? <Notice tone="error">{err}</Notice> : null}
-            {info ? <Notice tone="success">{info}</Notice> : null}
-          </View>
-
-          <View style={{ gap: 12 }}>
-            <Button label={busy ? 'Creating your account' : 'Create account'} onPress={submit} busy={busy} />
-            <Button label="I have an account" variant="secondary" onPress={back} accessibilityLabel="I have an account. Sign in." />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <View style={{ gap: 8 }}>
+        <Button label={busy ? 'Creating your account' : 'Create account'} onPress={submit} busy={busy} />
+        <Button label="I have an account" variant="secondary" onPress={back} accessibilityLabel="I have an account. Sign in." style={{ backgroundColor: C.card }} />
+      </View>
+    </AuthFrame>
   );
 }

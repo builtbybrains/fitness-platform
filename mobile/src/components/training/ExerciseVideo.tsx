@@ -47,18 +47,18 @@ function ExerciseVideoSheet({ target, onClose }: { target: { ex: VideoTarget; vi
       {target ? <VideoPlayer videoId={video.videoId} title={video.title} /> : <View style={{ width: '100%', aspectRatio: 16 / 9 }} />}
       <View style={{ gap: 4 }}>
         <Text style={T.bodyStrong}>{video.title}</Text>
-        <Text style={T.small}>
+        <Text style={T.meta}>
           {video.channel}
-          {length ? ` · ${length}` : ''}
+          {length ? `, ${length}` : ''}
         </Text>
       </View>
       <LinkButton align="flex-start" onPress={() => openExternal(watchUrl(video.videoId))} accessibilityLabel={`Open ${video.title} in YouTube`}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Open in YouTube</Text>
-          <Icon name="arrowRight" size={16} color={C.muted} />
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, color: C.text }}>Open in YouTube</Text>
+          <Icon name="arrowRight" size={18} color={C.text} />
         </View>
       </LinkButton>
-      <Text style={[T.small, { color: C.faint }]}>Video from YouTube. Stop if anything hurts.</Text>
+      <Text style={T.small}>Video from YouTube. Stop if anything hurts.</Text>
     </Sheet>
   );
 }

@@ -1,10 +1,11 @@
-/* Line chart on react-native-svg. Width is measured via onLayout so the
+/* Line chart on react-native-svg: one heavy Black line, square points, the
+   latest one a larger Green block (green is now). Width is measured via onLayout so the
    points stay round. No axes: the caller renders labels with Text. On
    first view (once a third of it is on screen) the line draws itself left to right (700ms, ease-out quart)
    and each point appears as the line reaches it. */
 
 import React, { useRef, useState } from 'react';
-import Svg, { Circle, Line, Polyline } from 'react-native-svg';
+import Svg, { Line, Polyline, Rect } from 'react-native-svg';
 import { View } from 'react-native';
 
 import { C } from '../design';
@@ -18,9 +19,11 @@ type Props = {
   height?: number;
   color?: string;
   accessibilityLabel?: string;
+  /** Mark the last point in Green. Off for an illustrative sample. */
+  latest?: boolean;
 };
 
-export function LineChart({ values, height = 120, color = C.green, accessibilityLabel }: Props) {
+export function LineChart({ values, height = 120, color = C.text, accessibilityLabel, latest = true }: Props) {
   const [width, setWidth] = useState(300);
   // Starts once the real width is known, so the line draws at its true length.
   const [measured, setMeasured] = useState(false);
@@ -32,8 +35,8 @@ export function LineChart({ values, height = 120, color = C.green, accessibility
     return <View style={{ height }} />;
   }
 
-  const padX = 8;
-  const padY = 10;
+  const padX = 11;
+  const padY = 14;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
@@ -63,30 +66,33 @@ export function LineChart({ values, height = 120, color = C.green, accessibility
       accessibilityLabel={accessibilityLabel}
     >
       <Svg width={width} height={height}>
-        {[padY, height / 2, height - padY].map((y) => (
-          <Line key={y} x1={padX} y1={y} x2={width - padX} y2={y} stroke={C.lineStrong} strokeWidth={1} strokeDasharray="3 5" />
-        ))}
+        <Line x1={0} y1={height - 1} x2={width} y2={height - 1} stroke={C.lineStrong} strokeWidth={2} />
         <Polyline
           points={line}
           fill="none"
           stroke={color}
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth={4}
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
           {...(drawn < 1 ? { strokeDasharray: `${length} ${length}`, strokeDashoffset: dashOffset(length, drawn) } : null)}
         />
-        {pts.map((p, i) => (
-          <Circle
-            opacity={drawn >= reach[i] ? 1 : 0}
-            key={i}
-            cx={p.x}
-            cy={p.y}
-            r={i === pts.length - 1 ? 5 : 3}
-            fill={i === pts.length - 1 ? color : C.card}
-            stroke={color}
-            strokeWidth={2}
-          />
-        ))}
+        {pts.map((p, i) => {
+          const last = latest && i === pts.length - 1;
+          const side = last ? 18 : 8;
+          return (
+            <Rect
+              key={i}
+              opacity={drawn >= reach[i] ? 1 : 0}
+              x={p.x - side / 2}
+              y={p.y - side / 2}
+              width={side}
+              height={side}
+              fill={last ? C.green : color}
+              stroke={last ? C.text : undefined}
+              strokeWidth={last ? 3 : 0}
+            />
+          );
+        })}
       </Svg>
     </View>
   );

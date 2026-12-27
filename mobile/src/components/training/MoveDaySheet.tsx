@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { C, FONT, R, T } from '../../design';
+import { C, R, T } from '../../design';
 import type { WeekDay } from '../../planData';
 import { haptic } from '../../lib/haptics';
 import { Notice } from '../Bits';
@@ -59,14 +59,13 @@ export function MoveDaySheet({ visible, onClose, days, from, movable, today, onM
               key={d.id}
               accessible
               accessibilityLabel={`${dayTitle(d.index, d.id)}, where it is now`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.tile, borderWidth: 1, borderColor: C.line }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.tile, borderWidth: 2, borderColor: C.text }}
             >
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[T.bodyStrong, { color: C.stone }]}>{dayTitle(d.index, d.id)}</Text>
+                <Text style={T.bodyStrong}>{dayTitle(d.index, d.id)}</Text>
                 <Text style={T.meta}>Where it is now</Text>
               </View>
-              <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.muted }}>Now</Text>
-            </View>
+                          </View>
           );
         }
         const why = !can ? (d.session.kind === 'workout' && d.done.workout ? 'Done, stays put' : 'Already passed') : shows;
@@ -81,7 +80,7 @@ export function MoveDaySheet({ visible, onClose, days, from, movable, today, onM
           />
         );
       })}
-      {error ? <Notice tone="error">{error}</Notice> : <Text style={T.small}>Your coach notes the change so next week fits better.</Text>}
+      {error ? <Notice tone="error">{error}</Notice> : <Text style={T.meta}>Your coach notes the change so next week fits better.</Text>}
     </Sheet>
   );
 }

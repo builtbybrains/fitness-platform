@@ -50,7 +50,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, footer }: P
   return (
     <Modal transparent visible={mounted} onRequestClose={onClose} animationType="none" statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.72)', opacity: t }}>
+        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(8,8,8,0.6)', opacity: t }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
         </Animated.View>
         <Animated.View
@@ -61,14 +61,14 @@ export function Sheet({ visible, onClose, title, subtitle, children, footer }: P
             maxWidth: 640,
             alignSelf: 'center',
             backgroundColor: C.card,
-            borderTopLeftRadius: R.card + 8,
-            borderTopRightRadius: R.card + 8,
+            borderTopLeftRadius: R.card,
+            borderTopRightRadius: R.card,
             paddingBottom: inset.bottom,
             transform: [{ translateY }],
           }}
         >
           <View style={{ alignItems: 'center', paddingTop: 10 }}>
-            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: C.pressed }} />
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: C.lineStrong }} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 }}>
             <View style={{ flex: 1, gap: 4, paddingTop: 6 }}>

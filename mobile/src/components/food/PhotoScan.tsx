@@ -59,9 +59,9 @@ export function PhotoScan({ uri, scanning, label }: { uri: string; scanning: boo
                   left: 0,
                   right: 0,
                   top: 0,
-                  height: 2,
+                  height: 4,
                   backgroundColor: C.green,
-                  transform: [{ translateY: sweep.interpolate({ inputRange: [0, 1], outputRange: [0, height - 2] }) }],
+                  transform: [{ translateY: sweep.interpolate({ inputRange: [0, 1], outputRange: [0, height - 4] }) }],
                 }}
               />
             ) : null}
@@ -70,7 +70,7 @@ export function PhotoScan({ uri, scanning, label }: { uri: string; scanning: boo
       </View>
       {scanning ? (
         <Animated.View style={{ opacity: pulse }} accessibilityLiveRegion="polite">
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, lineHeight: 20, color: C.stone, textAlign: 'center' }}>{label}</Text>
+          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 16, lineHeight: 22, color: C.text }}>{label}</Text>
         </Animated.View>
       ) : null}
     </View>

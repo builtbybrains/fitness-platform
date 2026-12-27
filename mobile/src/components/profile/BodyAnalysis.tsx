@@ -5,10 +5,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { C, card, FONT, R, T } from '../../design';
+import { C, D, T } from '../../design';
 import { ProgressBar } from '../Bits';
 import { Icon } from '../Icon';
-import { BuiltMark } from '../BuiltLogo';
 import { useReduceMotion } from '../motion';
 import { asApiError } from '../../api/errors';
 import { runBodyAnalysis } from '../../api/photos';
@@ -46,7 +45,8 @@ export function useBodyAnalysis(userId: string | null, setId: string | null) {
 
 const PHOTO_LINES = ['Reading your photos', 'Estimating your starting point', 'Choosing your training focus'];
 
-/** Waiting state: the mark, a line that advances, a bar that fills slowly. */
+/** Waiting state, on a Black field: the steps as large lines that turn from
+    grey to White with a green tick, and a Green bar that fills slowly. */
 export function AnalysisWaiting({ title, lines = PHOTO_LINES, note = 'This takes up to a minute.' }: { title?: string; lines?: string[]; note?: string }) {
   const LINES = lines;
   const reduce = useReduceMotion();
@@ -62,27 +62,19 @@ export function AnalysisWaiting({ title, lines = PHOTO_LINES, note = 'This takes
     return () => clearInterval(id);
   }, [reduce]);
   return (
-    <View style={{ gap: 24, paddingVertical: 24, alignItems: 'flex-start' }} accessibilityLiveRegion="polite" accessibilityLabel={`${title ? `${title}. ` : ''}${LINES[i]}.`}>
-      <BuiltMark size={48} />
-      <View style={{ gap: 8, alignSelf: 'stretch' }}>
-        {title ? <Text style={T.h2}>{title}</Text> : null}
-        <Text style={[T.body, { color: C.muted }]}>{LINES[i]}. {note}</Text>
-      </View>
-      <ProgressBar value={fill} style={{ alignSelf: 'stretch' }} />
-      <View style={{ gap: 10 }}>
+    <View style={{ gap: 28, paddingBottom: 24 }} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${title ? `${title}. ` : ''}${LINES[i]}.`}>
+      <View style={{ gap: 14 }}>
         {LINES.map((l, j) => (
-          <View key={l} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            {j < i ? (
-              <Icon name="check" size={18} />
-            ) : (
-              <View style={{ width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: j === i ? C.green : C.raised }} />
-              </View>
-            )}
-            <Text style={{ fontFamily: j === i ? FONT.bodySemi : FONT.body, fontSize: 15, color: j <= i ? C.text : C.faint }}>{l}</Text>
+          <View key={l} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+            <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+              {j < i ? <Icon name="check" size={24} color={D.green} strokeWidth={3} /> : <View style={{ width: 12, height: 12, backgroundColor: j === i ? D.green : D.raised }} />}
+            </View>
+            <Text style={[T.h3, { flex: 1, color: j <= i ? D.text : D.muted }]}>{l}</Text>
           </View>
         ))}
       </View>
+      <ProgressBar value={fill} height={14} color={D.green} track={D.card} />
+      <Text style={[T.body, { color: D.muted }]}>{note}</Text>
     </View>
   );
 }
@@ -100,33 +92,33 @@ export function AnalysisResult({ analysis }: { analysis: Analysis }) {
   const r = analysis.result;
   const [lo, hi] = r.body_fat_range;
   return (
-    <View style={{ gap: 16 }}>
-      <View style={[card, { gap: 6 }]}>
-        <Text style={T.small}>Estimated body fat</Text>
-        <Text style={[T.number, { color: C.text }]}>
+    <View style={{ gap: 24 }}>
+      <View style={{ gap: 6 }}>
+        <Text style={T.h3}>Estimated body fat</Text>
+        <Text style={T.hero}>
           {lo} to {hi}%
         </Text>
-        <Text style={T.meta}>
+        <Text style={T.body}>
           {BUILD_LABEL[r.build] ?? 'Build noted'}. An estimate from photos, not a measurement{r.confidence === 'low' ? ', and a rough one' : ''}.
         </Text>
       </View>
-      {r.summary ? <Text style={[T.body, { color: C.stone }]}>{r.summary}</Text> : null}
+      {r.summary ? <Text style={[T.body, { color: C.carbon }]}>{r.summary}</Text> : null}
       {r.training_focus.length ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.stone }}>Your training focus</Text>
+          <Text style={T.h3}>Your training focus</Text>
           {r.training_focus.map((f) => (
             <View key={f} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.green, marginTop: 9 }} />
+              <View style={{ width: 8, height: 8, backgroundColor: C.text, marginTop: 8 }} />
               <Text style={[T.body, { flex: 1 }]}>{f}</Text>
             </View>
           ))}
         </View>
       ) : null}
       {r.posture_notes.length ? (
-        <View style={{ gap: 8, padding: 16, borderRadius: R.tile, backgroundColor: C.surface }}>
-          <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.stone }}>Posture notes</Text>
+        <View style={{ gap: 8 }}>
+          <Text style={T.h3}>Posture notes</Text>
           {r.posture_notes.map((n) => (
-            <Text key={n} style={T.meta}>
+            <Text key={n} style={T.body}>
               {n}
             </Text>
           ))}

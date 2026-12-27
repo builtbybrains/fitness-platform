@@ -1,5 +1,5 @@
 /* The sign-up questionnaire (PRODUCT.md "Sign-up and the questionnaire").
-   One question per screen, a progress bar, back, and every answer saved as
+   One question per screen, segments for progress, back, and every answer saved as
    the person goes (profiles.onboarding_step), so a closed app reopens at
    the same question. Under 13: blocked. 13 to 17: guardian consent. Then
    body photos (accounts only), health apps (phones only), the waiver, and
@@ -10,12 +10,12 @@ import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { C, FONT, R, T } from '../../src/design';
-import { useAuth } from '../../src/auth';
+import { D, T } from '../../src/design';
+import { useAuth, type SaveResult } from '../../src/auth';
 import { isCloudUser } from '../../src/lib/cloud';
 import { todayId } from '../../src/lib/dates';
 import { asApiError } from '../../src/api/errors';
-import { acceptWaiver, completeOnboarding, giveGuardianConsent, resumeStep, targetsFor } from '../../src/api/profile';
+import { acceptWaiver, completeOnboarding, giveGuardianConsent, resumeStep, targetsFor, validateProfilePatch } from '../../src/api/profile';
 import { generatePlan } from '../../src/api/plan';
 import { listBodyPhotos, newPhotoSetId } from '../../src/api/photos';
 import { enableHealthSync } from '../../src/api/health';
@@ -35,16 +35,18 @@ import { Field } from '../../src/components/Field';
 import { Button } from '../../src/components/Button';
 import { Notice } from '../../src/components/Bits';
 import { BuiltMark } from '../../src/components/BuiltLogo';
+import { FocusStatusBar } from '../../src/components/TopField';
 import { QuestionShell } from '../../src/components/onboarding/QuestionShell';
-import { StepObject } from '../../src/components/onboarding/StepObject';
+import { PageSlide } from '../../src/components/onboarding/PageSlide';
 import { CheckRow } from '../../src/components/onboarding/Controls';
 import { birthDateOf, draftFromProfile, QUESTIONS, type Draft, type QuestionId } from '../../src/components/onboarding/questions';
+import { advanceAfter } from '../../src/lib/autoAdvance';
 import { daysText } from '../../src/components/onboarding/options';
 import { PhotoSetPanel } from '../../src/components/profile/PhotoSetPanel';
 import { seedPhotoSet, usePhotoSet } from '../../src/components/profile/photoSetStore';
 import { AnalysisResult, AnalysisWaiting, useBodyAnalysis } from '../../src/components/profile/BodyAnalysis';
 import { requestReminderPermission } from '../../src/useReminders';
-import type { OnboardingStep, PlanResult } from '../../src/types';
+import type { OnboardingStep, PlanResult, ProfilePatchV2 } from '../../src/types';
 
 type ScreenId = QuestionId | 'guardian' | 'photo' | 'health_app' | 'waiver' | 'finish';
 type Screen = { id: ScreenId; step: OnboardingStep };
@@ -57,8 +59,12 @@ export default function Questionnaire() {
   const native = Platform.OS !== 'web' && healthPlatform() != null;
 
   const [draft, setDraft] = useState<Draft | null>(profile ? draftFromProfile(profile) : null);
-  const set = useCallback((patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d)), []);
   const [err, setErr] = useState<string | null>(null);
+  const set = useCallback((patch: Partial<Draft>) => {
+    // The message is about the old answer, so it leaves with it.
+    setErr(null);
+    setDraft((d) => (d ? { ...d, ...patch } : d));
+  }, []);
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
@@ -99,165 +105,213 @@ export default function Questionnaire() {
   const screen = index != null ? screens[Math.min(index, screens.length - 1)] : null;
   const questionCount = screens.length - 1; // the finish screen isn't a question
 
+  // A finished answer opens the next question by itself (lib/autoAdvance).
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submitRef = useRef<() => void>(() => {});
+  const stopTimer = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => stopTimer, [stopTimer]);
+
   const go = useCallback(
     (to: number) => {
+      stopTimer();
       setErr(null);
       setIndex(Math.max(0, Math.min(screens.length - 1, to)));
     },
-    [screens.length],
+    [screens.length, stopTimer],
   );
   const goTo = useCallback((id: ScreenId) => go(screens.findIndex((s) => s.id === id)), [go, screens]);
 
+  // Answers save in order behind the page. One that can't be saved is tried
+  // once more, then brings the person back to its question with the reason.
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true));
+  const onFail = useRef<(id: QuestionId, res: SaveResult) => void>(() => {});
+  onFail.current = (id, res) => {
+    if (res.code === 'under_13') return setBlocked(true);
+    goTo(id);
+    setErr(res.error ?? null);
+  };
+  const failed = useRef(false);
+  const save = (id: QuestionId, patch: ProfilePatchV2): Promise<boolean> => {
+    failed.current = false;
+    queue.current = queue.current.then(async () => {
+      if (failed.current) return false; // an earlier answer failed; this one is asked again after it
+      let res = await saveProfile(patch);
+      if (res.error && res.code !== 'under_13') {
+        await new Promise((r) => setTimeout(r, 800));
+        res = await saveProfile(patch);
+      }
+      if (!res.error) return true;
+      failed.current = true;
+      onFail.current(id, res);
+      return false;
+    });
+    return queue.current;
+  };
+  /** The page on screen now, so the one sliding away can't act. */
+  const liveId = useRef<string | null>(null);
+  liveId.current = blocked ? 'blocked' : (screen?.id ?? null);
+
   if (!profile || !draft || !screen || index == null || !userId) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Loading your questions">
-        <BuiltMark size={48} />
+      <View style={{ flex: 1, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Loading your questions">
+        <FocusStatusBar style="light" />
+        <BuiltMark size={72} />
       </View>
     );
   }
 
   const nextStepOf = (i: number): OnboardingStep => screens[Math.min(i + 1, screens.length - 1)].step;
-  const progress = Math.min(1, index / questionCount);
-  const progressLabel = `${Math.min(index + 1, questionCount)} of ${questionCount}`;
+  const step = Math.min(index + 1, questionCount);
+  const steps = questionCount;
   const back = index > 0 ? () => go(index - 1) : undefined;
 
-  // ─── under 13 ───
-  if (blocked) {
-    return (
-      <QuestionShell
-        title={UNDER_13_TEXT}
-        helper="Thanks for wanting to train with us. You can't use BUILT yet, but moving matters at every age: sport, play and time outside with friends all count."
-        primaryLabel="Change my date of birth"
-        onPrimary={() => {
-          setBlocked(false);
-          goTo('birth_date');
-        }}
-        secondaryLabel="Sign out"
-        onSecondary={() => void signOut().then(() => router.replace('/(auth)/login'))}
-        lead={<BuiltMark size={40} />}
-      >
-        <Text style={[T.meta, { color: C.stone }]}>If you typed your date of birth by mistake, change it and carry on.</Text>
-      </QuestionShell>
-    );
-  }
+  const page = () => {
+    // ─── under 13 ───
+    if (blocked) {
+      return (
+        <QuestionShell
+          title={UNDER_13_TEXT}
+          helper="Thanks for wanting to train with us. You can't use BUILT yet, but moving matters at every age: sport, play and time outside with friends all count."
+          primaryLabel="Change my date of birth"
+          onPrimary={() => {
+            setBlocked(false);
+            goTo('birth_date');
+          }}
+          secondaryLabel="Sign out"
+          onSecondary={() => void signOut().then(() => router.replace('/(auth)/login'))}
+        >
+          <Text style={T.body}>If you typed your date of birth by mistake, change it and carry on.</Text>
+        </QuestionShell>
+      );
+    }
 
-  // ─── one question ───
-  const q = QUESTIONS.find((x) => x.id === screen.id);
-  if (q) {
-    const submit = async () => {
-      const r = q.toPatch(draft, profile);
-      if ('error' in r) {
-        setErr(r.error);
-        return;
-      }
-      // Under 13: say so kindly and save nothing.
-      if (q.id === 'birth_date') {
-        const dob = birthDateOf(draft);
-        if ('value' in dob && ageRule(ageOn(dob.value, todayId())) === 'blocked') {
-          setBlocked(true);
+    // ─── one question ───
+    const q = QUESTIONS.find((x) => x.id === screen.id);
+    if (q) {
+      const submit = async () => {
+        stopTimer();
+        // Enter in a page that is already sliding away, or a second tap.
+        if (liveId.current !== q.id || busy) return;
+        const r = q.toPatch(draft, profile);
+        if ('error' in r) return setErr(r.error);
+        let willBeMinor = false;
+        if (r.patch.birth_date) {
+          const rule = ageRule(ageOn(r.patch.birth_date, todayId()));
+          // Under 13: say so kindly and save nothing.
+          if (rule === 'blocked') return setBlocked(true);
+          willBeMinor = rule === 'minor';
+        }
+        const invalid = validateProfilePatch(r.patch, profile);
+        if (invalid) return setErr(invalid.message);
+        setErr(null);
+        const saved = save(q.id, { ...r.patch, onboarding_step: willBeMinor ? 'birth_date' : nextStepOf(index) });
+        // The pages after the questions build on saved answers, and an age
+        // under 18 adds a page, so those wait. Everything else moves at once.
+        if (willBeMinor || minor || !QUESTIONS.some((x) => x.id === screens[index + 1]?.id)) {
+          setBusy(true);
+          const okay = await saved;
+          setBusy(false);
+          if (!okay) return;
+        }
+        go(index + 1);
+      };
+      submitRef.current = () => void submit();
+      const answer = (patch: Partial<Draft>) => {
+        if (liveId.current !== q.id) return;
+        stopTimer();
+        set(patch);
+        const wait = advanceAfter(q.id, patch, { ...draft, ...patch });
+        if (wait != null) timer.current = setTimeout(() => submitRef.current(), wait);
+      };
+      return (
+        <QuestionShell
+          title={q.title}
+          helper={q.helper}
+          step={step}
+          steps={steps}
+          onBack={back}
+          primaryLabel={q.cta?.(draft) ?? 'Continue'}
+          onPrimary={submit}
+          busy={busy}
+          error={err}
+        >
+          {/* The answer being saved can't change under the save. */}
+          <View key={q.id} style={{ pointerEvents: busy ? 'none' : 'auto' }}>{q.render({ draft, set: answer, profile, submit })}</View>
+        </QuestionShell>
+      );
+    }
+
+    // ─── guardian consent (13 to 17) ───
+    if (screen.id === 'guardian') return <GuardianStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
+
+    // ─── body photos ───
+    if (screen.id === 'photo') return <PhotoStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
+
+    // ─── health apps (phones only) ───
+    if (screen.id === 'health_app') {
+      const name = healthPlatform() === 'apple_health' ? 'Apple Health' : 'Health Connect';
+      const connect = async () => {
+        setBusy(true);
+        setErr(null);
+        const okay = await enableHealthSync(userId, profile).catch(() => false);
+        setBusy(false);
+        if (!okay) {
+          setErr(`${name} didn't give access. You can connect it later in Profile.`);
           return;
         }
-      }
-      setBusy(true);
-      setErr(null);
-      const willBeMinor = q.id === 'birth_date' && 'value' in birthDateOf(draft) && ageRule(ageOn((birthDateOf(draft) as { value: string }).value, todayId())) === 'minor';
-      const nextStep: OnboardingStep = q.id === 'birth_date' && willBeMinor ? 'birth_date' : nextStepOf(index);
-      const res = await saveProfile({ ...r.patch, onboarding_step: nextStep });
-      setBusy(false);
-      if (res.code === 'under_13') {
-        setBlocked(true);
-        return;
-      }
-      if (res.error) {
-        setErr(res.error);
-        return;
-      }
-      // The screen list changes when the birth date makes this a minor.
-      if (q.id === 'birth_date' && willBeMinor) {
-        setIndex(index + 1);
-        return;
-      }
-      go(index + 1);
-    };
+        await refreshProfile();
+        go(index + 1);
+      };
+      return (
+        <QuestionShell
+          title={`Connect ${name}?`}
+          helper={`BUILT reads your steps, active calories, workouts, weight and sleep, and saves the workouts you finish to ${name}. You can turn it off any time in Profile.`}
+          step={step}
+          steps={steps}
+          onBack={back}
+          primaryLabel={`Connect ${name}`}
+          onPrimary={connect}
+          busy={busy}
+          error={err}
+          secondaryLabel="Not now"
+          onSecondary={() => go(index + 1)}
+        />
+      );
+    }
+
+    // ─── waiver ───
+    if (screen.id === 'waiver') return <WaiverStep {...{ step, steps, back, onDone: () => go(index + 1) }} />;
+
+    // ─── finish ───
     return (
-      <QuestionShell
-        title={q.title}
-        helper={q.helper}
-        progress={progress}
-        progressLabel={progressLabel}
-        onBack={back}
-        primaryLabel={q.cta?.(draft) ?? 'Continue'}
-        onPrimary={submit}
-        busy={busy}
-        error={err}
-        lead={<StepObject screen={q.id} />}
-      >
-        {q.render({ draft, set, profile })}
-      </QuestionShell>
-    );
-  }
-
-  // ─── guardian consent (13 to 17) ───
-  if (screen.id === 'guardian') return <GuardianStep {...{ progress, progressLabel, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
-
-  // ─── body photos ───
-  if (screen.id === 'photo') return <PhotoStep {...{ progress, progressLabel, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
-
-  // ─── health apps (phones only) ───
-  if (screen.id === 'health_app') {
-    const name = healthPlatform() === 'apple_health' ? 'Apple Health' : 'Health Connect';
-    const connect = async () => {
-      setBusy(true);
-      setErr(null);
-      const okay = await enableHealthSync(userId, profile).catch(() => false);
-      setBusy(false);
-      if (!okay) {
-        setErr(`${name} didn't give access. You can connect it later in Profile.`);
-        return;
-      }
-      await refreshProfile();
-      go(index + 1);
-    };
-    return (
-      <QuestionShell
-        title={`Connect ${name}?`}
-        helper={`BUILT reads your steps, active calories, workouts, weight and sleep, and saves the workouts you finish to ${name}. You can turn it off any time in Profile.`}
-        progress={progress}
-        progressLabel={progressLabel}
-        onBack={back}
-        primaryLabel={`Connect ${name}`}
-        onPrimary={connect}
-        busy={busy}
-        error={err}
-        secondaryLabel="Not now"
-        onSecondary={() => go(index + 1)}
+      <FinishStep
+        onFix={(code) => {
+          if (code === 'waiver_required') goTo('waiver');
+          else if (code === 'guardian_required') goTo('guardian');
+          else goTo('birth_date');
+        }}
+        onDone={() => {
+          notifyPlanChanged();
+          router.replace('/(tabs)');
+        }}
+        applyProfile={applyProfile}
       />
     );
-  }
+  };
 
-  // ─── waiver ───
-  if (screen.id === 'waiver') return <WaiverStep {...{ progress, progressLabel, back, onDone: () => go(index + 1) }} />;
-
-  // ─── finish ───
   return (
-    <FinishStep
-      onFix={(code) => {
-        if (code === 'waiver_required') goTo('waiver');
-        else if (code === 'guardian_required') goTo('guardian');
-        else goTo('birth_date');
-      }}
-      onDone={() => {
-        notifyPlanChanged();
-        router.replace('/(tabs)');
-      }}
-      applyProfile={applyProfile}
-    />
+    <PageSlide id={liveId.current ?? 'loading'} order={blocked ? index + 0.5 : index}>
+      {page()}
+    </PageSlide>
   );
 }
 
-type StepProps = { progress: number; progressLabel: string; back?: () => void; onDone: () => void; nextStep?: OnboardingStep };
+type StepProps = { step: number; steps: number; back?: () => void; onDone: () => void; nextStep?: OnboardingStep };
 
-function GuardianStep({ progress, progressLabel, back, onDone, nextStep }: StepProps) {
+function GuardianStep({ step, steps, back, onDone, nextStep }: StepProps) {
   const { userId, profile, applyProfile, saveProfile } = useAuth();
   const [name, setName] = useState(profile?.guardian_name ?? '');
   const [agree, setAgree] = useState(!!profile?.guardian_consent_at);
@@ -287,23 +341,22 @@ function GuardianStep({ progress, progressLabel, back, onDone, nextStep }: StepP
     <QuestionShell
       title={GUARDIAN_TITLE}
       helper={GUARDIAN_TEXT}
-      lead={<StepObject screen="guardian" />}
-      progress={progress}
-      progressLabel={progressLabel}
+      step={step}
+      steps={steps}
       onBack={back}
       primaryLabel="Continue"
       onPrimary={submit}
       busy={busy}
       error={err}
     >
-      <Text style={[T.meta, { color: C.stone }]}>Hand your phone to your parent or guardian for this part.</Text>
+      <Text style={T.body}>Hand your phone to your parent or guardian for this part.</Text>
       <Field label={GUARDIAN_NAME_LABEL} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" />
       <CheckRow checked={agree} onChange={setAgree} label={GUARDIAN_ACCEPT_LABEL} />
     </QuestionShell>
   );
 }
 
-function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProps) {
+function PhotoStep({ step, steps, back, onDone, nextStep }: StepProps) {
   const { userId, saveProfile } = useAuth();
   const [setId, setSetId] = useState<string | null>(null);
   const set = usePhotoSet(setId);
@@ -345,7 +398,7 @@ function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProp
   const s = analysis.state;
   if (s.phase === 'running') {
     return (
-      <QuestionShell title="Reading your starting point" progress={progress} progressLabel={progressLabel} primaryLabel="Working" onPrimary={() => {}} busy noActions>
+      <QuestionShell title="Reading your starting point" step={step} steps={steps} tone="black" primaryLabel="Working" onPrimary={() => {}} busy noActions>
         <AnalysisWaiting />
       </QuestionShell>
     );
@@ -355,8 +408,8 @@ function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProp
       <QuestionShell
         title={s.phase === 'done' ? 'Your starting point' : 'Photos saved'}
         helper={s.phase === 'done' ? 'From your photos and answers. Your plan is built around it.' : undefined}
-        progress={progress}
-        progressLabel={progressLabel}
+        step={step}
+        steps={steps}
         onBack={() => analysis.reset()}
         primaryLabel="Continue"
         onPrimary={next}
@@ -374,8 +427,8 @@ function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProp
     <QuestionShell
       title="Body photos"
       helper="A front photo helps your coach pick the right starting point. Side and back are optional."
-      progress={progress}
-      progressLabel={progressLabel}
+      step={step}
+      steps={steps}
       onBack={back}
       primaryLabel={set.front ? 'Continue' : 'Add a front photo to continue'}
       primaryDisabled={!set.front}
@@ -383,9 +436,9 @@ function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProp
       error={err}
     >
       {setId ? <PhotoSetPanel setId={setId} source="signup" /> : null}
-      <View style={{ gap: 6, padding: 16, borderRadius: R.tile, backgroundColor: C.surface }}>
-        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.text }}>Your face is blurred on your phone</Text>
-        <Text style={T.meta}>
+      <View style={{ gap: 4 }}>
+        <Text style={T.h3}>Your face is blurred on your phone</Text>
+        <Text style={T.body}>
           Before any photo is uploaded, BUILT finds your face and blurs it into the image. Photos are stored privately, only you can see them, and they are sent to
           our AI provider only to estimate your starting point.
         </Text>
@@ -394,7 +447,7 @@ function PhotoStep({ progress, progressLabel, back, onDone, nextStep }: StepProp
   );
 }
 
-function WaiverStep({ progress, progressLabel, back, onDone }: StepProps) {
+function WaiverStep({ step, steps, back, onDone }: StepProps) {
   const { userId, profile, applyProfile } = useAuth();
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -419,9 +472,8 @@ function WaiverStep({ progress, progressLabel, back, onDone }: StepProps) {
     <QuestionShell
       title={WAIVER_TITLE}
       helper="Read this once. It's short."
-      lead={<StepObject screen="waiver" />}
-      progress={progress}
-      progressLabel={progressLabel}
+      step={step}
+      steps={steps}
       onBack={back}
       primaryLabel="Accept and build my plan"
       onPrimary={submit}
@@ -439,9 +491,9 @@ function WaiverStep({ progress, progressLabel, back, onDone }: StepProps) {
         />
       }
     >
-      <View style={{ backgroundColor: C.card, borderRadius: R.card, padding: 20, gap: 14 }} accessibilityLabel="Waiver text">
+      <View style={{ gap: 16 }} accessibilityLabel="Waiver text">
         {WAIVER_PARAGRAPHS.map((p) => (
-          <Text key={p} style={[T.body, { color: C.stone }]}>
+          <Text key={p} style={T.body}>
             {p}
           </Text>
         ))}
@@ -505,7 +557,7 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
 
   if (state.phase === 'working') {
     return (
-      <QuestionShell title="Building your plan" primaryLabel="Working" onPrimary={() => {}} noActions>
+      <QuestionShell title="Building your plan" tone="black" primaryLabel="Working" onPrimary={() => {}} noActions>
         <AnalysisWaiting lines={PLAN_LINES} note="Your coach is putting your first week together." />
       </QuestionShell>
     );
@@ -520,9 +572,8 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
         onPrimary={() => void (profile?.onboarding_done_at ? buildPlan() : finish())}
         secondaryLabel={profile?.onboarding_done_at ? 'Start with the starter plan' : undefined}
         onSecondary={profile?.onboarding_done_at ? onDone : undefined}
-        lead={<BuiltMark size={40} />}
       >
-        <Text style={[T.meta, { color: C.stone }]}>Your answers are saved. The starter plan works right away, and you can build your AI plan later from Profile.</Text>
+        <Text style={T.body}>Your answers are saved. The starter plan works right away, and you can build your AI plan later from Profile.</Text>
       </QuestionShell>
     );
   }
@@ -535,6 +586,7 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
 
   return (
     <QuestionShell
+      tone="green"
       title={`You're set${profile?.name ? `, ${profile.name}` : ''}.`}
       helper={state.plan?.summary || (cloud ? 'Your first week is ready.' : 'Your starter plan is ready. It stays on this phone.')}
       primaryLabel="Open my plan"
@@ -545,20 +597,14 @@ function FinishStep({ onFix, onDone, applyProfile }: { onFix: (code: string) => 
           ? () => void requestReminderPermission().then((granted) => setRemind(granted ? 'on' : 'off'))
           : undefined
       }
-      lead={<BuiltMark size={40} />}
     >
-      <View style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: R.card, padding: 20 }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[T.number, { fontSize: 32, lineHeight: 38 }]}>{kcal ? kcal.toLocaleString() : 'Set'}</Text>
-          <Text style={T.small}>kcal a day</Text>
-        </View>
-        <View style={{ width: 1, backgroundColor: C.lineStrong, marginHorizontal: 16 }} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[T.number, { fontSize: 32, lineHeight: 38 }]}>{days.length}</Text>
-          <Text style={T.small}>training days</Text>
-        </View>
+      <View style={{ gap: 4 }}>
+        <Text style={T.h1}>{kcal ? `${kcal.toLocaleString()} kcal a day` : 'Your calories are set'}</Text>
+        <Text style={T.h1}>
+          {days.length} training {days.length === 1 ? 'day' : 'days'} a week
+        </Text>
+        <Text style={[T.body, { paddingTop: 8 }]}>Training on {daysText(days)}.</Text>
       </View>
-      <Text style={[T.meta, { color: C.stone }]}>Training on {daysText(days)}.</Text>
       {remind === 'on' ? <Notice tone="success">Reminders are on. Change them any time in Profile.</Notice> : null}
       {remind === 'off' ? <Notice>Notifications are off for BUILT. You can allow them in your phone settings.</Notice> : null}
     </QuestionShell>

@@ -5,13 +5,13 @@ import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 
-import { C, FONT, R, T } from '../../src/design';
+import { C, T } from '../../src/design';
 import { useAuth } from '../../src/auth';
 import { asApiError } from '../../src/api/errors';
 import { listMyReports } from '../../src/api/reports';
 import { Button } from '../../src/components/Button';
 import { Icon } from '../../src/components/Icon';
-import { EmptyState, ErrorState, Loading, SubScreen } from '../../src/components/profile/SubScreen';
+import { EmptyState, ErrorState, Loading, RowGroup, SubScreen } from '../../src/components/profile/SubScreen';
 import { categoryLabel, shortDate, StatusPill } from '../../src/components/profile/reportBits';
 import type { ProblemReportWithThread } from '../../src/types';
 
@@ -57,13 +57,13 @@ export default function Reports() {
       {loading && !items ? (
         <Loading label="Loading your reports" />
       ) : error?.account ? (
-        <EmptyState icon="flag" title="Reports need an account" body={error.message} />
+        <EmptyState title="Reports need an account" body={error.message} />
       ) : error && !items ? (
         <ErrorState message={error.message} onRetry={load} retrying={loading} />
       ) : !items?.length ? (
-        <EmptyState icon="flag" title="No reports yet" body="If something breaks, your plan looks wrong or a food estimate is off, report it and we'll reply here." />
+        <EmptyState title="No reports yet" body="If something breaks, your plan looks wrong or a food estimate is off, report it and we'll reply here." />
       ) : (
-        <View style={{ gap: 10 }}>
+        <RowGroup>
           {items.map((r) => {
             const last = r.messages[r.messages.length - 1];
             return (
@@ -72,35 +72,26 @@ export default function Reports() {
                 onPress={() => router.push(`/report/${r.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={`${categoryLabel(r.category)}. ${r.message}. ${r.status === 'fixed' ? 'Fixed' : r.status === 'in_progress' ? 'In progress' : 'Sent'}.${r.unread ? ' New reply.' : ''}`}
-                style={({ pressed }) => ({ backgroundColor: pressed ? C.raised : C.card, borderRadius: R.tile, padding: 16, gap: 10 })}
+                style={({ pressed }) => ({ backgroundColor: pressed ? C.pressed : 'transparent', padding: 18, gap: 8 })}
               >
-                <View style={{ gap: 6 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <StatusPill status={r.status} />
-                    {r.unread ? (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.green }} />
-                        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 13, color: C.green }}>New reply</Text>
-                      </View>
-                    ) : null}
-                    <View style={{ flex: 1 }} />
-                    <Icon name="chevronRight" size={18} color={C.faint} />
-                  </View>
-                  <Text style={T.small}>
-                    {categoryLabel(r.category)} · {shortDate(r.created_at)}
-                  </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Text style={[T.h3, { flex: 1 }]}>{categoryLabel(r.category)}</Text>
+                  <StatusPill status={r.status} />
+                  <Icon name="chevronRight" size={20} color={C.text} />
                 </View>
                 <Text style={T.body}>{preview(r.message, 160)}</Text>
                 {last ? (
-                  <Text style={T.meta}>
+                  <Text style={r.unread ? T.bodyStrong : T.meta}>
+                    {r.unread ? 'New reply. ' : ''}
                     {last.author === 'admin' ? 'BUILT support: ' : 'You: '}
                     {preview(last.body, 120)}
                   </Text>
                 ) : null}
+                <Text style={T.small}>{shortDate(r.created_at)}</Text>
               </Pressable>
             );
           })}
-        </View>
+        </RowGroup>
       )}
     </SubScreen>
   );

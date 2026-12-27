@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { C, T } from '../../design';
+import { T } from '../../design';
 import type { Exercise } from '../../data/exercises';
 import type { PlanExerciseV2 } from '../../types';
 import { setsLabel } from '../../planData';
@@ -70,7 +70,6 @@ export function ReplaceExerciseSheet({ visible, onClose, exercise, options, onRe
       {options.length === 0 ? (
         <StateBlock
           kind="empty"
-          icon="dumbbell"
           title="No safe swap for this one"
           body="Nothing else for this muscle fits your kit and injuries. Ask your coach in Change my plan and it can rework the session."
         />
@@ -91,7 +90,7 @@ export function ReplaceExerciseSheet({ visible, onClose, exercise, options, onRe
                 <View style={{ flex: 1 }}>
                   <ChoiceRow
                     title={o.name}
-                    detail={`${equipmentLabel(o.equipment)} · ${setsLabel({ sets: exercise.unit === o.unit ? exercise.sets : o.sets, reps: exercise.unit === o.unit ? exercise.reps : o.reps, unit: o.unit })}${o.cue ? `\n${o.cue}` : ''}`}
+                    detail={`${equipmentLabel(o.equipment)}, ${setsLabel({ sets: exercise.unit === o.unit ? exercise.sets : o.sets, reps: exercise.unit === o.unit ? exercise.reps : o.reps, unit: o.unit })}${o.cue ? `\n${o.cue}` : ''}`}
                     selected={picked === o.id}
                     onPress={() => setPicked(o.id)}
                   />
@@ -101,7 +100,7 @@ export function ReplaceExerciseSheet({ visible, onClose, exercise, options, onRe
             ))}
           </View>
           {error ? <Notice tone="error">{error}</Notice> : null}
-          {exercise.replaced_from ? <Text style={[T.small, { color: C.muted }]}>Originally {exercise.replaced_from}.</Text> : null}
+          {exercise.replaced_from ? <Text style={T.meta}>Originally {exercise.replaced_from}.</Text> : null}
         </>
       )}
       {video.sheet}

@@ -4,12 +4,13 @@
    The questionnaire shows them one per screen; Profile's edit screens show
    a group of them together. */
 
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Text, TextInput, View } from 'react-native';
 
 import { C, T } from '../../design';
 import { Field } from '../Field';
 import { Button } from '../Button';
+import { dobBoxFull } from '../../lib/dobBox';
 import { normalizePhone, paceFor } from '../../api/profile';
 import type {
   ActivityLevel,
@@ -140,6 +141,77 @@ export function birthDateOf(d: Pick<Draft, 'dobDay' | 'dobMonth' | 'dobYear'>): 
   return { value: `${year}-${pad(month)}-${pad(day)}` };
 }
 
+/** Day, month and year boxes; each full one hands the cursor to the next. */
+function BirthDateFields({ draft, set, compact, submit }: Omit<QuestionCtx, 'profile'>) {
+  const month = useRef<TextInput>(null);
+  const year = useRef<TextInput>(null);
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          big={!compact}
+          label="Day"
+          value={draft.dobDay}
+          onChangeText={(text) => {
+            const dobDay = text.replace(/\D/g, '');
+            set({ dobDay });
+            if (dobBoxFull(draft.dobDay, dobDay, 3)) month.current?.focus();
+          }}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder="DD"
+          accessibilityLabel="Day of birth"
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Field
+          ref={month}
+          big={!compact}
+          label="Month"
+          value={draft.dobMonth}
+          onChangeText={(text) => {
+            const dobMonth = text.replace(/\D/g, '');
+            set({ dobMonth });
+            if (dobBoxFull(draft.dobMonth, dobMonth, 1)) year.current?.focus();
+          }}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder="MM"
+          accessibilityLabel="Month of birth"
+        />
+      </View>
+      <View style={{ flex: 1.4 }}>
+        <Field ref={year} big={!compact} label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" onSubmitEditing={submit} />
+      </View>
+    </View>
+  );
+}
+
+/** Height hands the cursor to weight at three digits: every height in cm has three. */
+function BodyFields({ draft, set, compact, submit }: Omit<QuestionCtx, 'profile'>) {
+  const weight = useRef<TextInput>(null);
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          big={!compact}
+          label="Height (cm)"
+          value={draft.height}
+          onChangeText={(height) => {
+            set({ height });
+            if (/^\d{3}$/.test(height) && height.length > draft.height.length) weight.current?.focus();
+          }}
+          keyboardType="decimal-pad"
+          placeholder="e.g. 175"
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Field ref={weight} big={!compact} label="Weight (kg)" value={draft.weight} onChangeText={(w) => set({ weight: w })} keyboardType="decimal-pad" placeholder="e.g. 74.5" onSubmitEditing={submit} />
+      </View>
+    </View>
+  );
+}
+
 /** The E.164 phone from the two phone fields ('' when empty, null when invalid). */
 export function phoneOf(d: Pick<Draft, 'phoneCode' | 'phoneLocal'>): string | null {
   const local = d.phoneLocal.trim();
@@ -177,6 +249,8 @@ export type QuestionCtx = {
   profile: ProfileV2;
   /** Profile edit screens draw the title as a group label. */
   compact?: boolean;
+  /** Sign-up only: Enter in a one-line box moves on, like the button. */
+  submit?: () => void;
 };
 
 type PatchResult = { patch: ProfilePatchV2 } | { error: string };
@@ -198,7 +272,7 @@ const ok = (patch: ProfilePatchV2): PatchResult => ({ patch });
 const fix = (error: string): PatchResult => ({ error });
 
 function Optional({ children }: { children: string }) {
-  return <Text style={T.small}>{children}</Text>;
+  return <Text style={T.meta}>{children}</Text>;
 }
 
 export const QUESTIONS: Question[] = [
@@ -208,15 +282,16 @@ export const QUESTIONS: Question[] = [
     title: 'What should we call you?',
     helper: 'Your first name is enough.',
     short: 'Name',
-    render: ({ draft, set }) => (
-      <Field
+    render: ({ draft, set, compact, submit }) => (
+      <Field big={!compact}
         label="First name"
         value={draft.name}
         onChangeText={(name) => set({ name })}
         autoComplete="given-name"
         textContentType="givenName"
         autoCapitalize="words"
-        returnKeyType="done"
+        returnKeyType={submit ? 'next' : 'done'}
+        onSubmitEditing={submit}
         placeholder="e.g. Karim"
       />
     ),
@@ -228,10 +303,10 @@ export const QUESTIONS: Question[] = [
     title: 'Your phone number',
     helper: "Kept on file so BUILT can reach you. It isn't used to sign in.",
     short: 'Phone',
-    render: ({ draft, set }) => (
+    render: ({ draft, set, compact, submit }) => (
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-        <View style={{ width: 96 }}>
-          <Field
+        <View style={{ width: compact ? 96 : 116 }}>
+          <Field big={!compact}
             label="Code"
             value={draft.phoneCode}
             onChangeText={(phoneCode) => set({ phoneCode })}
@@ -241,7 +316,7 @@ export const QUESTIONS: Question[] = [
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Field
+          <Field big={!compact}
             label="Number"
             value={draft.phoneLocal}
             onChangeText={(phoneLocal) => set({ phoneLocal })}
@@ -250,6 +325,7 @@ export const QUESTIONS: Question[] = [
             textContentType="telephoneNumber"
             accessibilityLabel="Phone number"
             placeholder="70 123 456"
+            onSubmitEditing={submit}
           />
         </View>
       </View>
@@ -267,19 +343,7 @@ export const QUESTIONS: Question[] = [
     title: 'When were you born?',
     helper: 'Your age sets safe limits for your training and calories.',
     short: 'Date of birth',
-    render: ({ draft, set }) => (
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field label="Day" value={draft.dobDay} onChangeText={(dobDay) => set({ dobDay: dobDay.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="DD" accessibilityLabel="Day of birth" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field label="Month" value={draft.dobMonth} onChangeText={(dobMonth) => set({ dobMonth: dobMonth.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="MM" accessibilityLabel="Month of birth" />
-        </View>
-        <View style={{ flex: 1.4 }}>
-          <Field label="Year" value={draft.dobYear} onChangeText={(dobYear) => set({ dobYear: dobYear.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={4} placeholder="YYYY" accessibilityLabel="Year of birth" />
-        </View>
-      </View>
-    ),
+    render: ({ draft, set, compact, submit }) => <BirthDateFields draft={draft} set={set} compact={compact} submit={submit} />,
     toPatch: (d) => {
       const r = birthDateOf(d);
       return 'error' in r ? fix(r.error) : ok({ birth_date: r.value });
@@ -300,16 +364,7 @@ export const QUESTIONS: Question[] = [
     title: 'Height and weight',
     helper: 'Your starting point. You can update your weight any time.',
     short: 'Height and weight',
-    render: ({ draft, set }) => (
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field label="Height (cm)" value={draft.height} onChangeText={(height) => set({ height })} keyboardType="decimal-pad" placeholder="e.g. 175" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field label="Weight (kg)" value={draft.weight} onChangeText={(weight) => set({ weight })} keyboardType="decimal-pad" placeholder="e.g. 74.5" />
-        </View>
-      </View>
-    ),
+    render: ({ draft, set, compact, submit }) => <BodyFields draft={draft} set={set} compact={compact} submit={submit} />,
     toPatch: (d) => {
       const h = num(d.height);
       const w = num(d.weight);
@@ -435,7 +490,7 @@ export const QUESTIONS: Question[] = [
     render: ({ draft, set }) => (
       <View style={{ gap: 20 }}>
         <DayPicker value={draft.training_days} onChange={(training_days) => set({ training_days })} />
-        <Text style={T.meta}>
+        <Text style={T.body}>
           {draft.training_days.length} training day{draft.training_days.length === 1 ? '' : 's'}, {7 - draft.training_days.length} rest day
           {7 - draft.training_days.length === 1 ? '' : 's'} a week.
         </Text>
@@ -462,7 +517,7 @@ export const QUESTIONS: Question[] = [
               maxLength={5}
             />
           ) : (
-            <Text style={T.small}>{draft.time_mode === 'morning' ? 'Reminders around 7:00.' : draft.time_mode === 'midday' ? 'Reminders around 12:30.' : 'Reminders around 18:00.'}</Text>
+            <Text style={T.meta}>{draft.time_mode === 'morning' ? 'Reminders around 7:00.' : draft.time_mode === 'midday' ? 'Reminders around 12:30.' : 'Reminders around 18:00.'}</Text>
           )}
         </View>
       </View>
@@ -576,7 +631,7 @@ export function questionById(id: QuestionId): Question {
 }
 
 /** The safe-pace check for the timeline question, live as the person types. */
-function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
+function TimelineQuestion({ draft, set, profile, submit }: QuestionCtx) {
   const weight = num(draft.weight) || profile.weight_kg;
   const target = draft.target.trim() ? num(draft.target) : null;
   const pace =
@@ -598,6 +653,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
         onChangeText={(t) => set({ target: t })}
         keyboardType="decimal-pad"
         placeholder={weight ? `You are ${weight} kg now` : 'e.g. 70'}
+        onSubmitEditing={submit}
       />
       {pace && !pace.safe && pace.message ? (
         <Caution
@@ -608,7 +664,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
                 variant="secondary"
                 label={`Use ${pace.suggestedMonths} months`}
                 onPress={() => set({ timeline_months: pace.suggestedMonths! })}
-                style={{ alignSelf: 'flex-start' }}
+                style={{ alignSelf: 'flex-start', backgroundColor: C.card }}
               />
             ) : undefined
           }
@@ -616,7 +672,7 @@ function TimelineQuestion({ draft, set, profile }: QuestionCtx) {
           {pace.message}
         </Caution>
       ) : pace && pace.direction !== 'maintain' ? (
-        <Text style={[T.meta, { color: C.stone }]}>
+        <Text style={T.body}>
           About {pace.weeklyKg} kg a week. That is a safe, steady pace.
         </Text>
       ) : null}

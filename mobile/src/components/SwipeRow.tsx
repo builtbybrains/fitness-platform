@@ -1,7 +1,7 @@
 /* Swipe right to tick something off: a meal row, a set tile. The row
-   follows the finger and uncovers a green-tint track with a check and the
+   follows the finger and uncovers a Black track (black is done) with a check and the
    word for what happens ("Eaten", "Done"). Past 40% of the row's width the
-   track fills Built Green and the phone gives a firm buzz: letting go there
+   word turns Built Green and the phone gives a firm buzz: letting go there
    commits (the row's own tap feedback follows) and the row springs home
    without overshoot. Short of it, it just springs home.
 
@@ -19,7 +19,7 @@
 import React, { useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, PanResponder, Platform, StyleProp, Text, View, ViewStyle } from 'react-native';
 
-import { C, FONT, R } from '../design';
+import { D, FONT, R } from '../design';
 import { haptic } from '../lib/haptics';
 import { Icon } from './Icon';
 import { useReduceMotion } from './motion';
@@ -110,7 +110,7 @@ export function SwipeRow({
   };
 
   const trackOpacity = tx.interpolate({ inputRange: [0, 8], outputRange: [0, 1], extrapolate: 'clamp' });
-  const ink = armed ? C.onGreen : C.green;
+  const ink = armed ? D.green : D.text;
   // Web: let the browser keep vertical scrolling and hand sideways moves to the row.
   const webTouch = NATIVE ? null : ({ touchAction: 'pan-y' } as unknown as ViewStyle);
 
@@ -128,7 +128,7 @@ export function SwipeRow({
           left: 0,
           right: 0,
           borderRadius: radius,
-          backgroundColor: armed ? C.green : C.greenTint,
+          backgroundColor: D.bg,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
@@ -137,7 +137,7 @@ export function SwipeRow({
         }}
       >
         <Icon name="check" size={compact ? 18 : 20} color={ink} strokeWidth={2.6} />
-        {compact ? null : <Text style={{ fontFamily: FONT.displaySemi, fontSize: 15, color: ink }}>{label}</Text>}
+        {compact ? null : <Text style={{ fontFamily: FONT.displaySemi, fontSize: 16, color: ink }}>{label}</Text>}
       </Animated.View>
       <Animated.View style={{ backgroundColor: background, borderRadius: radius, transform: [{ translateX: tx }] }}>{children}</Animated.View>
     </View>

@@ -43,7 +43,7 @@ export function usePullRefresh(run: () => Promise<unknown>) {
     }
   }, [run]);
   if (Platform.OS === 'web') return <WebPullRefresh refreshing={refreshing} onRefresh={onRefresh} />;
-  return <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.green} colors={[C.green]} progressBackgroundColor={C.card} />;
+  return <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.text} colors={[C.green]} progressBackgroundColor={C.card} />;
 }
 
 /** The web pull. react-native-web's ScrollView hands its scroller to this as
@@ -166,10 +166,10 @@ function WebPullRefresh({ refreshing, onRefresh, style, children }: { refreshing
         }}
       >
         {refreshing ? (
-          <ActivityIndicator size="small" color={C.green} />
+          <ActivityIndicator size="small" color={C.text} />
         ) : (
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <Icon name="refresh" size={20} color={armed ? C.green : C.stone} />
+            <Icon name="refresh" size={20} color={armed ? C.text : C.carbon} />
           </Animated.View>
         )}
       </Animated.View>

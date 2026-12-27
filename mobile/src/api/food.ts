@@ -20,7 +20,7 @@ import { todayId } from '../lib/dates';
 import { base64Bytes, stripDataUri } from './base64';
 import type { FoodAnalysis, FoodAnswer, FoodEstimate, FoodLogRowV2, FoodQuestion, GeneratedMeal, MealSlot, PlanMealV2 } from '../types';
 
-const FOOD_ACCOUNT = 'Food estimates need an account. Sign up free to use them.';
+const FOOD_ACCOUNT = 'Food estimates need an account. Create one to use them.';
 const MAX_PHOTO_BYTES = 1_800_000;
 
 /** Estimate a meal from a photo (JPEG base64, ideally resized to about

@@ -2,14 +2,14 @@
    open exercise card; `compact` is a 64x36 chip beside the name on collapsed
    rows and in the replace sheet. With a curated video it shows YouTube's
    thumbnail with a play button (and the length) and a tap opens the in-app
-   player sheet. Without one it is a quiet "coming soon" slot whose tap opens a
-   YouTube search, so there is always a way to see the move. Static: no
+   player sheet. Without one it is a plain line whose tap opens a YouTube
+   search, so there is always a way to see the move. Static: no
    shimmer, nothing loops, so Reduce Motion only drops the press scale. */
 
 import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
-import { C, FONT, R, T } from '../../design';
+import { C, D, FONT, R, T } from '../../design';
 import { exerciseVideo, thumbnailUrl, videoLength, VideoTarget } from '../../data/exerciseVideos';
 import { Icon } from '../Icon';
 import { useReduceMotion } from '../motion';
@@ -55,7 +55,7 @@ function Thumb({ videoId }: { videoId: string }) {
 
 function FullTile({ exercise, onWatch, videoId, seconds }: { exercise: VideoTarget; onWatch: Props['onWatch']; videoId: string | null; seconds: number | null }) {
   const reduce = useReduceMotion();
-  const frame = { width: '100%', aspectRatio: 16 / 9, borderRadius: R.tile, overflow: 'hidden', backgroundColor: C.surface } as const;
+  const frame = { width: '100%', aspectRatio: 16 / 9, borderRadius: R.tile, overflow: 'hidden', backgroundColor: D.card } as const;
 
   if (videoId) {
     const length = videoLength(seconds);
@@ -72,9 +72,9 @@ function FullTile({ exercise, onWatch, videoId, seconds }: { exercise: VideoTarg
             <Thumb videoId={videoId} />
             <View
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 28,
+                width: 64,
+                height: 64,
+                borderRadius: R.tile,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: pressed ? C.greenPressed : C.green,
@@ -83,8 +83,8 @@ function FullTile({ exercise, onWatch, videoId, seconds }: { exercise: VideoTarg
               <Icon name="play" size={24} color={C.onGreen} strokeWidth={2.4} />
             </View>
             {length ? (
-              <View style={{ position: 'absolute', right: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: C.bg }}>
-                <Text style={{ fontFamily: FONT.bodySemi, fontSize: 12, lineHeight: 16, color: C.text, fontVariant: ['tabular-nums'] }}>{length}</Text>
+              <View style={{ position: 'absolute', right: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, backgroundColor: D.bg }}>
+                <Text style={{ fontFamily: FONT.bodySemi, fontSize: 14, lineHeight: 18, color: D.text, fontVariant: ['tabular-nums'] }}>{length}</Text>
               </View>
             ) : null}
           </>
@@ -93,33 +93,21 @@ function FullTile({ exercise, onWatch, videoId, seconds }: { exercise: VideoTarg
     );
   }
 
-  // Placeholder: the same frame, a still play mark, and today's search.
+  // No video yet, so no picture box: one line, and today's search.
   return (
-    <View style={[frame, { alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12 }]}>
-      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: C.raised }}>
-          <Icon name="play" size={20} color={C.muted} />
-        </View>
-        <Text style={[T.meta, { color: C.stone, textAlign: 'center' }]}>Tutorial video coming soon</Text>
+    <Pressable
+      onPress={() => onWatch(exercise)}
+      accessibilityRole="button"
+      accessibilityLabel={tutorialLabel(exercise.name, false)}
+      accessibilityHint="Opens YouTube"
+      style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, opacity: pressed ? 0.7 : 1 })}
+    >
+      <Text style={[T.meta, { flex: 1, minWidth: 170 }]}>Tutorial video coming soon</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={T.bodyStrong}>Search YouTube</Text>
+        <Icon name="arrowRight" size={18} color={C.text} />
       </View>
-      <Pressable
-        onPress={() => onWatch(exercise)}
-        accessibilityRole="button"
-        accessibilityLabel={tutorialLabel(exercise.name, false)}
-        accessibilityHint="Opens YouTube"
-        style={({ pressed }) => ({
-          minHeight: 44,
-          paddingHorizontal: 12,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <Text style={{ fontFamily: FONT.bodySemi, fontSize: 15, color: C.muted }}>Search YouTube</Text>
-        <Icon name="arrowRight" size={16} color={C.muted} />
-      </Pressable>
-    </View>
+    </Pressable>
   );
 }
 
@@ -144,16 +132,16 @@ function CompactTile({ exercise, onWatch, videoId }: { exercise: VideoTarget; on
           style={{
             width: COMPACT_W,
             height: COMPACT_H,
-            borderRadius: 8,
+            borderRadius: R.input,
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: videoId ? C.surface : pressed ? C.pressed : C.raised,
+            backgroundColor: videoId ? D.card : pressed ? C.pressed : C.raised,
           }}
         >
           {videoId ? <Thumb videoId={videoId} /> : null}
           {videoId ? (
-            <View style={{ width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.greenPressed : C.green }}>
+            <View style={{ width: 22, height: 22, borderRadius: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.greenPressed : C.green }}>
               <Icon name="play" size={10} color={C.onGreen} strokeWidth={2.4} />
             </View>
           ) : (
