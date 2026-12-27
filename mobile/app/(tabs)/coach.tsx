@@ -323,7 +323,7 @@ export default function CoachTab() {
         role: 'coach',
         body: rulesReply(text),
         createdAt: '',
-        note: err.code === 'needs_account' ? 'A quick tip from this device. Your AI coach comes with a free account.' : `${err.message} Here's a quick tip for now.`,
+        note: err.code === 'needs_account' ? 'A quick tip from this device. Your AI coach comes with an account.' : `${err.message} Here's a quick tip for now.`,
       };
     }
     msg.createdAt = stamp(messagesRef.current.filter((m) => !m.ephemeral).pop()?.createdAt);
@@ -465,7 +465,7 @@ export default function CoachTab() {
           {online ? (
             <ContextStrip chips={chips} onOpen={() => setContextOpen(true)} />
           ) : (
-            <Text style={[T.meta, { color: D.muted, paddingTop: 6 }]}>Quick tips only. Sign up free for your AI coach.</Text>
+            <Text style={[T.meta, { color: D.muted, paddingTop: 6 }]}>Quick tips only. Create an account for your AI coach.</Text>
           )}
         </TopField>
 

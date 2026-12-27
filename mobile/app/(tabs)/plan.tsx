@@ -1,7 +1,7 @@
 /* Plan: the week as seven full-width day bands. The colour is the state:
    black with a green tick once the day is trained (the workout, or 30
-   minutes of sport), green for today, white for what is still open, Stone
-   for rest. Tapping a band opens the day in place under it: start it, tick
+   minutes of sport), green for today, white for what is ahead, Stone for
+   rest and, with a barred outline, for a day not logged. Tapping a band opens the day in place under it: start it, tick
    or replace exercises, move it, mark it done, log a sport. Home or gym for
    the week sits above; "Change my plan" sits under the week. Check-offs
    save to the account, or to this device without one. Today's meals live in
@@ -44,7 +44,7 @@ function DayBand({ day, today, open, onPress }: { day: WeekDay; today: string; o
   const isToday = day.id === today;
   const rest = day.session.kind === 'rest';
   const bySport = state === 'done' && !day.done.workout;
-  const tone: Tone = state === 'done' ? 'black' : isToday ? (rest ? 'white' : 'green') : rest ? 'stone' : 'white';
+  const tone: Tone = state === 'done' ? 'black' : isToday ? (rest ? 'white' : 'green') : rest || state === 'missed' ? 'stone' : 'white';
   const { bg, ink, soft, well } = TONE[tone];
   // "Upper body · Volume": the name is the large line, the rest joins the facts.
   const [name, ...kind] = rest ? ['Rest'] : day.session.focus.split(' · ');
@@ -82,6 +82,11 @@ function DayBand({ day, today, open, onPress }: { day: WeekDay; today: string; o
           {facts ? <Text style={{ fontFamily: FONT.bodyMedium, fontSize: 15, lineHeight: 21, color: tone === 'green' ? ink : soft }}>{facts}</Text> : null}
         </View>
         {state === 'done' ? <Icon name="check" size={28} color={D.green} strokeWidth={3} /> : null}
+        {state === 'missed' ? (
+          <View style={{ width: 26, height: 26, borderWidth: 2, borderColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 10, height: 2, backgroundColor: soft }} />
+          </View>
+        ) : null}
         <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}>
           <Icon name="chevronRight" size={20} color={soft} />
         </View>

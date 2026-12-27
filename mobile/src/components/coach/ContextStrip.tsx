@@ -29,7 +29,7 @@ export function ContextStrip({ chips, onOpen }: { chips: readonly HeaderStat[]; 
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, opacity: pressed ? 0.7 : 1 })}
     >
       <Text style={[T.meta, { color: D.muted, flexShrink: 1 }]}>
-        Your coach sees <Text style={{ fontFamily: FONT.bodySemi, color: D.text }}>{chips.map((c) => c.text).join(', ')}</Text>
+        Sees <Text style={{ fontFamily: FONT.bodySemi, color: D.text }}>{chips.map((c) => c.text).join(', ')}</Text>
       </Text>
       <Icon name="chevronRight" size={18} color={D.muted} />
     </Pressable>

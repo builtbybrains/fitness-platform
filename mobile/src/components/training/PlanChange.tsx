@@ -42,7 +42,7 @@ export function ChangeSummary({ changes, summary, onSeePlan, bare }: { changes?:
 
 /** Account needed: say so plainly and offer the sign-up. */
 export function NeedsAccount({ message }: { message: string }) {
-  return <Notice action={<Button compact label="Create a free account" onPress={() => router.push('/(auth)/register')} style={{ alignSelf: 'flex-start' }} />}>{message}</Notice>;
+  return <Notice action={<Button compact label="Create an account" onPress={() => router.push('/(auth)/register')} style={{ alignSelf: 'flex-start' }} />}>{message}</Notice>;
 }
 
 export function ChangePlanCard({ regenerate, generating }: { regenerate: (instruction: string) => Promise<PlanChangeResult>; generating: boolean }) {

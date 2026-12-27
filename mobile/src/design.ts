@@ -38,6 +38,7 @@ export const D = {
   pressed: '#454545',
   text: '#FFFFFF',
   muted: '#B0B0B0',
+  quiet: '#808080', // fills only, never text
   green: '#A3FF3D',
 } as const;
 

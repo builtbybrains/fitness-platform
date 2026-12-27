@@ -30,6 +30,8 @@ export function markCheckinsChanged(): void {
 
 export type CheckinDueState = {
   loading: boolean;
+  /** False until the dates were read; "not due" means nothing before that. */
+  known: boolean;
   due: CheckinsDue;
   /** The one to show first: the monthly check-in includes a weigh-in. */
   next: 'weekly' | 'monthly' | null;
@@ -48,6 +50,7 @@ export function useCheckinsDue(): CheckinDueState {
   );
   const [due, setDue] = useState<CheckinsDue>({ weekly: false, monthly: false });
   const [loading, setLoading] = useState(true);
+  const [known, setKnown] = useState(false);
   const started = profile?.onboarding_done_at?.slice(0, 10) ?? null;
 
   const refresh = useCallback(async () => {
@@ -61,8 +64,10 @@ export function useCheckinsDue(): CheckinDueState {
       const [w, lastMonthly] = await Promise.all([fetchWeights(userId), lastMonthlyCheckinDay(userId).catch(() => null)]);
       const entries = w.entries ?? [];
       setDue(checkinsDue({ lastWeightDay: entries.length ? entries[entries.length - 1].date : null, lastMonthlyDay: lastMonthly, startedDay: started }));
+      setKnown(true);
     } catch {
       setDue({ weekly: false, monthly: false });
+      setKnown(false);
     } finally {
       setLoading(false);
     }
@@ -72,7 +77,7 @@ export function useCheckinsDue(): CheckinDueState {
     void refresh();
   }, [refresh, v]);
 
-  return { loading, due, next: due.monthly ? 'monthly' : due.weekly ? 'weekly' : null, refresh };
+  return { loading, known, due, next: due.monthly ? 'monthly' : due.weekly ? 'weekly' : null, refresh };
 }
 
 /** The due check-in, in Green because it is the thing to do now. Nothing

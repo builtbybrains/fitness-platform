@@ -81,7 +81,7 @@ Tokens in `mobile/src/design.ts`: `C` for light grounds, `D` for anything on a B
 - **Food:** a Black field with the calories left as a very large number and the day's macros as
   solid bars; meals below in the order of the day.
 - **Progress:** a Black field with the streak as a very large number, then the calendar and charts in
-  Black, with the current week in Green.
+  Black; only today is Green.
 - **Coach:** White messages from the coach, Black from the person.
 - **Tab bar:** White, the active icon on a green block.
 

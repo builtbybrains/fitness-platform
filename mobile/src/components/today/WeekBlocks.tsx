@@ -1,5 +1,6 @@
 /* The week as seven blocks, Monday to Sunday. Black is done (a green tick),
-   white is not done yet, a quiet block is rest, and today carries a thick
+   white is still ahead, an outline with a
+   bar is a day not logged, a quiet block is rest, and today carries a thick
    frame in the field's ink. Each block opens that day's workout; a rest day
    opens the plan. States come from lib/weekStrip. */
 
@@ -23,7 +24,8 @@ function look(day: StripDay, tone: Tone): { bg: string; ink: string; frame: stri
   }
   if (day.state === 'rest') return { bg: tone === 'black' ? D.card : field.well, ink: field.soft, frame: todayFrame };
   if (day.isToday) return { bg: C.green, ink: C.onGreen, frame: field.ink };
-  return { bg: tone === 'white' ? C.card : C.card, ink: C.text, frame: tone === 'white' ? C.lineStrong : 'transparent' };
+  if (day.state === 'missed') return { bg: 'transparent', ink: field.soft, frame: field.soft };
+  return { bg: C.card, ink: C.text, frame: tone === 'white' ? C.lineStrong : 'transparent' };
 }
 
 export function WeekBlocks({ days, today, tone }: { days: readonly StripInput[]; today: string; tone: Tone }) {
@@ -59,6 +61,8 @@ export function WeekBlocks({ days, today, tone }: { days: readonly StripInput[];
             <View style={{ height: 24, justifyContent: 'center' }}>
               {d.state === 'done' ? (
                 <Icon name="check" size={20} color={bg === C.green ? ink : D.green} strokeWidth={3} />
+              ) : d.state === 'missed' ? (
+                <View style={{ width: 14, height: 3, backgroundColor: ink }} />
               ) : (
                 <Text style={{ fontFamily: rest ? FONT.bodyMedium : FONT.display, fontSize: 18, lineHeight: 24, letterSpacing: -0.4, color: ink }}>{Number(d.id.slice(8))}</Text>
               )}

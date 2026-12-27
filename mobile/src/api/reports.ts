@@ -11,7 +11,7 @@ import { ApiError, fromDbError } from './errors';
 import type { ProblemReport, ProblemReportWithThread, ReportInput, ReportMessage } from '../types';
 
 const BUCKET = 'report-screenshots';
-const REPORT_ACCOUNT = 'Reporting a problem needs an account so we can reply. Sign up free, or use the contact form on our website.';
+const REPORT_ACCOUNT = 'Reporting a problem needs an account so we can reply. Create one, or use the contact form on our website.';
 const CATEGORIES = ['bug', 'plan', 'food', 'account', 'other'];
 
 function withThread(r: ProblemReport, messages: ReportMessage[]): ProblemReportWithThread {

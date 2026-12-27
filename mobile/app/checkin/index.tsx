@@ -40,7 +40,7 @@ function StateBlock({ tone, title, detail, onPress }: { tone: Tone; title: strin
 
 export default function Checkins() {
   const { userId, profile } = useAuth();
-  const { due } = useCheckinsDue();
+  const { due, known, loading: checking } = useCheckinsDue();
   const [items, setItems] = useState<Checkin[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export default function Checkins() {
   return (
     <SubScreen title="Check-ins" subtitle="A weigh-in every week and a full check-in every month keep your plan matched to you.">
       <View style={{ gap: 6 }}>
-        <StateBlock tone={due.weekly ? 'green' : 'black'} title="Weekly weigh-in" detail={due.weekly ? 'Due now' : 'Done this week'} onPress={() => router.push('/checkin/weekly')} />
+        <StateBlock tone={due.weekly ? 'green' : known ? 'black' : 'white'} title="Weekly weigh-in" detail={due.weekly ? 'Due now' : known ? 'Done this week' : checking ? 'Checking your last weigh-in' : "Log this week's weight."} onPress={() => router.push('/checkin/weekly')} />
         <StateBlock
           tone={due.monthly ? 'green' : 'white'}
           title="Monthly check-in"
@@ -90,8 +90,8 @@ export default function Checkins() {
             onStone
             kind="line"
             trend={sampleWeightTrend(profile)}
-            caption="Your trend appears here once you weigh in."
-            action={{ label: 'Log your first weigh-in', onPress: () => router.push('/checkin/weekly'), variant: 'secondary' }}
+            caption="Your check-ins appear here once you save one."
+            action={{ label: 'Log your weight', onPress: () => router.push('/checkin/weekly'), variant: 'secondary' }}
           />
         ) : (
           <RowGroup>

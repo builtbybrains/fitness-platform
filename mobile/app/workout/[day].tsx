@@ -95,6 +95,8 @@ export default function WorkoutScreen() {
   const { days, toggleSet, setWorkoutDone, optionsFor, replaceExercise } = usePlan();
   const [replaceIdx, setReplaceIdx] = useState<number | null>(null);
   const [swapNote, setSwapNote] = useState<string | null>(null);
+  // Finishing early ticks the sets that are left, so it asks first.
+  const [asking, setAsking] = useState(false);
   const day = days.find((d) => d.id === dayId);
   const inset = useSafeAreaInsets();
   const celebration = useCelebration();
@@ -113,6 +115,7 @@ export default function WorkoutScreen() {
 
   useEffect(() => {
     setExpanded(current());
+    setAsking(false);
     timer.stop();
     celebratedRef.current = false;
     userTouchedRef.current = false;
@@ -162,6 +165,7 @@ export default function WorkoutScreen() {
 
   function completeWorkout() {
     timer.stop();
+    setAsking(false);
     if (day?.done.workout) return;
     celebratedRef.current = true;
     void setWorkoutDone(dayId, true);
@@ -301,7 +305,13 @@ export default function WorkoutScreen() {
 
       <BottomBar
         above={
-          timer.running ? (
+          asking && !allSetsDone ? (
+            <Column style={{ paddingTop: 16 }}>
+              <Text accessibilityLiveRegion="polite" style={T.bodyStrong}>
+                {progress.done} of {progress.total} sets ticked. Finishing now ticks the rest too.
+              </Text>
+            </Column>
+          ) : timer.running ? (
             <View style={{ backgroundColor: D.bg }}>
               <Column style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 }}>
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
@@ -325,8 +335,13 @@ export default function WorkoutScreen() {
             <Button variant="secondary" label="Clear sets" onPress={clearAll} style={{ flex: 1, paddingHorizontal: 12 }} accessibilityLabel="Clear all sets" />
             <Button label="Done" icon="check" onPress={leave} style={{ flex: 1 }} accessibilityLabel="Done, back to your plan" />
           </>
+        ) : asking ? (
+          <>
+            <Button variant="secondary" label="Keep going" onPress={() => setAsking(false)} style={{ flex: 1, paddingHorizontal: 12 }} />
+            <Button label="Finish" icon="check" onPress={completeWorkout} style={{ flex: 1 }} accessibilityLabel="Finish and tick every set" />
+          </>
         ) : (
-          <Button label="Complete workout" icon="check" onPress={completeWorkout} style={{ flex: 1 }} />
+          <Button variant="secondary" label="Complete workout" onPress={() => setAsking(true)} style={{ flex: 1 }} />
         )}
       </BottomBar>
 

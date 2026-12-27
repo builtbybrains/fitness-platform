@@ -133,6 +133,21 @@ function Index() {
   const [menu, setMenu] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   useArrivals();
+  // The open phone menu covers the page: the page holds still, Escape closes it.
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const wide = matchMedia("(min-width: 68.01rem)");
+    const grown = () => wide.matches && setMenu(false);
+    document.documentElement.style.overflow = "hidden";
+    addEventListener("keydown", close);
+    wide.addEventListener("change", grown);
+    return () => {
+      document.documentElement.style.overflow = "";
+      removeEventListener("keydown", close);
+      wide.removeEventListener("change", grown);
+    };
+  }, [menu]);
   const open = (next: Panel) => {
     setMenu(false);
     setPanel(next);
@@ -175,7 +190,7 @@ function Index() {
         </div>
       </header>
 
-      <main id="main">
+      <main id="main" inert={menu}>
         <section className="hero">
           <div className="wrap">
             <h1>
@@ -212,7 +227,7 @@ function Index() {
 
         <section id="how" className="field black">
           <div className="wrap">
-            <h2 className="big" data-in>
+            <h2 className="big">
               Answer once, <br />
               it keeps going
             </h2>
@@ -223,7 +238,7 @@ function Index() {
                   style={{ "--grow": s.grow, "--i": i } as React.CSSProperties}
                   data-in
                 >
-                  <span className="stage-block">{s.time}</span>
+                  <h3>{s.time}</h3>
                   <p>{s.text}</p>
                 </li>
               ))}
@@ -234,19 +249,19 @@ function Index() {
         <section className="field green train">
           <div className="wrap train-grid">
             <div className="train-text">
-              <h2 className="big" data-in>
+              <h2 className="big">
                 243 exercises, <br />
                 each with a video
               </h2>
-              <p className="lead" data-in>
+              <p className="lead">
                 At the gym, at home with a pair of dumbbells, or with nothing at all. Your coach
                 picks from the library and you can swap any exercise in two taps.
               </p>
-              <p className="lead" data-in>
+              <p className="lead">
                 Played tennis instead? Log it. Thirty minutes of sport counts as the day’s workout.
               </p>
             </div>
-            <div className="train-shot" data-in>
+            <div className="train-shot">
               <img
                 src={workout}
                 alt="The workout screen: a bench press with two sets done, its video, and the exercises still to come"
@@ -262,16 +277,16 @@ function Index() {
         <section className="field stone">
           <div className="wrap food">
             <div className="food-text">
-              <h2 className="big" data-in>
+              <h2 className="big">
                 Food you <br />
                 already eat
               </h2>
-              <p className="lead" data-in>
+              <p className="lead">
                 A real day from the app, sized to your target. Not in the mood? Swap a meal for one
                 with the same numbers, or photograph what is on your plate and it is counted.
               </p>
             </div>
-            <table className="meals" data-in>
+            <table className="meals">
               <caption className="sr-only">One day of meals with calories</caption>
               <tbody>
                 {MEALS.map(([slot, meal, kcal]) => (
@@ -296,7 +311,7 @@ function Index() {
 
         <section className="field black">
           <div className="wrap coach">
-            <h2 className="big" data-in>
+            <h2 className="big">
               A coach that <br />
               remembers
             </h2>
@@ -322,7 +337,7 @@ function Index() {
                 </p>
               </div>
             </div>
-            <p className="coach-note lead" data-in>
+            <p className="coach-note lead">
               Injuries, food you hate, the days you can’t train. Say it once. You can see everything
               it remembers, and delete any of it.
             </p>
@@ -331,7 +346,7 @@ function Index() {
 
         <section id="price" className="field white">
           <div className="wrap">
-            <div className="ticket" data-in>
+            <div className="ticket">
               <div className="ticket-main">
                 <h2>Everything, one price</h2>
                 <ul>
@@ -362,9 +377,7 @@ function Index() {
         <section id="questions" className="questions">
           <div className="field-head black">
             <div className="wrap">
-              <h2 className="big" data-in>
-                Fair questions
-              </h2>
+              <h2 className="big">Fair questions</h2>
             </div>
           </div>
           <dl>
@@ -381,11 +394,11 @@ function Index() {
 
         <section id="contact" className="close green">
           <div className="wrap">
-            <h2 data-in>
+            <h2>
               Build <br />
               your best
             </h2>
-            <div className="close-row" data-in>
+            <div className="close-row">
               <p className="lead">Tell us you’re in and we’ll write back about joining.</p>
               <button type="button" className="btn" onClick={() => contact()}>
                 Get early access
@@ -395,7 +408,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="foot black">
+      <footer className="foot black" inert={menu}>
         <div className="wrap foot-row">
           <Logo className="foot-logo" />
           <nav aria-label="Footer">

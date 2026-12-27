@@ -1,6 +1,6 @@
 /* The Progress screen's pictures, all flat blocks:
    - WeeksCalendar: eight weeks, one row each, one block a day. Done is a
-     Black block, done this week a Green one with a tick, missed an outline
+     Black block, today still open a framed Green one, missed an outline
      with a bar through it, rest a small dot, a day to come a White block.
      Shape tells them apart as well as colour.
    - DayColumns: calories each day as full-width columns against the target.
@@ -14,7 +14,6 @@ import { Text, View, type ViewStyle } from 'react-native';
 import { C, D, FONT, T } from '../../design';
 import { BarChart } from '../BarChart';
 import { Button } from '../Button';
-import { Icon } from '../Icon';
 import { LineChart } from '../LineChart';
 import { useElapsed, useInView } from '../motion';
 import { parseDay } from '../../lib/dates';
@@ -26,16 +25,8 @@ import { DAY_SHORT } from '../training/labels';
 const GAP = 4;
 const LABEL_W = 58;
 
-type Look = DayCell['state'] | 'now';
-
-function Cell({ look, height }: { look: Look; height: number }) {
+function Cell({ look, height }: { look: DayCell['state']; height: number }) {
   const box: ViewStyle = { height, alignItems: 'center', justifyContent: 'center' };
-  if (look === 'now')
-    return (
-      <View style={[box, { backgroundColor: C.green }]}>
-        <Icon name="check" size={Math.min(20, height * 0.6)} color={C.onGreen} strokeWidth={3} />
-      </View>
-    );
   if (look === 'done') return <View style={[box, { backgroundColor: C.text }]} />;
   if (look === 'missed')
     return (
@@ -49,12 +40,12 @@ function Cell({ look, height }: { look: Look; height: number }) {
         <View style={{ width: 6, height: 6, backgroundColor: C.inputBorder }} />
       </View>
     );
-  if (look === 'open') return <View style={[box, { backgroundColor: C.card, borderWidth: 3, borderColor: C.text }]} />;
+  if (look === 'open') return <View style={[box, { backgroundColor: C.green, borderWidth: 3, borderColor: C.text }]} />;
   if (look === 'future') return <View style={[box, { backgroundColor: C.card }]} />;
   return <View style={[box, { backgroundColor: C.surface }]} />;
 }
 
-function Legend({ look, label }: { look: Look; label: string }) {
+function Legend({ look, label }: { look: DayCell['state']; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ width: 20 }}>
@@ -88,7 +79,7 @@ export function WeeksCalendar({ rows }: { rows: DayCell[][] }) {
               </Text>
               {row.map((c) => (
                 <View key={c.id} style={{ flex: 1 }}>
-                  <Cell look={c.state === 'done' && current ? 'now' : c.state} height={34} />
+                  <Cell look={c.state} height={34} />
                 </View>
               ))}
             </View>
@@ -97,7 +88,7 @@ export function WeeksCalendar({ rows }: { rows: DayCell[][] }) {
       </View>
       <View style={{ flexDirection: 'row', columnGap: 20, rowGap: 10, flexWrap: 'wrap' }}>
         <Legend look="done" label="Done" />
-        <Legend look="now" label="Done this week" />
+        <Legend look="open" label="Today" />
         <Legend look="missed" label="Missed" />
         <Legend look="rest" label="Rest" />
         <Legend look="future" label="To come" />

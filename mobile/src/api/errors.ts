@@ -23,7 +23,7 @@ export class ApiError extends Error {
 }
 
 export const MESSAGES = {
-  needsAccount: 'This needs an account. Sign up free to use it; your plan comes with you.',
+  needsAccount: 'This needs an account. Create one to use it; your plan comes with you.',
   offline: "You're offline. Try again when you're connected.",
   generic: 'Something went wrong on our side. Try again in a moment.',
   session: 'Your session has ended. Sign in again to continue.',

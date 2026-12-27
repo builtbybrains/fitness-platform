@@ -33,10 +33,11 @@ import { haptic } from '../../src/lib/haptics';
 
 const SOURCE_LABEL: Record<string, string> = { photo: 'From a photo', text: 'Typed', generated: 'Made from what you had', plan: 'Plan meal' };
 
+/* Whites and greys: green is kept for the next meal. */
 const MACROS = [
-  { key: 'protein', label: 'Protein', color: D.green, kcal: 4 },
-  { key: 'carbs', label: 'Carbs', color: D.text, kcal: 4 },
-  { key: 'fat', label: 'Fat', color: D.muted, kcal: 9 },
+  { key: 'protein', label: 'Protein', color: D.text, kcal: 4 },
+  { key: 'carbs', label: 'Carbs', color: D.muted, kcal: 4 },
+  { key: 'fat', label: 'Fat', color: D.quiet, kcal: 9 },
 ] as const;
 
 function MacroBar({ label, value, target, color }: { label: string; value: number; target: number; color: string }) {
@@ -79,7 +80,7 @@ function DayField({ title, summary, targets }: { title: string; summary: DaySumm
           </Text>
         </View>
         <View style={{ height: 28, borderRadius: 4, overflow: 'hidden', backgroundColor: D.raised }} importantForAccessibility="no-hide-descendants">
-          <View style={{ height: 28, width: `${fill * 100}%`, flexDirection: 'row' }}>
+          <View style={{ height: 28, width: `${fill * 100}%`, flexDirection: 'row', gap: 2 }}>
             {sum > 0 ? MACROS.map((m, i) => <View key={m.key} style={{ flex: parts[i] / sum, backgroundColor: m.color }} />) : <View style={{ flex: 1, backgroundColor: D.text }} />}
           </View>
         </View>

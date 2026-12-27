@@ -103,7 +103,7 @@ export async function getPlan(userId: string): Promise<PlanV2 | null> {
     the person's words ("my knee hurts", "only 3 days this week"). The
     result says what changed and why (`changes`). Needs an account. */
 export async function generatePlan(userId: string, instruction?: string | null): Promise<PlanResult> {
-  requireAccount(userId, 'Your AI plan needs an account. Sign up free to get one built for you.');
+  requireAccount(userId, 'Your AI plan needs an account. Create one and your coach builds the plan for you.');
   const data = await invoke<PlanResult>('planner', { instruction: instruction ?? '', localDay: todayId() });
   const plan = upgradePlan(data?.plan);
   if (!plan) throw new ApiError('server_error', "Your plan couldn't be built right now. Try again in a moment.", 500);

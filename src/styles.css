@@ -574,30 +574,33 @@
   flex: var(--grow) 1 0;
   min-width: 9.5rem;
 }
-.stage-block {
-  display: block;
-  height: 11rem;
-  padding: 1rem 1.125rem;
+.stages li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  min-height: 17rem;
+  padding: 1.125rem;
   border-radius: 6px;
   background: #333;
-  color: var(--white);
+}
+.stages h3 {
+  margin: 0;
   font-weight: 800;
   font-size: clamp(1.25rem, 1.8vw, 1.75rem);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
-.stages li:nth-child(3) .stage-block {
+.stages p {
+  max-width: 30ch;
+}
+.stages li:nth-child(3) {
   background: var(--green);
   color: var(--black);
 }
-.stages li:nth-child(4) .stage-block {
+.stages li:nth-child(4) {
   background: var(--white);
   color: var(--black);
-}
-.stages p {
-  margin-top: 1rem;
-  padding-right: 1rem;
-  max-width: 30ch;
 }
 
 /* Training */
@@ -729,7 +732,7 @@
 .from-you {
   justify-self: end;
   max-width: 24ch;
-  background: var(--green);
+  background: var(--white);
   color: var(--black);
 }
 .from-coach {
@@ -1053,15 +1056,14 @@
 /* Arrivals: only what script marked as waiting below the fold is hidden */
 [data-in] {
   transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.5s var(--ease-out);
+    opacity 0.32s var(--ease-out),
+    transform 0.32s var(--ease-out);
   transition-delay: calc(var(--i, 0) * 70ms);
 }
 [data-in].waiting {
   opacity: 0;
   transform: translateY(24px);
 }
-[data-in].stay,
 .stages li[data-in].waiting {
   transform: translateX(-32px);
 }
@@ -1071,7 +1073,7 @@
 }
 [data-shutter] {
   transition:
-    clip-path 0.9s var(--ease-out),
+    clip-path 0.4s var(--ease-out),
     background-color 0.3s;
 }
 [data-shutter].waiting {
@@ -1166,9 +1168,6 @@
 }
 
 @media (max-width: 44rem) {
-  .hero-key {
-    display: none;
-  }
   .hero h1 {
     font-size: min(10.9vw, 5rem);
   }
@@ -1277,16 +1276,11 @@
   }
   .stages {
     flex-direction: column;
-    gap: 1.5rem;
   }
   .stages li {
     flex: none;
-  }
-  .stage-block {
-    height: calc(3.5rem + var(--grow) * 2.25rem);
-  }
-  .stages p {
-    margin-top: 0.625rem;
+    gap: 1.25rem;
+    min-height: calc(6.5rem + var(--grow) * 2rem);
   }
   .train-text {
     padding-bottom: 0;
