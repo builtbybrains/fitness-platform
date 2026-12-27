@@ -96,7 +96,8 @@ screens of the app. The contact form's destination and payload are fixed.
 
 150 to 400ms, ease-out, transform and opacity only (clip-path for one reveal). Motion shows a change
 of state: a block turning black, a bar filling, the week being rewritten. Press gives to 0.97.
-Reduced motion shows the final state at once. Nothing loops.
+Sign-up pages slide like pushed screens (`PageSlide`, 280ms). Reduced motion shows the final state at
+once. Nothing loops.
 
 ## Access
 

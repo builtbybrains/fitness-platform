@@ -11,11 +11,11 @@ import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { D, T } from '../../src/design';
-import { useAuth } from '../../src/auth';
+import { useAuth, type SaveResult } from '../../src/auth';
 import { isCloudUser } from '../../src/lib/cloud';
 import { todayId } from '../../src/lib/dates';
 import { asApiError } from '../../src/api/errors';
-import { acceptWaiver, completeOnboarding, giveGuardianConsent, resumeStep, targetsFor } from '../../src/api/profile';
+import { acceptWaiver, completeOnboarding, giveGuardianConsent, resumeStep, targetsFor, validateProfilePatch } from '../../src/api/profile';
 import { generatePlan } from '../../src/api/plan';
 import { listBodyPhotos, newPhotoSetId } from '../../src/api/photos';
 import { enableHealthSync } from '../../src/api/health';
@@ -37,6 +37,7 @@ import { Notice } from '../../src/components/Bits';
 import { BuiltMark } from '../../src/components/BuiltLogo';
 import { FocusStatusBar } from '../../src/components/TopField';
 import { QuestionShell } from '../../src/components/onboarding/QuestionShell';
+import { PageSlide } from '../../src/components/onboarding/PageSlide';
 import { CheckRow } from '../../src/components/onboarding/Controls';
 import { birthDateOf, draftFromProfile, QUESTIONS, type Draft, type QuestionId } from '../../src/components/onboarding/questions';
 import { advanceAfter } from '../../src/lib/autoAdvance';
@@ -45,7 +46,7 @@ import { PhotoSetPanel } from '../../src/components/profile/PhotoSetPanel';
 import { seedPhotoSet, usePhotoSet } from '../../src/components/profile/photoSetStore';
 import { AnalysisResult, AnalysisWaiting, useBodyAnalysis } from '../../src/components/profile/BodyAnalysis';
 import { requestReminderPermission } from '../../src/useReminders';
-import type { OnboardingStep, PlanResult } from '../../src/types';
+import type { OnboardingStep, PlanResult, ProfilePatchV2 } from '../../src/types';
 
 type ScreenId = QuestionId | 'guardian' | 'photo' | 'health_app' | 'waiver' | 'finish';
 type Screen = { id: ScreenId; step: OnboardingStep };
@@ -106,7 +107,6 @@ export default function Questionnaire() {
 
   // A finished answer opens the next question by itself (lib/autoAdvance).
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const saving = useRef(false);
   const submitRef = useRef<() => void>(() => {});
   const stopTimer = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
@@ -124,6 +124,36 @@ export default function Questionnaire() {
   );
   const goTo = useCallback((id: ScreenId) => go(screens.findIndex((s) => s.id === id)), [go, screens]);
 
+  // Answers save in order behind the page. One that can't be saved is tried
+  // once more, then brings the person back to its question with the reason.
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true));
+  const onFail = useRef<(id: QuestionId, res: SaveResult) => void>(() => {});
+  onFail.current = (id, res) => {
+    if (res.code === 'under_13') return setBlocked(true);
+    goTo(id);
+    setErr(res.error ?? null);
+  };
+  const failed = useRef(false);
+  const save = (id: QuestionId, patch: ProfilePatchV2): Promise<boolean> => {
+    failed.current = false;
+    queue.current = queue.current.then(async () => {
+      if (failed.current) return false; // an earlier answer failed; this one is asked again after it
+      let res = await saveProfile(patch);
+      if (res.error && res.code !== 'under_13') {
+        await new Promise((r) => setTimeout(r, 800));
+        res = await saveProfile(patch);
+      }
+      if (!res.error) return true;
+      failed.current = true;
+      onFail.current(id, res);
+      return false;
+    });
+    return queue.current;
+  };
+  /** The page on screen now, so the one sliding away can't act. */
+  const liveId = useRef<string | null>(null);
+  liveId.current = blocked ? 'blocked' : (screen?.id ?? null);
+
   if (!profile || !draft || !screen || index == null || !userId) {
     return (
       <View style={{ flex: 1, backgroundColor: D.bg, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Loading your questions">
@@ -138,154 +168,144 @@ export default function Questionnaire() {
   const steps = questionCount;
   const back = index > 0 ? () => go(index - 1) : undefined;
 
-  // ─── under 13 ───
-  if (blocked) {
-    return (
-      <QuestionShell
-        title={UNDER_13_TEXT}
-        helper="Thanks for wanting to train with us. You can't use BUILT yet, but moving matters at every age: sport, play and time outside with friends all count."
-        primaryLabel="Change my date of birth"
-        onPrimary={() => {
-          setBlocked(false);
-          goTo('birth_date');
-        }}
-        secondaryLabel="Sign out"
-        onSecondary={() => void signOut().then(() => router.replace('/(auth)/login'))}
-      >
-        <Text style={T.body}>If you typed your date of birth by mistake, change it and carry on.</Text>
-      </QuestionShell>
-    );
-  }
+  const page = () => {
+    // ─── under 13 ───
+    if (blocked) {
+      return (
+        <QuestionShell
+          title={UNDER_13_TEXT}
+          helper="Thanks for wanting to train with us. You can't use BUILT yet, but moving matters at every age: sport, play and time outside with friends all count."
+          primaryLabel="Change my date of birth"
+          onPrimary={() => {
+            setBlocked(false);
+            goTo('birth_date');
+          }}
+          secondaryLabel="Sign out"
+          onSecondary={() => void signOut().then(() => router.replace('/(auth)/login'))}
+        >
+          <Text style={T.body}>If you typed your date of birth by mistake, change it and carry on.</Text>
+        </QuestionShell>
+      );
+    }
 
-  // ─── one question ───
-  const q = QUESTIONS.find((x) => x.id === screen.id);
-  if (q) {
-    const save = async () => {
-      const r = q.toPatch(draft, profile);
-      if ('error' in r) {
-        setErr(r.error);
-        return;
-      }
-      // Under 13: say so kindly and save nothing.
-      if (q.id === 'birth_date') {
-        const dob = birthDateOf(draft);
-        if ('value' in dob && ageRule(ageOn(dob.value, todayId())) === 'blocked') {
-          setBlocked(true);
+    // ─── one question ───
+    const q = QUESTIONS.find((x) => x.id === screen.id);
+    if (q) {
+      const submit = async () => {
+        stopTimer();
+        // Enter in a page that is already sliding away, or a second tap.
+        if (liveId.current !== q.id || busy) return;
+        const r = q.toPatch(draft, profile);
+        if ('error' in r) return setErr(r.error);
+        let willBeMinor = false;
+        if (r.patch.birth_date) {
+          const rule = ageRule(ageOn(r.patch.birth_date, todayId()));
+          // Under 13: say so kindly and save nothing.
+          if (rule === 'blocked') return setBlocked(true);
+          willBeMinor = rule === 'minor';
+        }
+        const invalid = validateProfilePatch(r.patch, profile);
+        if (invalid) return setErr(invalid.message);
+        setErr(null);
+        const saved = save(q.id, { ...r.patch, onboarding_step: willBeMinor ? 'birth_date' : nextStepOf(index) });
+        // The pages after the questions build on saved answers, and an age
+        // under 18 adds a page, so those wait. Everything else moves at once.
+        if (willBeMinor || minor || !QUESTIONS.some((x) => x.id === screens[index + 1]?.id)) {
+          setBusy(true);
+          const okay = await saved;
+          setBusy(false);
+          if (!okay) return;
+        }
+        go(index + 1);
+      };
+      submitRef.current = () => void submit();
+      const answer = (patch: Partial<Draft>) => {
+        if (liveId.current !== q.id) return;
+        stopTimer();
+        set(patch);
+        const wait = advanceAfter(q.id, patch, { ...draft, ...patch });
+        if (wait != null) timer.current = setTimeout(() => submitRef.current(), wait);
+      };
+      return (
+        <QuestionShell
+          title={q.title}
+          helper={q.helper}
+          step={step}
+          steps={steps}
+          onBack={back}
+          primaryLabel={q.cta?.(draft) ?? 'Continue'}
+          onPrimary={submit}
+          busy={busy}
+          error={err}
+        >
+          {/* The answer being saved can't change under the save. */}
+          <View key={q.id} style={{ pointerEvents: busy ? 'none' : 'auto' }}>{q.render({ draft, set: answer, profile, submit })}</View>
+        </QuestionShell>
+      );
+    }
+
+    // ─── guardian consent (13 to 17) ───
+    if (screen.id === 'guardian') return <GuardianStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
+
+    // ─── body photos ───
+    if (screen.id === 'photo') return <PhotoStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
+
+    // ─── health apps (phones only) ───
+    if (screen.id === 'health_app') {
+      const name = healthPlatform() === 'apple_health' ? 'Apple Health' : 'Health Connect';
+      const connect = async () => {
+        setBusy(true);
+        setErr(null);
+        const okay = await enableHealthSync(userId, profile).catch(() => false);
+        setBusy(false);
+        if (!okay) {
+          setErr(`${name} didn't give access. You can connect it later in Profile.`);
           return;
         }
-      }
-      setBusy(true);
-      setErr(null);
-      const willBeMinor = q.id === 'birth_date' && 'value' in birthDateOf(draft) && ageRule(ageOn((birthDateOf(draft) as { value: string }).value, todayId())) === 'minor';
-      const nextStep: OnboardingStep = q.id === 'birth_date' && willBeMinor ? 'birth_date' : nextStepOf(index);
-      const res = await saveProfile({ ...r.patch, onboarding_step: nextStep });
-      setBusy(false);
-      if (res.code === 'under_13') {
-        setBlocked(true);
-        return;
-      }
-      if (res.error) {
-        setErr(res.error);
-        return;
-      }
-      // The screen list changes when the birth date makes this a minor.
-      if (q.id === 'birth_date' && willBeMinor) {
-        setIndex(index + 1);
-        return;
-      }
-      go(index + 1);
-    };
-    // Enter, the button and a finished answer can land together: one save only.
-    const submit = async () => {
-      stopTimer();
-      if (saving.current) return;
-      saving.current = true;
-      try {
-        await save();
-      } finally {
-        saving.current = false;
-      }
-    };
-    submitRef.current = () => void submit();
-    const answer = (patch: Partial<Draft>) => {
-      stopTimer();
-      set(patch);
-      const wait = advanceAfter(q.id, patch, { ...draft, ...patch });
-      if (wait != null) timer.current = setTimeout(() => submitRef.current(), wait);
-    };
+        await refreshProfile();
+        go(index + 1);
+      };
+      return (
+        <QuestionShell
+          title={`Connect ${name}?`}
+          helper={`BUILT reads your steps, active calories, workouts, weight and sleep, and saves the workouts you finish to ${name}. You can turn it off any time in Profile.`}
+          step={step}
+          steps={steps}
+          onBack={back}
+          primaryLabel={`Connect ${name}`}
+          onPrimary={connect}
+          busy={busy}
+          error={err}
+          secondaryLabel="Not now"
+          onSecondary={() => go(index + 1)}
+        />
+      );
+    }
+
+    // ─── waiver ───
+    if (screen.id === 'waiver') return <WaiverStep {...{ step, steps, back, onDone: () => go(index + 1) }} />;
+
+    // ─── finish ───
     return (
-      <QuestionShell
-        title={q.title}
-        helper={q.helper}
-        step={step}
-        steps={steps}
-        onBack={back}
-        primaryLabel={q.cta?.(draft) ?? 'Continue'}
-        onPrimary={submit}
-        busy={busy}
-        error={err}
-      >
-        {/* The answer being saved can't change under the save. */}
-        <View key={q.id} style={{ pointerEvents: busy ? 'none' : 'auto' }}>{q.render({ draft, set: answer, profile, submit })}</View>
-      </QuestionShell>
-    );
-  }
-
-  // ─── guardian consent (13 to 17) ───
-  if (screen.id === 'guardian') return <GuardianStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
-
-  // ─── body photos ───
-  if (screen.id === 'photo') return <PhotoStep {...{ step, steps, back, onDone: () => go(index + 1), nextStep: nextStepOf(index) }} />;
-
-  // ─── health apps (phones only) ───
-  if (screen.id === 'health_app') {
-    const name = healthPlatform() === 'apple_health' ? 'Apple Health' : 'Health Connect';
-    const connect = async () => {
-      setBusy(true);
-      setErr(null);
-      const okay = await enableHealthSync(userId, profile).catch(() => false);
-      setBusy(false);
-      if (!okay) {
-        setErr(`${name} didn't give access. You can connect it later in Profile.`);
-        return;
-      }
-      await refreshProfile();
-      go(index + 1);
-    };
-    return (
-      <QuestionShell
-        title={`Connect ${name}?`}
-        helper={`BUILT reads your steps, active calories, workouts, weight and sleep, and saves the workouts you finish to ${name}. You can turn it off any time in Profile.`}
-        step={step}
-        steps={steps}
-        onBack={back}
-        primaryLabel={`Connect ${name}`}
-        onPrimary={connect}
-        busy={busy}
-        error={err}
-        secondaryLabel="Not now"
-        onSecondary={() => go(index + 1)}
+      <FinishStep
+        onFix={(code) => {
+          if (code === 'waiver_required') goTo('waiver');
+          else if (code === 'guardian_required') goTo('guardian');
+          else goTo('birth_date');
+        }}
+        onDone={() => {
+          notifyPlanChanged();
+          router.replace('/(tabs)');
+        }}
+        applyProfile={applyProfile}
       />
     );
-  }
+  };
 
-  // ─── waiver ───
-  if (screen.id === 'waiver') return <WaiverStep {...{ step, steps, back, onDone: () => go(index + 1) }} />;
-
-  // ─── finish ───
   return (
-    <FinishStep
-      onFix={(code) => {
-        if (code === 'waiver_required') goTo('waiver');
-        else if (code === 'guardian_required') goTo('guardian');
-        else goTo('birth_date');
-      }}
-      onDone={() => {
-        notifyPlanChanged();
-        router.replace('/(tabs)');
-      }}
-      applyProfile={applyProfile}
-    />
+    <PageSlide id={liveId.current ?? 'loading'} order={blocked ? index + 0.5 : index}>
+      {page()}
+    </PageSlide>
   );
 }
 

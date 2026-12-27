@@ -4,10 +4,10 @@
 
 import type { Draft, QuestionId } from '../components/onboarding/questions';
 
-/** Long enough to see the answer land, and to swallow a double tap. */
-export const BEAT = 250;
+/** Just long enough to see the answer land. */
+export const BEAT = 120;
 /** Weight can end in a decimal, so it waits for a pause in the typing. */
-export const PAUSE = 1200;
+export const PAUSE = 800;
 
 // Lebanese numbers have a known length. Others vary, so they wait for Enter or the button.
 const LEBANESE = /^(0?3\d{6}|[78]\d{7})$/;
